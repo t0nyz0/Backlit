@@ -652,6 +652,8 @@
 	<string>Substitua a chave de pareamento se outra pessoa puder tê-la visto</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>Solicite a restauração. A devolução do controle ao macOS ainda não foi confirmada; sua opção salva para a tampa fechada continua pausada.</string>
+	<key>Requested brightness</key>
+	<string>Brilho solicitado</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>Requer Monitoramento de Entrada. Usa apenas o tempo das teclas; nenhum caractere é lido ou salvo. A Entrada Segura pode pausar essa resposta.</string>
 	<key>Reset</key>

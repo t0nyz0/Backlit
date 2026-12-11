@@ -652,6 +652,8 @@
 	<string>Sostituisci la chiave di abbinamento se potrebbe averla vista qualcun altro</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>Richiedi il ripristino. La restituzione del controllo a macOS non è confermata; la scelta salvata a coperchio chiuso resta sospesa.</string>
+	<key>Requested brightness</key>
+	<string>Luminosità richiesta</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>Richiede Monitoraggio input. Usa solo i tempi di digitazione; nessun carattere viene letto o salvato. L’input sicuro può sospendere questa risposta.</string>
 	<key>Reset</key>

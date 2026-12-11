@@ -652,6 +652,8 @@
 	<string>Kopplungsschlüssel ersetzen, falls ihn jemand anderes gesehen haben könnte</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>Wiederherstellung anfordern. Die Rückgabe an macOS ist unbestätigt; die gespeicherte Deckeloption bleibt pausiert.</string>
+	<key>Requested brightness</key>
+	<string>Gewünschte Helligkeit</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>Erfordert Eingabeüberwachung. Verwendet nur Zeitpunkte; keine Zeichen werden gelesen oder gespeichert. Sichere Eingabe kann diese Reaktion pausieren.</string>
 	<key>Reset</key>

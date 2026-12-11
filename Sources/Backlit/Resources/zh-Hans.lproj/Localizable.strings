@@ -652,6 +652,8 @@
 	<string>若配对密钥可能已被他人看到，请更换它</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>请求恢复。尚未确认已交还原生控制权；保存的合盖设置仍保持暂停。</string>
+	<key>Requested brightness</key>
+	<string>设定亮度</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>需要“输入监控”权限。仅使用时间信息，不读取或保存字符。“安全输入”可能暂停此响应。</string>
 	<key>Reset</key>

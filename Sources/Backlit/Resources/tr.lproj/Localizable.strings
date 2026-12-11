@@ -652,6 +652,8 @@
 	<string>Başka biri görmüş olabilirse eşleme anahtarını değiştirin</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>Geri yükleme isteyin. Denetimin macOS’a döndüğü doğrulanmadı; kayıtlı kapalı kapak seçiminiz duraklatılmış olarak kalır.</string>
+	<key>Requested brightness</key>
+	<string>İstenen parlaklık</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>Girdi İzleme izni gerekir. Yalnızca tuş vuruşlarının zamanlaması kullanılır; hiçbir karakter okunmaz veya kaydedilmez. Güvenli Girdi bu tepkiyi duraklatabilir.</string>
 	<key>Reset</key>

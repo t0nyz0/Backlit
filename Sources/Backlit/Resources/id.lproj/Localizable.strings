@@ -652,6 +652,8 @@
 	<string>Ganti kunci pemasangan jika mungkin telah dilihat orang lain</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>Minta pemulihan. Pengembalian kendali ke macOS belum terkonfirmasi; pilihan tersimpan untuk penutup tertutup tetap dijeda.</string>
+	<key>Requested brightness</key>
+	<string>Kecerahan yang diminta</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>Memerlukan Pemantauan Input. Hanya menggunakan waktu ketikan; karakter tidak dibaca atau disimpan. Input Aman dapat menjeda respons ini.</string>
 	<key>Reset</key>

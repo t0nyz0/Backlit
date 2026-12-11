@@ -652,6 +652,8 @@
 	<string>Thay khóa ghép nối nếu người khác có thể đã nhìn thấy</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>Yêu cầu khôi phục. Chưa xác nhận hệ thống đã tiếp quản lại; lựa chọn đóng nắp đã lưu vẫn tạm dừng.</string>
+	<key>Requested brightness</key>
+	<string>Độ sáng đã đặt</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>Cần quyền Giám sát đầu vào. Chỉ dùng thời điểm gõ, không đọc hay lưu ký tự. Tính năng Nhập liệu an toàn có thể tạm dừng phản hồi này.</string>
 	<key>Reset</key>

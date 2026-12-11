@@ -6,8 +6,10 @@ struct LogoStatus: Equatable {
     let level: Double
     let detail: String
     let statusLabel: String?
+    let isUnavailable: Bool
 
     init(requested: Double, hardwareEnabled: Bool?, controlling: Bool, lidClosed: Bool, preview: Bool) {
+        isUnavailable = !preview && hardwareEnabled != false && (!controlling || hardwareEnabled == nil)
         if preview {
             statusLabel = "Preview only"
             level = Effects.clamp(requested)
@@ -29,5 +31,70 @@ struct LogoStatus: Equatable {
             level = Effects.clamp(requested)
             detail = "\(Effects.percent(level))% requested · hardware enabled"
         }
+    }
+}
+
+/// A pre-apply sample can describe the sleeping/native light, not the
+/// resumed effect. Take one extra read after the first confirmed apply.
+struct LogoIndicatorObservation {
+    private(set) var enabled: Bool?
+    private var sampledAt: Double?
+    private var needsPostApplySample = true
+    private var wakeRefreshPending = false
+
+    var confirmedEnabled: Bool? { needsPostApplySample ? nil : enabled }
+
+    mutating func requirePostApplySample() {
+        needsPostApplySample = true
+    }
+
+    mutating func invalidate() {
+        enabled = nil
+        sampledAt = nil
+        needsPostApplySample = true
+    }
+
+    mutating func lifecycleTransition(resuming: Bool) {
+        invalidate()
+        wakeRefreshPending = resuming
+    }
+
+    mutating func observedLidOrLockTransition(resuming: Bool) {
+        invalidate()
+        // Polling may observe a close or lock during a queued system wake.
+        // Only a new explicit interruption cancels that pending refresh.
+        wakeRefreshPending = wakeRefreshPending || resuming
+    }
+
+    /// nil: don't publish yet; false: publish if the snapshot changed;
+    /// true: force a reload even if the values match the last snapshot.
+    mutating func takeRefresh(canPresent: Bool, observationChanged: Bool) -> Bool? {
+        guard canPresent && (wakeRefreshPending || observationChanged) else { return nil }
+        let forceReload = wakeRefreshPending
+        wakeRefreshPending = false
+        return forceReload
+    }
+
+    @discardableResult
+    mutating func sample(at uptime: Double = ProcessInfo.processInfo.systemUptime, _ read: () -> Bool?) -> Bool {
+        let previous = enabled
+        enabled = read()
+        sampledAt = enabled == nil || !uptime.isFinite ? nil : uptime
+        return previous != enabled
+    }
+
+    func sampleAge(at uptime: Double) -> Double? {
+        guard let sampledAt, uptime.isFinite, uptime >= sampledAt else { return nil }
+        let age = uptime - sampledAt
+        return age.isFinite ? age : nil
+    }
+
+    /// Returns true when a post-apply observation was taken, even if the flag
+    /// didn't change: a newly applied effect can also change the tile state.
+    mutating func sampleAfterApply(awake: Bool, applied: Bool, read: () -> Bool?) -> Bool {
+        guard awake, applied, needsPostApplySample else { return false }
+        needsPostApplySample = false
+        sample(read)
+        return true
     }
 }

@@ -20,6 +20,7 @@ final class LogoDevice {
     private var lease: FileLease?
     private let recovery: URL
     private(set) var available = false
+    private(set) var launchServiceMayBecomeReadable = false
     private(set) var explanation = "No compatible illuminated logo was detected."
     typealias Setter = @convention(c) (AnyObject, Selector, AnyObject, NSString) -> Bool
 
@@ -28,11 +29,26 @@ final class LogoDevice {
         automaticRecovery = AutomaticFadeRecovery(store: AutomaticRecoveryStore(directory: directory),
             intent: { LidSessionIntent.load(defaults) }, verify: { try FadeRecoveryStore(directory: directory).verifiedRetirement(token: $0) })
         recovery = directory.appendingPathComponent("logo-recovery.json")
+        probeStartupService()
+    }
+
+    /// Reopen a read-only client only for a compatible service whose first
+    /// mapping could not be read. Unsupported or owned hardware never retries.
+    func retryStartupService() -> Bool {
+        guard launchServiceMayBecomeReadable, saved == nil, lease == nil, !needsRecovery else { return false }
+        probeStartupService()
+        return available
+    }
+
+    private func probeStartupService() {
+        launchServiceMayBecomeReadable = false
         let node = IORegistryEntryFromPath(kIOMainPortDefault, Self.nodePath)
         guard node != 0 else { return }
         IOObjectRelease(node)
-        guard dlopen("/System/Library/PrivateFrameworks/CoreBrightness.framework/CoreBrightness", RTLD_LAZY | RTLD_LOCAL) != nil,
-              let kind = NSClassFromString("BrightnessSystemClient") as? NSObject.Type else {
+        if NSClassFromString("BrightnessSystemClient") == nil {
+            _ = dlopen("/System/Library/PrivateFrameworks/CoreBrightness.framework/CoreBrightness", RTLD_LAZY | RTLD_LOCAL)
+        }
+        guard let kind = NSClassFromString("BrightnessSystemClient") as? NSObject.Type else {
             explanation = "The logo control service is unavailable on this version of macOS."
             return
         }
@@ -43,7 +59,15 @@ final class LogoDevice {
             return
         }
         client = object
-        guard mapping() != nil else { client = nil; return }
+        guard let mapping = read(Self.mappingKey) else {
+            client = nil
+            launchServiceMayBecomeReadable = true
+            return
+        }
+        guard let rows = mapping as? [[NSNumber]], Self.valid(rows.map { $0.map(\.doubleValue) }) else {
+            client = nil
+            return
+        }
         available = true
         explanation = "Compatible logo hardware detected."
     }

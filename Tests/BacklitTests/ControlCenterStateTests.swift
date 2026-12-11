@@ -26,6 +26,27 @@ final class ControlCenterStateTests: XCTestCase {
         let validOff = BacklitControlSnapshot(requestedEnabled: false, effectiveOutput: false, available: true, observedAt: now.addingTimeInterval(-60))
         XCTAssertFalse(try BacklitControlState.decode(JSONEncoder().encode(validOff), now: now).requestedEnabled)
     }
+    func testFailedWakePublicationRetriesAndReloadsUnchangedStateOnce() throws {
+        var publication = BacklitControlPublication()
+        let sample = BacklitControlSnapshot(requestedEnabled: true, effectiveOutput: true, available: true, observedAt: now)
+        XCTAssertTrue(publication.publish(sample) { _ in })
+        XCTAssertThrowsError(try publication.publish(sample, forceReload: true) { _ in
+            throw BacklitControlError.unavailable
+        })
+        XCTAssertTrue(publication.publish(sample) { _ in })
+        XCTAssertFalse(publication.publish(sample) { _ in XCTFail("An unchanged sample should not be written twice.") })
+    }
+
+    func testUnchangedHeartbeatRefreshesSnapshotWithoutReloading() {
+        var publication = BacklitControlPublication()
+        var sample = BacklitControlSnapshot(requestedEnabled: false, effectiveOutput: false, available: true, observedAt: now)
+        XCTAssertTrue(publication.publish(sample) { _ in })
+        sample.observedAt = now.addingTimeInterval(20)
+        var writtenAt: Date?
+        XCTAssertFalse(publication.publish(sample, heartbeat: true) { writtenAt = $0.observedAt })
+        XCTAssertEqual(writtenAt, sample.observedAt)
+    }
+
     @MainActor func testExtensionWithoutHostHandlerCannotPerformPower() throws {
         BacklitControlBridge.setPower = nil
         XCTAssertThrowsError(try BacklitControlBridge.perform(true))

@@ -652,6 +652,8 @@
 	<string>다른 사람이 보았을 가능성이 있으면 페어링 키를 교체하세요</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>복원을 요청합니다. 시스템으로의 제어 반환이 확인되지 않아 저장된 덮개 닫힘 설정은 일시 중지된 상태로 유지됩니다.</string>
+	<key>Requested brightness</key>
+	<string>요청한 밝기</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>입력 모니터링 권한이 필요합니다. 타이밍만 사용하며 문자를 읽거나 저장하지 않습니다. 보안 입력으로 반응이 일시 중지될 수 있습니다.</string>
 	<key>Reset</key>

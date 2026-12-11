@@ -1,5 +1,7 @@
 <p align="center"><a href="https://t0nyz.com/counter/backlit/hero.svg?v=3"><img src="https://t0nyz.com/counter/backlit/hero.svg?v=3" width="1200" alt="Backlit — MacBook PROLED logo light control for macOS. Live app download total, actual last successful update time, and source/build metadata."></a></p>
 
+Backlit 0.2.13 · Apple silicon
+
 <div align="center">
 
 [![Download Backlit for Apple silicon — latest ZIP or DMG](docs/media/download-backlit.svg)](https://t0nyz.com/backlit/install)

@@ -652,6 +652,8 @@
 	<string>Wymień klucz parowania, jeśli mógł go zobaczyć ktoś inny</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>Zleć przywrócenie. Oddanie sterowania systemowi nadal nie jest potwierdzone; zapisany wybór podświetlania przy zamkniętej pokrywie pozostaje wstrzymany.</string>
+	<key>Requested brightness</key>
+	<string>Żądana jasność</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>Wymaga uprawnienia Monitorowanie wprowadzania. Uwzględniany jest tylko czas naciśnięć; żadne znaki nie są odczytywane ani zapisywane. Bezpieczne wprowadzanie może wstrzymać tę reakcję.</string>
 	<key>Reset</key>

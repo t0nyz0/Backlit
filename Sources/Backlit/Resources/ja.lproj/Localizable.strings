@@ -652,6 +652,8 @@
 	<string>ほかの人に見られた可能性がある場合はペアリングキーを交換してください</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>復元を要求します。システムへの制御返却は未確認のため、保存した閉じた画面での点灯設定は一時停止のままです。</string>
+	<key>Requested brightness</key>
+	<string>設定した明るさ</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>入力監視の権限が必要です。入力のタイミングのみを使用し、文字は読み取りも保存もしません。セキュア入力により反応が一時停止する場合があります。</string>
 	<key>Reset</key>

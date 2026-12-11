@@ -652,6 +652,8 @@
 	<string>เปลี่ยนคีย์จับคู่หากมีผู้อื่นอาจเห็นคีย์นี้</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>ขอกู้คืน ยังยืนยันการคืนการควบคุมให้ระบบไม่ได้ การตั้งค่าเมื่อปิดฝาจอที่บันทึกไว้จึงยังหยุดชั่วคราว</string>
+	<key>Requested brightness</key>
+	<string>ความสว่างที่ตั้งไว้</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>ต้องมีสิทธิ์การตรวจดูอินพุต ใช้เฉพาะจังหวะเวลา ไม่อ่านหรือบันทึกตัวอักษร การป้อนข้อมูลอย่างปลอดภัยอาจหยุดการตอบสนองนี้ชั่วคราว</string>
 	<key>Reset</key>

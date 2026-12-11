@@ -652,6 +652,8 @@
 	<string>Vervang de koppelingssleutel als iemand anders deze mogelijk heeft gezien</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>Vraag herstel aan. Het is nog niet bevestigd dat macOS de bediening terugheeft. Je opgeslagen keuze voor gesloten deksel blijft gepauzeerd.</string>
+	<key>Requested brightness</key>
+	<string>Gewenste helderheid</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>Vereist Invoercontrole. Gebruikt alleen de timing; er worden geen tekens gelezen of bewaard. Beveiligde invoer kan de typreactie pauzeren.</string>
 	<key>Reset</key>

@@ -652,6 +652,8 @@
 	<string>Remplacez la clé d’appairage si quelqu’un d’autre a pu la voir</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>Demandez la restauration. Le retour du contrôle à macOS n’est pas confirmé ; votre choix enregistré pour le capot fermé reste en pause.</string>
+	<key>Requested brightness</key>
+	<string>Luminosité demandée</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>Nécessite Surveillance de l’entrée. Utilise uniquement le rythme de frappe ; aucun caractère n’est lu ni sauvegardé. La saisie sécurisée peut suspendre cette réponse.</string>
 	<key>Reset</key>

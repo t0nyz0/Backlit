@@ -652,6 +652,8 @@
 	<string>Replace the pairing key if it may have been seen by someone else</string>
 	<key>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</key>
 	<string>Request restoration. Native handback remains unconfirmed; your saved closed-lid choice stays paused.</string>
+	<key>Requested brightness</key>
+	<string>Requested brightness</string>
 	<key>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</key>
 	<string>Requires Input Monitoring. Uses timing only; no characters are read or saved. Secure Input can pause this response.</string>
 	<key>Reset</key>

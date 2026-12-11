@@ -53,10 +53,10 @@ struct LogoPreview: View {
     var compact = false
     init(model:AppModel,compact:Bool=false) { self.model=model;self.presentation=model.presentation;self.compact=compact }
     var statusHeading: LogoControlHeading {
-        LogoControlHeading(title: model.l(model.controlling ? "LOGO CONTROL" : "LIVE PREVIEW"),
+        LogoControlHeading(title: model.l(model.logoConnectionConfirmed ? "LOGO CONTROL" : "LIVE PREVIEW"),
             status: model.l(model.status),
             detail: model.l(model.device.available ? "Compatible illuminated logo detected" : model.device.explanation),
-            controlling: model.controlling)
+            controlling: model.logoConnectionConfirmed)
     }
     var body: some View {
         ZStack {
@@ -65,8 +65,8 @@ struct LogoPreview: View {
                 HStack(alignment: .top, spacing: 14) {
                     if compact {
                         HStack(spacing: 5) {
-                            Circle().fill(model.controlling ? Color.green : .white.opacity(0.45)).frame(width: 5, height: 5)
-                            Text(model.l(model.controlling ? "LOGO CONTROL" : "LIVE PREVIEW")).font(.system(size: 9, weight: .semibold)).tracking(1.5)
+                            Circle().fill(model.logoConnectionConfirmed ? Color.green : .white.opacity(0.45)).frame(width: 5, height: 5)
+                            Text(model.l(model.logoConnectionConfirmed ? "LOGO CONTROL" : "LIVE PREVIEW")).font(.system(size: 9, weight: .semibold)).tracking(1.5)
                         }
                         Spacer()
                     } else {
@@ -82,10 +82,10 @@ struct LogoPreview: View {
                     }
                 }
                 Spacer()
-                HStack { Text(model.l(model.mode.title)).font(.system(size:11,weight:.medium)); Spacer(); if !model.controlling {Text(model.l("Logo unchanged")).font(.system(size:10)).opacity(0.6)} }
+                HStack { Text(model.l(model.mode.title)).font(.system(size:11,weight:.medium)); Spacer(); if model.demo {Text(model.l("Logo unchanged")).font(.system(size:10)).opacity(0.6)} }
             }.foregroundStyle(.white.opacity(0.85)).padding(18)
         }.frame(height:compact ? 210 : 234)
-            .accessibilityElement(children:.contain).accessibilityLabel(model.lf("{mode} brightness preview, {value} percent. {status}", arguments:["mode":model.l(model.mode.title),"value":model.formattedInteger(Effects.percent(presentation.level)),"status":model.l(model.controlling ? "Logo control enabled" : "Preview only")]))
+            .accessibilityElement(children:.contain).accessibilityLabel(model.lf("{mode} brightness preview, {value} percent. {status}", arguments:["mode":model.l(model.mode.title),"value":model.formattedInteger(Effects.percent(presentation.level)),"status":model.l(model.logoConnectionConfirmed ? "Logo control enabled" : model.status)]))
     }
 }
 
@@ -102,7 +102,7 @@ struct RootView: View {
                 }
                 Spacer()
                 VStack(alignment:.leading,spacing:8) {
-                    Label(model.l(model.demo ? "ISOLATED PREVIEW" : model.controlling ? "LOGO CONNECTED" : model.hardwareFailure != nil ? "LOGO UNAVAILABLE" : "PREVIEW MODE"),systemImage:model.controlling ? "checkmark.circle.fill" : "circle.dotted").font(.system(size:9,weight:.semibold)).foregroundStyle(.secondary)
+                    Label(model.l(model.demo ? "ISOLATED PREVIEW" : model.logoConnectionConfirmed ? "LOGO CONNECTED" : model.hardwareFailure != nil ? "LOGO UNAVAILABLE" : "PREVIEW MODE"),systemImage:model.logoConnectionConfirmed ? "checkmark.circle.fill" : "circle.dotted").font(.system(size:9,weight:.semibold)).foregroundStyle(.secondary)
                     Text("Backlit \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Development")").font(.system(size:10)).foregroundStyle(.tertiary).padding(.top,10)
                 }.padding(.bottom,8)
             }.padding(22).frame(width:200).background(Color(nsColor:.windowBackgroundColor))
@@ -201,9 +201,9 @@ struct LightPage: View {
                 if model.mode == .battery {
                     Surface(model.l("Battery-driven output")) { BatteryOutputReadout(model: model) }
                 } else {
-                Surface(model.t("Brightness","亮度")) {
+                Surface(model.l("Requested brightness")) {
                     HStack(alignment:.firstTextBaseline,spacing:4) { Text(model.formattedPercent(model.brightness)).font(.system(size:38,weight:.medium)).monospacedDigit(); Spacer(); Image(systemName:"sun.max").font(.system(size:23,weight:.light)).foregroundStyle(.secondary) }
-                    Slider(value:$model.brightness,in:0...1).tint(.primary).accessibilityLabel(model.l("Logo brightness"))
+                    Slider(value:$model.brightness,in:0...1).tint(.primary).accessibilityLabel(model.l("Requested brightness"))
                     Text(model.t("Does not change your screen brightness setting.","不會更改螢幕亮度設定。" )).font(.system(size:11)).foregroundStyle(.secondary)
                 }
                 }
@@ -493,8 +493,8 @@ struct MenuView: View {
                 BatteryOutputReadout(model: model, compact: true)
             } else {
             VStack(spacing:10) {
-                HStack {Text(model.t("Brightness","亮度")).font(.system(size:12,weight:.medium));Spacer();Text(model.formattedPercent(model.brightness)).font(.system(size:12)).monospacedDigit().foregroundStyle(.secondary)}
-                HStack(spacing:10) {Image(systemName:"sun.min");Slider(value:$model.brightness,in:0...1).tint(.primary).accessibilityLabel(model.l("Logo brightness"));Image(systemName:"sun.max")}.font(.system(size:12)).foregroundStyle(.secondary)
+                HStack {Text(model.l("Requested brightness")).font(.system(size:12,weight:.medium));Spacer();Text(model.formattedPercent(model.brightness)).font(.system(size:12)).monospacedDigit().foregroundStyle(.secondary)}
+                HStack(spacing:10) {Image(systemName:"sun.min");Slider(value:$model.brightness,in:0...1).tint(.primary).accessibilityLabel(model.l("Requested brightness"));Image(systemName:"sun.max")}.font(.system(size:12)).foregroundStyle(.secondary)
             }
             }
             if model.mode == .breathe {

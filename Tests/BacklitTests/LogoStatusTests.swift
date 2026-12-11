@@ -14,6 +14,7 @@ final class LogoStatusTests: XCTestCase {
         XCTAssertEqual(state.level, 0)
         XCTAssertEqual(state.detail, "Logo off · hardware disabled")
         XCTAssertEqual(state.statusLabel, "Off")
+        XCTAssertEqual(StatusIconGeometry.step(for: state), 0)
     }
     func testClosedLidIsNotAssumedOffWhenHardwareRemainsEnabled() {
         let state = LogoStatus(requested: 0.6, hardwareEnabled: true, controlling: true, lidClosed: true, preview: false)
@@ -26,17 +27,20 @@ final class LogoStatusTests: XCTestCase {
         XCTAssertTrue(state.detail.contains("unavailable"))
         XCTAssertTrue(state.detail.contains("100% requested"))
         XCTAssertEqual(state.statusLabel, "State unavailable")
+        XCTAssertEqual(StatusIconGeometry.step(for: state), StatusIconGeometry.unavailableStep)
     }
     func testNoOwnershipDoesNotShowRequestedLevelAsActual() {
         let state = LogoStatus(requested: 1, hardwareEnabled: true, controlling: false, lidClosed: false, preview: false)
         XCTAssertEqual(state.level, 0)
         XCTAssertTrue(state.detail.contains("not controlling"))
+        XCTAssertEqual(StatusIconGeometry.step(for: state), StatusIconGeometry.unavailableStep)
     }
     func testPreviewStaysExplicitAndDoesNotUsePhysicalState() {
         let state = LogoStatus(requested: 0.4, hardwareEnabled: false, controlling: false, lidClosed: true, preview: true)
         XCTAssertEqual(state.level, 0.4)
         XCTAssertTrue(state.detail.hasPrefix("Preview"))
         XCTAssertEqual(state.statusLabel, "Preview only")
+        XCTAssertEqual(StatusIconGeometry.step(for: state), 40)
     }
     func testReopenAndRepeatedCloseReturnToCorrectStatusWithoutChangingRequestedLevel() {
         let states = [false, true, false, true].map {

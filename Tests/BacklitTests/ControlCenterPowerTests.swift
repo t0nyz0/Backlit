@@ -45,6 +45,28 @@ import XCTest
         }
     }
 
+    func testSleepPublishesLostConnectionEvenIfItChangedBeforeTick() {
+        let suite = "local.backlit.test.controlcenter." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("steady", forKey: "mode")
+        let model = AppModel(demo: true, defaults: defaults, hardwareRestore: {}, hardwareApply: { _, _ in .applied },
+            recoveryEnvironment: .init(hardwareAvailable: { true }, logoNeedsRecovery: { false },
+                lidNeedsRecovery: { false }, repairLid: { _ in XCTFail() }),
+            touchSources: [.screen], readLogoEnabledForTests: { true })
+        model.start()
+        XCTAssertTrue(model.logoConnectionConfirmed)
+        var refreshes: [Bool] = []
+        model.onControlCenterRefresh = { refreshes.append($0) }
+
+        model.setPreviewInputSession(lidClosed: false, screenAsleep: true)
+        XCTAssertFalse(model.logoConnectionConfirmed)
+        model.tick()
+        XCTAssertEqual(refreshes, [false])
+        model.tick()
+        XCTAssertEqual(refreshes, [false])
+    }
+
     func testPreviewCannotBeMistakenForRealControlOrHardwareState() throws {
         let suite = "local.backlit.test.controlcenter." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!

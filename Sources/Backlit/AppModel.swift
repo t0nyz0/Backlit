@@ -119,8 +119,9 @@ enum MusicCapturePolicy {
         batteryResponse.reset(); musicResponse.reset(); synchronizeTyping(); configureTimer(); requestFrame() } }
     @Published var enabled = true { didSet {
         guard !isLoading else{return}
+        if enabled != oldValue { logoObservation.requirePostApplySample() }
         let withdrawsRecovery = !enabled && (automaticStartupPending || pendingLifecycleRecovery?.sessionToken != nil)
-        if !enabled { cancelPendingAutomaticRecovery(); repairResumeAllowed = false; invalidateLightReadyNotice() }
+        if !enabled { startupLogoProbe = nil; cancelPendingAutomaticRecovery(); repairResumeAllowed = false; invalidateLightReadyNotice() }
         if withdrawsRecovery {
             pendingLifecycleRecovery = nil; reconnecting = false
             savedLidRecoveryAllowed = false; controlWanted = false
@@ -176,7 +177,12 @@ enum MusicCapturePolicy {
     private let lidIntentController: LidIntentController
     private let lidIntentEnvironment: LidIntentEnvironment?
     private var lastLidIntentCheck = -Double.infinity
-    private var lastHardwareResult: FadeApplyResult?
+    @Published private var lastHardwareResult: FadeApplyResult?
+    private func setHardwareResult(_ result: FadeApplyResult?) {
+        guard lastHardwareResult != result else { return }
+        if result != .applied { logoObservation.requirePostApplySample() }
+        lastHardwareResult = result
+    }
     private var lidOffPending = false
     @Published private(set) var lidSessionDuration = LidSessionDuration() {
         didSet {
@@ -253,8 +259,10 @@ enum MusicCapturePolicy {
     }
     private static let lightReadyNotice = "Your light is ready."
     /// Ownership and cleanup completion alone do not establish output readiness.
-    var lightReady: Bool {
-        (!demo || hardwareApply != nil) && enabled && controlWanted && controlling &&
+    var lightReady: Bool { enabled && hardwareFrameConfirmed }
+    /// Ownership holds the restore journal; it is not a successful output frame.
+    var hardwareFrameConfirmed: Bool {
+        (!demo || hardwareApply != nil) && controlWanted && controlling &&
             lastHardwareResult == .applied && hardwareFailure == nil && pausedReason == nil &&
             lifecycleAllowsFrames && !systemSleeping && !cachedLocked && consoleActive &&
             (!screenSleeping || (cachedLid && keepClosed)) && !automaticRecoveryPending &&
@@ -282,6 +290,8 @@ enum MusicCapturePolicy {
     @Published var selectedPage = "light"
     var openWindow: (() -> Void)?
     var onIconChange: (() -> Void)?
+    var onControlCenterRefresh: ((Bool) -> Void)?
+    private var lastPresentedLogoConnection = false
     var isPreviewVisible:(()->Bool)?
     var visualUpdatesAllowed: Bool {
         VisualUpdatePolicy.allows(locked: cachedLocked, screenSleeping: screenSleeping,
@@ -352,10 +362,17 @@ enum MusicCapturePolicy {
     private var timerInterval = 0.0
     private var framePending = false
     private var competingController: String?
-    private var cachedLogoEnabled: Bool?
+    private var logoObservation = LogoIndicatorObservation()
+    private let startupLogoProbeForTests: (() -> Bool)?
+    private let startupProbeClock: () -> Double
+    private let readLogoEnabled: () -> Bool?
+    @Published private var startupLogoProbe: StartupLogoProbe?
+    private var retryableStartupService: Bool { startupLogoProbeForTests != nil || (!demo && device.launchServiceMayBecomeReadable) }
+    var logoConnectionConfirmed: Bool { hardwareFrameConfirmed && logoObservation.confirmedEnabled != nil }
     var logoStatus: LogoStatus {
-        LogoStatus(requested: output, hardwareEnabled: cachedLogoEnabled,
-                   controlling: controlling, lidClosed: cachedLid, preview: demo)
+        let hardwareEnabled = controlWanted ? logoObservation.confirmedEnabled : logoObservation.enabled
+        return LogoStatus(requested: output, hardwareEnabled: hardwareEnabled,
+                          controlling: logoConnectionConfirmed, lidClosed: cachedLid, preview: demo && hardwareApply == nil)
     }
     private var cachedLid = false
     private var cachedLocked = false
@@ -429,8 +446,9 @@ enum MusicCapturePolicy {
             if pause.needsQualifiedHandback { return pause.status }
             return cachedLid ? "Closed-lid lighting paused after an error" : pause.status
         }
-        if demo { return "Preview · logo unchanged" }
-        if !device.available { return "Preview · compatible logo not found" }
+        if demo && hardwareApply == nil { return "Preview · logo unchanged" }
+        if startupLogoProbe != nil { return "Connecting to your MacBook" }
+        if !recoveryHardwareAvailable { return "Preview · compatible logo not found" }
         if !controlWanted && needsLightRecovery { return "Restore your light to continue" }
         if !enabled { return "Logo off" }
         guard controlling else { return "Connecting to your MacBook" }
@@ -469,7 +487,12 @@ enum MusicCapturePolicy {
          ambientReconnect: (() throws -> Void)? = nil,
          automaticRecoveryStartupEnvironment: AutomaticRecoveryStartupEnvironment? = nil,
          externalControlObservation: (() -> ExternalControlContext)? = nil,
-         recoveryEnvironment: LightRecoveryEnvironment? = nil, touchSources injectedTouchSources: [TouchSource]? = nil) {
+         recoveryEnvironment: LightRecoveryEnvironment? = nil, touchSources injectedTouchSources: [TouchSource]? = nil,
+         startupLogoProbeForTests: (() -> Bool)? = nil, startupProbeClock: (() -> Double)? = nil,
+         readLogoEnabledForTests: (() -> Bool?)? = nil) {
+        self.startupLogoProbeForTests = demo ? startupLogoProbeForTests : nil
+        self.startupProbeClock = (demo ? startupProbeClock : nil) ?? { ProcessInfo.processInfo.systemUptime }
+        self.readLogoEnabled = demo ? (readLogoEnabledForTests ?? { nil }) : LogoDevice.enabledState
         self.formattingLocaleProvider = formattingLocale
         self.formattingLocale = formattingLocale()
         self.preferredLanguagesProvider = preferredLanguages
@@ -628,15 +651,18 @@ enum MusicCapturePolicy {
     func start() {
         let center = NSWorkspace.shared.notificationCenter
         let states: [(Notification.Name,(AppModel)->Void)] = [
-            (NSWorkspace.screensDidSleepNotification,{$0.screenSleeping = true;$0.touch.reset();$0.shiftBrightnessKeys.resetGesture()}),
-            (NSWorkspace.screensDidWakeNotification,{$0.screenSleeping = false;$0.touch.reset()}),
-            (NSWorkspace.willSleepNotification,{$0.systemSleeping = true; $0.touch.reset(); $0.shiftBrightnessKeys.resetGesture(); $0.stopAudio(); $0.stopLid(); $0.releaseHardware()}),
-            (NSWorkspace.didWakeNotification,{$0.systemSleeping = false;$0.touch.reset()}),
-            (NSWorkspace.sessionDidResignActiveNotification,{$0.consoleActive = false; $0.touch.reset(); $0.shiftBrightnessKeys.resetGesture(); $0.stopAudio(); $0.releaseHardware()}),
-            (NSWorkspace.sessionDidBecomeActiveNotification,{$0.consoleActive = true;$0.touch.reset()})
+            (NSWorkspace.screensDidSleepNotification, { $0.screenSleeping = true; $0.logoObservation.lifecycleTransition(resuming: false); $0.touch.reset(); $0.shiftBrightnessKeys.resetGesture() }),
+            (NSWorkspace.screensDidWakeNotification, { $0.screenSleeping = false; $0.logoObservation.lifecycleTransition(resuming: true); $0.touch.reset() }),
+            (NSWorkspace.willSleepNotification, { $0.systemSleeping = true; $0.logoObservation.lifecycleTransition(resuming: false); $0.touch.reset(); $0.shiftBrightnessKeys.resetGesture(); $0.stopAudio(); $0.stopLid(); $0.releaseHardware() }),
+            (NSWorkspace.didWakeNotification, { $0.systemSleeping = false; $0.logoObservation.lifecycleTransition(resuming: true); $0.touch.reset() }),
+            (NSWorkspace.sessionDidResignActiveNotification, { $0.consoleActive = false; $0.logoObservation.lifecycleTransition(resuming: false); $0.touch.reset(); $0.shiftBrightnessKeys.resetGesture(); $0.stopAudio(); $0.releaseHardware() }),
+            (NSWorkspace.sessionDidBecomeActiveNotification, { $0.consoleActive = true; $0.logoObservation.lifecycleTransition(resuming: true); $0.touch.reset() })
         ]
         for (name,action) in states { observers.append(center.addObserver(forName:name,object:nil,queue:.main){[weak self] _ in Task { @MainActor in if let self { action(self); self.lastSourceSample = -Double.infinity; self.synchronizeTouch(); self.synchronizeTyping(); self.requestFrame() } }}) }
         controlWanted = canReconnectLight
+        if enabled, !controlWanted, retryableStartupService {
+            startupLogoProbe = StartupLogoProbe(at: startupProbeClock())
+        }
         configureTimer()
         if !controlWanted && needsLightRecovery { notice = "A previous light session needs restoration. Use Restore Light to finish its cleanup." }
         if !demo { resumeSavedBridge() }
@@ -671,11 +697,25 @@ enum MusicCapturePolicy {
         defaults.set(musicPreset.rawValue, forKey: "music.preset")
     }
     func tick() {
+        var sampledNewStatus = false
         defer {
+            // Lifecycle callbacks can invalidate the connection before this tick.
+            let connected = logoConnectionConfirmed
+            let connectionChanged = !hardwareOperationInProgress && lastPresentedLogoConnection != connected
+            if connectionChanged { lastPresentedLogoConnection = connected }
+            if sampledNewStatus || connectionChanged { objectWillChange.send() }
             if !lightReady { invalidateLightReadyNotice() }
             // Recovery and busy gates also change the native presentation.
             // Invalidate once even when no ordinary effect frame may proceed.
             onIconChange?()
+            if let forceReload = logoObservation.takeRefresh(
+                canPresent: visualUpdatesAllowed && !hardwareOperationInProgress,
+                observationChanged: sampledNewStatus || connectionChanged
+            ) {
+                onControlCenterRefresh?(forceReload)
+            } else if connectionChanged {
+                onControlCenterRefresh?(false)
+            }
         }
         if !recoverAutomaticStartupIfNeeded() { return }
         // A stopped retained helper must enter its existing verified cleanup
@@ -708,10 +748,22 @@ enum MusicCapturePolicy {
             if mode == .agents || bridgeEnabled || mcpAccess != .off {
                 applyAgentScan(demo ? AgentEventScan(events: [], limited: false) : AgentBridge.scanEvents())
             }
+            let wasLidClosed = cachedLid
+            let wasLocked = cachedLocked
             cachedLid = demo ? false : RuntimeServices.lidClosed
-            cachedLogoEnabled = demo ? nil : LogoDevice.enabledState()
             cachedLocked = demo ? false : RuntimeServices.locked
             cachedAway = demo ? false : RuntimeServices.away
+            if !demo {
+                // A closed-lid session or a lock screen can return to the
+                // desktop without sending a system wake notification.
+                if wasLidClosed != cachedLid || wasLocked != cachedLocked {
+                    let resumed = (wasLidClosed && !cachedLid) || (wasLocked && !cachedLocked)
+                    logoObservation.observedLidOrLockTransition(resuming: resumed)
+                }
+            }
+            if visualUpdatesAllowed && (!demo || hardwareApply != nil) {
+                sampledNewStatus = logoObservation.sample(readLogoEnabled)
+            }
         }
         if let lidIntentEnvironment {
             cachedLid = lidIntentEnvironment.closed() ?? false
@@ -734,13 +786,12 @@ enum MusicCapturePolicy {
         if pausedReason != nextPause {
             pausedReason = nextPause
         }
+        retryStartupLogoIfNeeded()
         synchronizeTouch()
         synchronizeTyping()
         if nextPause != nil && touchDown { touch.reset() }
         let nextOutput = effectOutput(at: now)
         output = nextOutput
-        let presentedOutput = logoStatus.level
-        if visualUpdatesAllowed && (isPreviewVisible?() != false) && now-lastPreviewSample >= 0.1 && abs(presentation.level-presentedOutput) > 0.005 { presentation.level = presentedOutput; lastPreviewSample = now }
         // Capture pauses independently of hardware ownership: losing the
         // device must not keep audio active after display sleep or lock.
         if pausedReason != nil && (audioRunning || audioStarting) { stopAudio() }
@@ -760,6 +811,14 @@ enum MusicCapturePolicy {
             }
         }
         reconnecting = controlWanted && (automaticRecoveryPending || device.automaticRecoveryPending)
+        if (!demo || hardwareApply != nil) && logoObservation.sampleAfterApply(
+            awake: visualUpdatesAllowed && hardwareFrameConfirmed,
+            applied: lastHardwareResult == .applied, read: readLogoEnabled
+        ) {
+            sampledNewStatus = true
+        }
+        let presentedOutput = logoStatus.level
+        if visualUpdatesAllowed && (isPreviewVisible?() != false) && now-lastPreviewSample >= 0.1 && abs(presentation.level-presentedOutput) > 0.005 { presentation.level = presentedOutput; lastPreviewSample = now }
         synchronizeTouch(); synchronizeTyping()
         synchronizeLidIntent()
         // Capture starts only after ownership and the first output request
@@ -767,6 +826,34 @@ enum MusicCapturePolicy {
         synchronizeMusicCapture()
         configureTimer()
     }
+    private func retryStartupLogoIfNeeded() {
+        guard var probe = startupLogoProbe else { return }
+        guard enabled, !controlWanted, !controlling, !controlOffPending, retryableStartupService,
+              !needsLightRecovery, !savedLidPauseNeedsReview, lidIntentController.intent?.blocked != true else {
+            startupLogoProbe = nil
+            return
+        }
+        let physicalLidOpen = demo ? !cachedLid : RuntimeServices.physicalLidClosed == false
+        let safe = pausedReason == nil && visualUpdatesAllowed && physicalLidOpen
+        let now = startupProbeClock()
+        switch probe.admission(at: now, safe: safe) {
+        case .expired: startupLogoProbe = nil
+        case .wait: break
+        case .probe:
+            // Leave the pending marker in place across the probe. A reentrant
+            // user Off action can withdraw it, and must never be overwritten.
+            startupLogoProbe = probe
+            var found = false
+            _ = withHardwareApply { found = startupLogoProbeForTests?() ?? device.retryStartupService() }
+            guard startupLogoProbe != nil else { return }
+            if found || !retryableStartupService { startupLogoProbe = nil }
+            if found, enabled, !controlOffPending, canReconnectLight, visualUpdatesAllowed,
+               pausedReason == nil, lidIntentController.intent?.blocked != true {
+                controlWanted = true
+            }
+        }
+    }
+
     func effectOutput(at now: Double) -> Double {
         var input = EffectInput()
         input.mode = mode; input.enabled = enabled; input.brightness = brightness; input.period = period
@@ -976,8 +1063,7 @@ enum MusicCapturePolicy {
         let context = externalControlContext
         let available = !demo && context.hardwareAvailable && context.controlWanted &&
             !context.needsRecovery && !context.busy
-        let effective = available && enabled && controlling && pausedReason == nil &&
-            lastHardwareResult == .applied
+        let effective = available && enabled && logoConnectionConfirmed && logoObservation.enabled == true
         return (enabled, effective, available)
     }
 
@@ -1011,10 +1097,10 @@ enum MusicCapturePolicy {
             default: result = "waiting"
             }
         }
-        let age = ProcessInfo.processInfo.systemUptime - lastSourceSample
+        let age = logoObservation.sampleAge(at: ProcessInfo.processInfo.systemUptime)
         return AgentLightState(access:mcpAccess, enabled:enabled, mode:mode.externalName,
             manualBrightnessPercent:Effects.clamp(brightness)*100, calculatedOutputPercent:Effects.clamp(output)*100,
-            hardwareEnabled:cachedLogoEnabled, hardwareSampleAgeSeconds:age.isFinite ? max(0,age) : nil,
+            hardwareEnabled:logoObservation.enabled, hardwareSampleAgeSeconds:age,
             hardwareSupported:context.hardwareAvailable, controlling:controlling, preview:demo, recoveryRequired:context.needsRecovery, busy:context.busy,
             paused:pausedReason, applicationResult:result, observedAt:ISO8601DateFormatter().string(from:Date()),
             availableModes:GlowMode.allCases.map { selected in
@@ -1047,6 +1133,7 @@ enum MusicCapturePolicy {
     }
     func setControl(_ wanted: Bool) {
         if !wanted {
+            startupLogoProbe = nil
             cancelPendingAutomaticRecovery()
             repairResumeAllowed = false
             ambientResumeAllowed = false
@@ -1081,7 +1168,7 @@ enum MusicCapturePolicy {
         guard !hardwareOperationInProgress else { return false }
         hardwareRecoveryInProgress = true
         invalidateLightReadyNotice()
-        lastHardwareResult = nil
+        setHardwareResult(nil)
         musicHardwareReady = false
         if audioRunning || audioStarting { stopAudio() }
         defer { hardwareRecoveryInProgress = false; requestFrame() }
@@ -1120,7 +1207,7 @@ enum MusicCapturePolicy {
                                                   sessionToken: token, intentID: intent.id)
                 reconnecting = true
                 notice = "Backlit will verify cleanup and reconnect when your Mac is awake."
-                lastHardwareResult = nil; musicHardwareReady = false
+                setHardwareResult(nil); musicHardwareReady = false
                 if audioRunning || audioStarting { stopAudio() }
                 return
             } catch {
@@ -1141,7 +1228,7 @@ enum MusicCapturePolicy {
         // same owned session's restoration has been positively verified.
         notice = "Backlit will reconnect when your Mac is awake and unlocked."
         if error == failure.localizedDescription { error = nil }
-        lastHardwareResult = nil; musicHardwareReady = false
+        setHardwareResult(nil); musicHardwareReady = false
         if audioRunning || audioStarting { stopAudio() }
     }
     private func resumeAfterLifecycleRecovery() -> Bool {
@@ -1241,6 +1328,7 @@ enum MusicCapturePolicy {
         let restored = try withHardwareRecovery {
             if let hardwareRestore { try hardwareRestore() }
             else { try device.restore(expectedFadeToken: expectedFadeToken) }
+            logoObservation.invalidate()
             controlling = false
         }
         guard restored else { throw RuntimeServices.failure("Light recovery is still in progress.") }
@@ -1303,10 +1391,11 @@ enum MusicCapturePolicy {
     func updateMusicHardwareReadiness(_ operation: () throws -> FadeApplyResult) rethrows {
         let wasReady = musicHardwareReady
         musicHardwareReady = false
-        lastHardwareResult = nil
         defer { if lastHardwareResult != .applied { invalidateLightReadyNotice() } }
-        let result = try operation()
-        lastHardwareResult = result
+        let result: FadeApplyResult
+        do { result = try operation() }
+        catch { setHardwareResult(nil); throw error }
+        setHardwareResult(result)
         let now = recoveryClock()
         switch result {
         case .applied:
@@ -1887,6 +1976,7 @@ enum MusicCapturePolicy {
         quitRunLoop.request { NSApp.terminate(nil) }
     }
     func prepareQuit(reason: QuitReason = .userInitiated, confirmOff: (() -> NSApplication.ModalResponse)? = nil) -> Bool {
+        startupLogoProbe = nil
         cancelPendingAutomaticRecovery()
         repairResumeAllowed = false
         ambientResumeAllowed = false

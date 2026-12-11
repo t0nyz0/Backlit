@@ -121,7 +121,7 @@ if arguments.contains("--verify-hardware") {
         })
     var popover = NSPopover()
     var iconCache:[Int:NSImage]=[:]
-    var lastIconStep = -1
+    var lastIconStep = Int.min
     var lastTooltipUpdate = -Double.infinity
     var lastTooltipStatus = ""
     let shortcuts = MacGlobalShortcuts()
@@ -183,7 +183,10 @@ if arguments.contains("--verify-hardware") {
         }
         model.start()
         #if BACKLIT_CONTROL_CENTER
-        if #available(macOS 27.0, *) { BacklitControlHost.shared.start(model: model) }
+        if #available(macOS 27.0, *) {
+            BacklitControlHost.shared.start(model: model)
+            model.onControlCenterRefresh = { BacklitControlHost.shared.publish(forceReload: $0) }
+        }
         #endif
         if let page = option("--page") {model.selectedPage=page}
         showWindow()
@@ -219,7 +222,10 @@ if arguments.contains("--verify-hardware") {
     }
     func applicationWillTerminate(_ notification: Notification) {
         #if BACKLIT_CONTROL_CENTER
-        if #available(macOS 27.0, *) { BacklitControlHost.shared.stop() }
+        if #available(macOS 27.0, *) {
+            model.onControlCenterRefresh = nil
+            BacklitControlHost.shared.stop()
+        }
         #endif
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {false}
@@ -241,7 +247,7 @@ if arguments.contains("--verify-hardware") {
             item.button?.setAccessibilityLabel("Backlit")
             return item
         }, remove: { NSStatusBar.system.removeStatusItem($0) }) {
-            lastIconStep = -1; lastTooltipUpdate = -Double.infinity
+            lastIconStep = Int.min; lastTooltipUpdate = -Double.infinity
             updateIcon()
         }
         if visible { status?.isVisible = true }
@@ -253,19 +259,22 @@ if arguments.contains("--verify-hardware") {
     func updateIcon() {
         guard status?.button != nil, model.visualUpdatesAllowed else { return }
         // Confirmed hardware-off overrides the requested effect. This is not
-        // an optical brightness measurement. Cache at most 101 tiny images.
+        // an optical brightness measurement. Cache at most 102 tiny images.
         let logoStatus = model.logoStatus
-        let step = StatusIconGeometry.step(for: logoStatus.level)
-        if step != lastIconStep {
+        let step = StatusIconGeometry.step(for: logoStatus)
+        let previousStep = lastIconStep
+        let indicatorChanged = step != previousStep
+        if indicatorChanged {
             if iconCache[step] == nil { iconCache[step] = StatusIconGeometry.image(at: step) }
             status?.button?.image = iconCache[step]
             lastIconStep = step
         }
         let now=ProcessInfo.processInfo.systemUptime
         let tooltip = "Backlit · \(model.l(model.mode.title)) · \(model.l(logoStatus.detail))"
-        if now-lastTooltipUpdate>=1 {
+        if (indicatorChanged && (step <= 0 || previousStep <= 0)) || now-lastTooltipUpdate >= 1 {
             lastTooltipStatus=tooltip;lastTooltipUpdate=now
             status?.button?.toolTip=tooltip
+            status?.button?.setAccessibilityHelp(tooltip)
         }
     }
     func installShortcut() {
