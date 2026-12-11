@@ -25,6 +25,9 @@
   },
   "license": "SEE LICENSE IN LICENSE",
   "overrides": {
+    "@elgato/streamdeck": {
+      "ws": "8.23.2"
+    },
     "@elgato/utils": {
       "zod": "4.6.7"
     }

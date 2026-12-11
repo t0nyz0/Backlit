@@ -4,6 +4,7 @@
 - The menu bar distinguishes an unavailable logo state from an off state. Backlit refreshes the Control Center tile when it can report fresh state after sleep or a lid reopen. The tile requires macOS 27 or later and Backlit running in the background.
 - On a compatible Mac, Backlit briefly retries a logo service that has yet to return its brightness mapping at login. A saved Off setting skips that retry.
 - The brightness slider shows the requested level. Existing lighting settings carry over.
+- Updates the Stream Deck plugin’s WebSocket dependency to fix denial-of-service vulnerabilities.
 
 ## Backlit 0.2.12
 
