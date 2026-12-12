@@ -1,8 +1,8 @@
 # Interface languages
 
-Backlit 0.2.12 supports sixteen interface languages: English, Spanish, French, German, Japanese, Korean,
+Backlit supports sixteen interface languages: English, Spanish, French, German, Japanese, Korean,
 Brazilian Portuguese, Simplified Chinese, Traditional Chinese, Thai, Italian, Dutch,
-Polish, Turkish, Vietnamese, and Indonesian. That is six more than 0.2.11.
+Polish, Turkish, Vietnamese, and Indonesian. Backlit 0.2.12 added the last six.
 
 In Settings → Language, **System Default** follows the first supported language
 selected by Foundation for this app, including macOS per-app language settings

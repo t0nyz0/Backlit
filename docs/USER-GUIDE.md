@@ -4,13 +4,13 @@
 
 ## Install and update
 
-Download the [latest ZIP or DMG](https://github.com/t0nyz0/Backlit/releases), move Backlit to **Applications**, and open it. If you’re updating, quit the old copy first. Actual logo control needs compatible MacBook Pro hardware with PROLED XDR and an illuminated, independently controlled logo.
+Download the [latest ZIP or DMG](https://github.com/t0nyz0/Backlit/releases/latest), move Backlit to **Applications**, and open it. If you’re updating, quit the old copy first. Actual logo control needs compatible MacBook Pro hardware with PROLED XDR and an illuminated, independently controlled logo.
 
 Use **Download Latest Version** in Settings to open the [installer page](https://t0nyz.com/backlit/install), then replace Backlit in Applications. Installation remains manual. See [validation](VALIDATION.md) for update verification and known limits.
 
 ## Control Center
 
-The signed Backlit 0.2.12 download includes a **Backlit** control on macOS 27 or later.
+The signed Backlit ZIP and DMG include a **Backlit** control on macOS 27 or later.
 
 1. Move Backlit to **Applications** and open it once.
 2. Open **Control Center → Edit Controls**, then drag **Backlit** into Control Center and click **Done**.
@@ -108,11 +108,11 @@ The local installer gracefully quits, replaces, and reopens `/Applications/Backl
 open -n dist/Backlit.app --args --preview
 ```
 
-The [GitHub Actions workflow](https://github.com/t0nyz0/Backlit/actions) runs tests, privacy checks, and an optimized build. Its ad-hoc artifacts are for CI testing, not public downloads. Use the signed and notarized ZIP or DMG from [GitHub Releases](https://github.com/t0nyz0/Backlit/releases) for Control Center. The release also includes source, the optional Stream Deck add-on, build details, and SHA-256 checksums. [Contributing](../.github/CONTRIBUTING.md) covers local packaging and tests.
+The [GitHub Actions workflow](https://github.com/t0nyz0/Backlit/actions) runs tests, privacy checks, and an optimized build. Its ad-hoc artifacts are for CI testing, not public downloads. For Control Center, use the signed and notarized ZIP or DMG from the [latest GitHub release](https://github.com/t0nyz0/Backlit/releases/latest). The release also includes source, the optional Stream Deck add-on, build details, and SHA-256 checksums. [Contributing](../.github/CONTRIBUTING.md) covers local packaging and tests.
 
-Backlit **0.2.12 (build 58)** supports sixteen interface languages, six more than 0.2.11. Choose System Default or a language in Settings. Your Mac’s regional number formatting stays independent. [Interface language behavior](LOCALIZATION.md).
+Backlit **0.2.13 (build 62)** supports sixteen interface languages. Choose System Default or a language in Settings. Your Mac’s regional number formatting stays independent. [Interface language behavior](LOCALIZATION.md).
 
-[Backlit 0.2.12 release](https://github.com/t0nyz0/Backlit/releases/tag/v0.2.12) · [Download counts and refresh details](downloads/README.md) · [View all releases](https://github.com/t0nyz0/Backlit/releases) · [License](../LICENSE)
+[Backlit 0.2.13 release](https://github.com/t0nyz0/Backlit/releases/tag/v0.2.13) · [Download counts and refresh details](downloads/README.md) · [View all releases](https://github.com/t0nyz0/Backlit/releases) · [License](../LICENSE)
 
 [Privacy](PRIVACY.md) · [Validation](VALIDATION.md) · [Security](../.github/SECURITY.md) · [Attribution](ATTRIBUTION.md)
 

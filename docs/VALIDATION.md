@@ -1,5 +1,12 @@
 # Backlit validation
 
+## Backlit 0.2.13 (build 62)
+
+[Backlit 0.2.13](https://github.com/t0nyz0/Backlit/releases/tag/v0.2.13) is the
+current Developer ID-signed and Apple-notarized release for Apple silicon.
+GitHub provides the ZIP, DMG, build metadata, and SHA-256 checksums. Physical
+cold boot, lid wake, and Control Center checks remain unverified for build 62.
+
 ## Backlit 0.2.12 (build 58)
 
 [Backlit 0.2.12](https://github.com/t0nyz0/Backlit/releases/tag/v0.2.12) is a
@@ -23,8 +30,7 @@ The release includes build provenance and SHA-256 checksums. Updates remain manu
   An upgrade from the older ad-hoc signature can require renewed Keychain
   access. Silent migration of existing credentials on every Mac was not tested.
 
-The remaining sections are historical validation records. Their signing,
-publication and test status describe the builds in those sections, not 0.2.12.
+The remaining sections record validation for builds older than 0.2.12.
 For current installation and limits, see the [user guide](USER-GUIDE.md).
 
 ## 0.2.11 — local multilingual preparation, build 57

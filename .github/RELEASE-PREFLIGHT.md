@@ -41,7 +41,7 @@ connection without resetting Backlit or rotating its keys.
 
 ## Installer verification for future releases
 
-The installer currently pins the exact signed 0.2.12 checksum receipt. A later
-signed release needs a reviewed installer verifier update before publication.
+The installer pins the exact checksum receipt for each approved signed release.
+Before publishing a new signed release, review and add its receipt pin.
 Test the new receipt and both download routes without loosening digest checks;
 then verify the production installer after publishing.

@@ -1,7 +1,7 @@
 # Backlit Control Center
 
-The signed Backlit 0.2.12 ZIP and DMG include the **Backlit** control for
-macOS 27 or later. Open Backlit once, then add it from **Control Center → Edit
+The [signed Backlit ZIP and DMG](https://github.com/t0nyz0/Backlit/releases/latest)
+include the **Backlit** control for macOS 27 or later. Open Backlit once, then add it from **Control Center → Edit
 Controls**. Keep Backlit running in the background. On earlier supported
 versions of macOS, use the menu bar or keyboard shortcut.
 
@@ -42,7 +42,8 @@ If you added the control from an earlier preview, remove that tile and add
 
 ## Release verification and limits
 
-The released host and extension were signed with the same team and App Group.
+In Backlit 0.2.12 (build 58), the host and extension were signed with the same
+team and App Group.
 The final ZIP and DMG copies were both installed and registered on the test Mac.
 The owner exercised the tile and confirmed it does not bring the running app
 window forward. This does not establish crash recovery, behavior during sleep
