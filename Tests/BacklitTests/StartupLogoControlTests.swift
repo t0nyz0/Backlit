@@ -155,12 +155,15 @@ import XCTest
             XCTAssertEqual(scenario.probes, 8)
 
             scenario.acquisitionFailures.removeAll()
+            scenario.result = .applied
             model.enabled = false
             model.enabled = true
             scenario.now = 31
             model.tick()
             XCTAssertEqual(scenario.probes, 9)
             XCTAssertEqual(scenario.frames, [1])
+            XCTAssertTrue(model.logoConnectionConfirmed)
+            XCTAssertNil(model.notice)
         }
     }
 

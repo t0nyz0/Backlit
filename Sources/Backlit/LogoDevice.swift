@@ -7,7 +7,7 @@ import Darwin
 /// Property names and the hardware path are interoperability facts documented in
 /// docs/ATTRIBUTION.md; no third-party source is included in this app.
 final class LogoDevice {
-    enum AcquisitionNotReady: LocalizedError {
+    enum AcquisitionNotReady: LocalizedError, CaseIterable {
         case mappingUnavailable
         case lidStateUnavailable
 

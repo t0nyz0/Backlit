@@ -837,6 +837,10 @@ enum MusicCapturePolicy {
         ) {
             sampledNewStatus = true
         }
+        if logoConnectionConfirmed, let notice,
+           LogoDevice.AcquisitionNotReady.allCases.contains(where: { $0.localizedDescription == notice }) {
+            self.notice = nil
+        }
         let presentedOutput = logoStatus.level
         if visualUpdatesAllowed && (isPreviewVisible?() != false) && now-lastPreviewSample >= 0.1 && abs(presentation.level-presentedOutput) > 0.005 { presentation.level = presentedOutput; lastPreviewSample = now }
         synchronizeTouch(); synchronizeTyping()
