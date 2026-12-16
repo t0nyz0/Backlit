@@ -360,7 +360,9 @@ enum MusicCapturePolicy {
     private var pendingLifecycleRecovery: PendingLifecycleRecovery?
     var recoveryClock: () -> Double = { ProcessInfo.processInfo.systemUptime }
     var automaticRecoveryPending: Bool { pendingLifecycleRecovery != nil }
-    private var lifecycleInterrupted: Bool { systemSleeping || screenSleeping || cachedLocked || !consoleActive }
+    private let readDisplayPause: () -> Bool?
+    private var nativeDisplayPaused = false
+    private var lifecycleInterrupted: Bool { systemSleeping || screenSleeping || nativeDisplayPaused || cachedLocked || !consoleActive }
     private var tickCount = 0
     private var lastSourceSample = -Double.infinity
     private var lastBatterySample = -Double.infinity
@@ -496,7 +498,11 @@ enum MusicCapturePolicy {
          externalControlObservation: (() -> ExternalControlContext)? = nil,
          recoveryEnvironment: LightRecoveryEnvironment? = nil, touchSources injectedTouchSources: [TouchSource]? = nil,
          startupLogoProbeForTests: (() -> Bool)? = nil, startupProbeClock: (() -> Double)? = nil,
-         readLogoEnabledForTests: (() -> Bool?)? = nil) {
+         readLogoEnabledForTests: (() -> Bool?)? = nil, displayPauseForTests: (() -> Bool?)? = nil) {
+        self.readDisplayPause = demo ? (displayPauseForTests ?? { false }) : {
+            guard let state = FadeSafetySnapshot.read(lid: false, sleepCycle: nil) else { return nil }
+            return state.locked || state.sleeping
+        }
         self.startupLogoProbeForTests = demo ? startupLogoProbeForTests : nil
         self.startupProbeClock = (demo ? startupProbeClock : nil) ?? { ProcessInfo.processInfo.systemUptime }
         self.readLogoEnabled = demo ? (readLogoEnabledForTests ?? { nil }) : LogoDevice.enabledState
@@ -791,12 +797,23 @@ enum MusicCapturePolicy {
         // A remembered choice can prepare ownership while closed; the helper
         // itself still waits for fresh safety checks and its original deadline.
         let allowClosed = cachedLid && (keepClosed || (lidRequested && lidIntentController.intent?.blocked == false && !cachedLocked))
+        // Sampling the lock only once per second leaves a window for an animated
+        // frame to run after native sleep. This check can only inhibit a frame.
+        // The actual lid state, owner and safety generation are still required
+        // by the fade guard. An unreadable sample cannot end an observed pause.
+        let earlyPause = !allowClosed && !cachedLid && (controlWanted || nativeDisplayPaused)
+            && (readDisplayPause() ?? nativeDisplayPaused)
+        if earlyPause != nativeDisplayPaused {
+            nativeDisplayPaused = earlyPause
+            logoObservation.lifecycleTransition(resuming: !earlyPause)
+        }
         let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         let nextPause = FramePausePolicy.message(systemSleeping: systemSleeping,
             competingController: competingController, consoleActive: consoleActive,
             criticalThermal: ProcessInfo.processInfo.thermalState == .critical,
             liveHardware: !demo || hardwareApply != nil, mode: mode, allowClosed: allowClosed,
-            screenSleeping: screenSleeping, locked: cachedLocked, lowPower: lowPower)
+            screenSleeping: screenSleeping || nativeDisplayPaused, locked: cachedLocked, lowPower: lowPower)
+            ?? (nativeDisplayPaused ? "Paused with your display" : nil)
         if pausedReason != nextPause {
             pausedReason = nextPause
         }
@@ -829,6 +846,12 @@ enum MusicCapturePolicy {
                         }
                     }
                     hardwareFailure = nil
+                } catch is NativeDisplayPause where controlling && !keepClosed && watcher == nil {
+                    nativeDisplayPaused = true
+                    logoObservation.lifecycleTransition(resuming: false)
+                    pausedReason = "Paused with your display"
+                    output = 0
+                    releaseHardware()
                 } catch let failure as LogoDevice.AcquisitionNotReady where !controlling && watcher == nil && !keepClosed && !cachedLid {
                     if enabled, controlWanted, !isStopping, !controlOffPending {
                         // Keep the budget if detection succeeded but acquisition still could not start.

@@ -418,6 +418,19 @@ final class FadeSafetyObservation {
 enum FadeSafetySnapshot {
     static let displayCapacity: UInt32 = 64
 
+    static func read(lid: Bool, sleepCycle cycle: Any?) -> FadeSafetyObservation.State? {
+        let session = CGSessionCopyCurrentDictionary()
+        var displays = [CGDirectDisplayID](repeating: 0, count: Int(FadeSafetySnapshot.displayCapacity))
+        var actual: UInt32 = 0
+        let result = CGGetOnlineDisplayList(FadeSafetySnapshot.displayCapacity, &displays, &actual)
+        // No validated awake display is unsafe. This intentionally blocks
+        // a closed/no-external-display configuration until a separate,
+        // trustworthy initial system-awake source has been verified.
+        return FadeSafetySnapshot.parse(lid: lid, sleepCycle: cycle, session: session,
+            displays: displays, displayCount: actual, displayResult: result,
+            isAsleep: { CGDisplayIsAsleep($0) != 0 })
+    }
+
     static func parse(lid: Any?, sleepCycle: Any?, session: Any?,
                       displays: [CGDirectDisplayID], displayCount: UInt32,
                       displayResult: CGError,
@@ -530,16 +543,7 @@ private final class LiveFadeSafetyMonitor {
                     kCFAllocatorDefault, 0)?.takeRetainedValue() as? Bool else { return nil }
             let cycle = IORegistryEntryCreateCFProperty(root, kIOPMSleepWakeUUIDKey as CFString,
                     kCFAllocatorDefault, 0)?.takeRetainedValue()
-            let session = CGSessionCopyCurrentDictionary()
-            var displays = [CGDirectDisplayID](repeating: 0, count: Int(FadeSafetySnapshot.displayCapacity))
-            var actual: UInt32 = 0
-            let result = CGGetOnlineDisplayList(FadeSafetySnapshot.displayCapacity, &displays, &actual)
-            // No validated awake display is unsafe. This intentionally blocks
-            // a closed/no-external-display configuration until a separate,
-            // trustworthy initial system-awake source has been verified.
-            return FadeSafetySnapshot.parse(lid: lid, sleepCycle: cycle, session: session,
-                displays: displays, displayCount: actual, displayResult: result,
-                isAsleep: { CGDisplayIsAsleep($0) != 0 })
+            return FadeSafetySnapshot.read(lid: lid, sleepCycle: cycle)
         }
     }
 }

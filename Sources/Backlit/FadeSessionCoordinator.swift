@@ -19,7 +19,12 @@ enum FadeSessionInterruption: LocalizedError {
     }
 }
 
+/// Native sleep can precede the main-queue workspace callback. Leave retirement
+/// with the model's bounded lifecycle cleanup instead of treating it as a failed frame.
+struct NativeDisplayPause: Error {}
+
 protocol FadeEffectSession: AnyObject {
+    var verifiedDisplayPause: Bool { get }
     var needsAnimation: Bool { get }
     var ownsIndependentSource: Bool { get }
     var recoveryToken: UUID? { get }
@@ -28,6 +33,7 @@ protocol FadeEffectSession: AnyObject {
 }
 
 extension FadeEffectSession {
+    var verifiedDisplayPause: Bool { false }
     var ownsIndependentSource: Bool { false }
     var recoveryToken: UUID? { nil }
 }
@@ -57,6 +63,7 @@ final class FadeSessionCoordinator {
     private var swapAttempts = 0
     private var swapRetryAfter: Double?
     var needsAnimation: Bool { automaticRecoveryPending || retryAfter != nil || swapPending || session?.needsAnimation == true }
+    var verifiedDisplayPause: Bool { session?.verifiedDisplayPause == true }
     var hasSession: Bool { session != nil }
     var recoveryToken: UUID? { session?.recoveryToken }
     var ownsIndependentSource: Bool { session?.ownsIndependentSource == true }
@@ -100,6 +107,9 @@ final class FadeSessionCoordinator {
             if physicalLid() == true && !closedLidRequested { try retire(); return .paused }
             guard let interruption = error as? FadeSessionInterruption else { throw error }
             healthySince = nil
+            if case .lifecycle = interruption, !closedLidRequested, session.verifiedDisplayPause {
+                throw NativeDisplayPause()
+            }
             if case .sourceMode = interruption {
                 // Opening or closing the lid is not a failure. Retire the old
                 // session with the usual verified cleanup and wait the same
@@ -144,7 +154,10 @@ final class FadeSessionCoordinator {
             if healthySince == nil { healthySince = time }
             if let start = healthySince, time.isFinite, time >= start, time - start >= 60 { retries = 0 }
         } else { healthySince = nil }
-        if result == .paused { try retire() }
+        if result == .paused {
+            if !closedLidRequested, session.verifiedDisplayPause { throw NativeDisplayPause() }
+            try retire()
+        }
         return result
     }
     private func finishDurableCleanup(token: UUID) throws -> FadeApplyResult {

@@ -210,7 +210,9 @@ final class LogoDevice {
                stableSourceLevel: Double? = nil) throws -> FadeApplyResult {
         guard saved != nil else {throw failure("Logo control has not been enabled.")}
         guard brightness.isFinite else {throw failure("Invalid brightness.")}
-        guard let current=mapping(),let original=saved,
+        let sampled = mapping()
+        if sampled == nil, !closedLid, fadeSession.verifiedDisplayPause { throw NativeDisplayPause() }
+        guard let current=sampled,let original=saved,
               Self.equivalent(current,original) || (fadeSession.ownsIndependentSource && LogoSourceRecovery.isBoundedCurve(current)) else {
             throw failure("The native logo brightness source changed. Logo control was stopped.")
         }

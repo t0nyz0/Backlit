@@ -4,6 +4,7 @@ final class FadeSessionCoordinatorTests:XCTestCase {
     final class Session:FadeEffectSession {
         var needsAnimation=true
         var writes=0, restores=0
+        var verifiedDisplayPause = false
         var result=FadeApplyResult.applied
         var failApply=false, failRestore=false
         var duringApply:(()->Void)?
@@ -49,6 +50,34 @@ final class FadeSessionCoordinatorTests:XCTestCase {
         // A policy change must not make this failed recovery disappear.
         lid=false
         XCTAssertThrowsError(try owner.apply(1,closedLidRequested:false,frameInterval:0.1));XCTAssertEqual(made,1)
+    }
+    func testConfirmedNativePauseLeavesExactOwnerForLifecycleCleanup() throws {
+        let session = Session()
+        session.result = .paused
+        session.verifiedDisplayPause = true
+        session.failRestore = true
+        let owner = FadeSessionCoordinator(physicalLid: { false }, makeSession: { _ in session })
+        XCTAssertThrowsError(try owner.apply(1, closedLidRequested: false, frameInterval: 0.1)) {
+            XCTAssertTrue($0 is NativeDisplayPause)
+        }
+        XCTAssertTrue(owner.hasSession)
+        XCTAssertEqual(session.restores, 0)
+        XCTAssertThrowsError(try owner.restore())
+        XCTAssertTrue(owner.hasSession)
+        session.failRestore = false
+        try owner.restore()
+        XCTAssertFalse(owner.hasSession)
+        XCTAssertEqual(session.restores, 2)
+    }
+    func testConfirmedPauseDoesNotReclassifyAnUnexplainedFrameError() {
+        let session = Session()
+        session.verifiedDisplayPause = true
+        session.failApply = true
+        let owner = FadeSessionCoordinator(physicalLid: { false }, makeSession: { _ in session })
+        XCTAssertThrowsError(try owner.apply(1, closedLidRequested: false, frameInterval: 0.1)) {
+            XCTAssertFalse($0 is NativeDisplayPause)
+        }
+        XCTAssertEqual(session.restores, 0)
     }
     func testUnknownLidAndUnexplainedFailureStayErrors() {
         let s=Session();var lid:Bool?=nil

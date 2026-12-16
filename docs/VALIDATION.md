@@ -1,6 +1,6 @@
 # Backlit validation
 
-## Backlit 0.2.14 (build 67)
+## Backlit 0.2.14 (build 68)
 
 Pre-release tests on a compatible Mac reproduced delayed Steady updates and
 a Breathe preview that cycled while the logo output stayed fixed. After the
@@ -20,6 +20,10 @@ for the observed native source in the fade calculation. Its tests also
 simulate a stale low source and bound the additional refresh attempt.
 Build 67 checks that small corrections during a verified hold do not
 briefly display zero while sustained drift still reports pending output.
+During display sleep the signed build 67 reported recovery required after
+cleanup. Build 68 tests a native pause arriving before the workspace
+notification, interrupted cleanup, and wake with power left On or switched
+Off. The timing and failure injection use an isolated hardware fixture.
 
 ## Backlit 0.2.13 (build 62)
 

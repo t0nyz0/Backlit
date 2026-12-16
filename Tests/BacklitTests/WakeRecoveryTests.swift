@@ -163,4 +163,102 @@ import AppKit
         model.controlling = false
     }
 
+    func testNativeDisplayPauseBeforeWorkspaceCallbackKeepsOwnedCleanup() {
+        for switchOff in [false, true] {
+            let suite = "Backlit.EarlyDisplay." + UUID().uuidString
+            let defaults = UserDefaults(suiteName: suite)!
+            defer { defaults.removePersistentDomain(forName: suite) }
+            defaults.set("music", forKey: "mode")
+            defaults.set(true, forKey: "enabled")
+            var now = 10.0, restores = 0, frames = 0
+            var paused = false, shouldFail = true
+            let model = AppModel(demo: true, defaults: defaults, hardwareRestore: {
+                restores += 1
+                if shouldFail { throw RuntimeServices.failure("Transition during verified handback") }
+            }, hardwareApply: { level, _ in
+                frames += 1
+                if paused { throw RuntimeServices.failure("Native frame reached a locked display") }
+                if switchOff && frames > 1 { XCTAssertEqual(level, 0) }
+                return .applied
+            }, displayPauseForTests: { paused })
+            model.recoveryClock = { now }
+            model.controlWanted = true
+            model.tick()
+            XCTAssertEqual(frames, 1)
+            paused = true
+            // The fade layer sees lock before the main-queue workspace callback.
+            model.tick()
+            XCTAssertEqual(restores, 1)
+            XCTAssertTrue(model.automaticRecoveryPending)
+            XCTAssertTrue(model.controlWanted)
+            XCTAssertNil(model.hardwareFailure)
+            if switchOff { model.enabled = false }
+            now += 2
+            model.tick()
+            XCTAssertEqual(frames, 1)
+            XCTAssertEqual(restores, 1)
+            model.setPreviewInputSession(lidClosed: false, locked: true, screenAsleep: true)
+            model.tick()
+            XCTAssertEqual(restores, 1)
+            shouldFail = false
+            paused = false
+            model.setPreviewInputSession(lidClosed: false, screenAsleep: false)
+            model.tick()
+            XCTAssertEqual(restores, 2)
+            XCTAssertEqual(frames, 1)
+            model.tick()
+            XCTAssertEqual(frames, 2)
+            XCTAssertTrue(model.controlWanted)
+            XCTAssertEqual(model.enabled, !switchOff)
+            XCTAssertFalse(model.automaticRecoveryPending)
+            XCTAssertNil(model.hardwareFailure)
+            model.controlling = false
+            model.controlWanted = false
+        }
+    }
+
+    func testMidFrameDisplayPauseNeedsKnownWakeAndVerifiedCleanup() {
+        let suite = "Backlit.MidFramePause." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var now = 0.0, reads: Bool? = false
+        var frames = 0, restores = 0
+        let model = AppModel(demo: true, defaults: defaults, hardwareRestore: {
+            restores += 1
+            if restores == 1 { throw RuntimeServices.failure("Handback still pending") }
+        }, hardwareApply: { _, _ in
+            frames += 1
+            if frames == 2 {
+                reads = nil
+                throw NativeDisplayPause()
+            }
+            return .applied
+        }, displayPauseForTests: { reads })
+        model.recoveryClock = { now }
+        model.mode = .steady
+        model.controlWanted = true
+        model.tick()
+        model.tick()
+        XCTAssertEqual(restores, 1)
+        XCTAssertTrue(model.automaticRecoveryPending)
+        XCTAssertFalse(model.logoConnectionConfirmed)
+        XCTAssertNil(model.hardwareFailure)
+        now += 2
+        model.tick()
+        XCTAssertEqual(restores, 1, "An unknown observation does not end a confirmed pause")
+        reads = true
+        model.tick()
+        XCTAssertEqual(frames, 2)
+        XCTAssertEqual(restores, 1)
+        reads = false
+        model.tick()
+        XCTAssertEqual(restores, 2)
+        XCTAssertEqual(frames, 2, "Cleanup cannot apply a stale frame")
+        model.tick()
+        XCTAssertEqual(frames, 3)
+        XCTAssertNil(model.hardwareFailure)
+        XCTAssertFalse(model.automaticRecoveryPending)
+        model.controlling = false
+        model.controlWanted = false
+    }
 }

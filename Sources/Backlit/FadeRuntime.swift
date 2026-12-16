@@ -40,6 +40,11 @@ final class FadeRuntime: FadeEffectSession {
     private var requestedClosed=false
     private var hadWriteFailure=false
     var recoveryToken: UUID? { token }
+    var verifiedDisplayPause: Bool {
+        guard independentSource != nil, let context = hardware.currentContext(),
+              !context.lidClosed, context.sleeping || context.locked else { return false }
+        return (try? store.permitsRecovery(of: token)) == true
+    }
     var ownsIndependentSource: Bool { independentSource != nil }
     var needsAnimation: Bool {
         independentSource?.installed == false || independentSource?.waitingForStableChange == true ||
@@ -143,7 +148,10 @@ final class FadeRuntime: FadeEffectSession {
 
     private func applyFrame(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double,
                             stableSourceLevel: Double?) throws -> FadeApplyResult {
-        guard let initialContext=hardware.currentContext() else {throw RuntimeServices.failure("Logo safety state is unavailable.")}
+        guard let initialContext=hardware.currentContext() else {
+            if !closedLidRequested, verifiedDisplayPause { throw NativeDisplayPause() }
+            throw RuntimeServices.failure("Logo safety state is unavailable.")
+        }
         switch Self.frameEntry(context: initialContext, ownsIndependentSource: independentSource != nil, closedLidRequested: closedLidRequested) {
         case .paused: return .paused
         case .switchSource: throw FadeSessionInterruption.sourceMode
