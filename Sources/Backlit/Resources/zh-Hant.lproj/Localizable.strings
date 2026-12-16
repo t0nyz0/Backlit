@@ -28,6 +28,8 @@
 	<string>訪問金鑰</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>已啓用。安全限制仍然有效。</string>
+	<key>Activity unavailable</key>
+	<string>無法取得活動資料</string>
 	<key>Actual battery-driven logo output</key>
 	<string>實際的電量驅動徽標輸出</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>呼吸速度</string>
 	<key>Brightness</key>
 	<string>亮度</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>亮度快捷鍵每次調整手動亮度 5%，不會改變當前模式或開關狀態。電池模式的亮度仍自動控制。</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>亮度會隨所有核心的整體 CPU 使用率變化。</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>亮度會隨記憶體使用率變化。</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>亮度快捷鍵每次調整手動亮度 5%，不會改變當前模式或開關狀態。「電池」和「系統活動」模式仍會自動調整亮度。</string>
 	<key>CONNECTIONS</key>
 	<string>連接</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>取消</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>工作需要你時提醒</string>
 	<key>Coding status hooks</key>
 	<string>程式狀態掛鉤</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>亮度會隨下載與上傳的合計速度變化。</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>已檢測到兼容的發光徽標</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>關閉提示</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>不會更改螢幕亮度設定。</string>
+	<key>Download</key>
+	<string>下載</string>
 	<key>Download Latest Version</key>
 	<string>下載最新版本</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>完成上一會話的恢復並重新連接。</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>開始新會話前，請先完成上一次合蓋會話的清理。</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>跟隨 CPU、記憶體或網路使用情形</string>
 	<key>Follow battery charge</key>
 	<string>一眼掌握電量</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>跟隨電量</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>接通電源時也跟隨電池電量。</string>
+	<key>Full brightness at</key>
+	<string>最高亮度對應網速</string>
 	<key>Fully charged</key>
 	<string>已充滿</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>拔下電源時，亮度跟隨電池電量。</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>每次闔蓋最長 30 分鐘。睡眠時間也會計入，重新開啟 App 不會重設計時器。此限制並不保證溫度安全。</string>
+	<key>Measuring activity…</key>
+	<string>正在測量系統活動…</string>
+	<key>Memory</key>
+	<string>記憶體</string>
+	<key>Metric</key>
+	<string>指標</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · 預設關閉</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>音樂</string>
 	<key>Music intensity</key>
 	<string>音樂強度</string>
+	<key>Network</key>
+	<string>網路</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>隔離預覽中禁用網路共享。</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>接通電源時常亮</string>
 	<key>System</key>
 	<string>系統</string>
+	<key>System Activity</key>
+	<string>系統活動</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>「系統活動」模式會自動調整亮度。若要使用亮度快速鍵，請選擇可手動調整的模式。</string>
 	<key>System Default</key>
 	<string>系統預設</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>更新已暫停。完成燈光恢復後，請重試安裝。</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>預覽中無法更新。</string>
+	<key>Upload</key>
+	<string>上傳</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>請使用 Command、Control 或 Option 加普通按鍵。不支持單獨使用 Shift 或硬體亮度鍵。</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>{mode}模式</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · 端口 {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>{value}%</string>
 	<key>{value} s</key>

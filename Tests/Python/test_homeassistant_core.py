@@ -16,7 +16,7 @@ from homeassistant.setup import async_setup_component
 class CoreIntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def test_entities_light_service_and_preview_unavailability(self):
         state = {"id": "backlit-core-fixture", "version": "0.1.0", "enabled": True, "brightness": 170,
-                 "effect": "Steady", "effects": ["Steady", "Breathe", "Battery", "Music", "Agents"],
+                 "effect": "Steady", "effects": ["Steady", "Breathe", "Battery", "System Activity", "Music", "Agents"],
                  "battery": 82, "charging": False, "agent_state": "waiting", "agent_sessions": 0,
                  "controlling": True, "preview": False, "paused": ""}
         commands = []
@@ -66,6 +66,10 @@ class CoreIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(hass.states.get(entity).attributes["brightness"], 170)
                 await hass.services.async_call("light", "turn_on", {"entity_id": entity, "brightness": 100, "effect": "Breathe"}, blocking=True)
                 self.assertEqual(commands[-1], {"enabled": True, "brightness": 100, "effect": "Breathe"})
+                self.assertIn("System Activity", hass.states.get(entity).attributes["effect_list"])
+                await hass.services.async_call("light", "turn_on", {"entity_id": entity, "effect": "System Activity"}, blocking=True)
+                self.assertEqual(commands[-1], {"enabled": True, "effect": "System Activity"})
+                self.assertEqual(hass.states.get(entity).attributes["effect"], "System Activity")
                 self.assertEqual(len(hass.states.async_all("sensor")), 3)
                 self.assertEqual(len(hass.states.async_all("binary_sensor")), 2)
                 # A partial nonempty scan must not look like complete agent

@@ -198,7 +198,9 @@ struct LightPage: View {
                 VStack(spacing:5) { ForEach(model.presentedModes) { mode in modeRow(mode) } }
             }.frame(maxWidth:.infinity)
             VStack(spacing:18) {
-                if model.mode == .battery {
+                if model.mode == .activity {
+                    Surface(model.l("System Activity")) { ActivityControls(model: model) }
+                } else if model.mode == .battery {
                     Surface(model.l("Battery-driven output")) { BatteryOutputReadout(model: model) }
                 } else {
                 Surface(model.l("Requested brightness")) {
@@ -207,49 +209,53 @@ struct LightPage: View {
                     Text(model.t("Does not change your screen brightness setting.","不會更改螢幕亮度設定。" )).font(.system(size:11)).foregroundStyle(.secondary)
                 }
                 }
-                Surface {
-                    if model.mode == .breathe {
-                        HStack {Text(model.t("Breathing pace","呼吸速度")).fontWeight(.medium);Spacer();Text(model.lf("{value} s", arguments:["value":model.formattedDecimal(model.period)])).monospacedDigit().foregroundStyle(.secondary)}
-                        Slider(value:$model.period,in:Effects.breathingPeriodRange).tint(.primary).accessibilityLabel(model.l("Breathing cycle seconds"))
-                        HStack {Text(model.l("Faster"));Spacer();Text(model.l("Slower"))}.font(.system(size:10)).foregroundStyle(.secondary)
-                    } else if model.mode == .music {
-                        MusicResponseControls(model: model)
-                        HStack {Text(model.t("Beat intensity","節拍強度")).fontWeight(.medium);Spacer();Image(systemName:"waveform")}
-                        Slider(value:$model.musicIntensityPosition,in:0...1).tint(.primary).accessibilityLabel(model.l("Music intensity"))
-                        Toggle(model.t("Dark between beats","節拍之間熄滅"),isOn:$model.strobe).toggleStyle(.switch).controlSize(.small)
-                        MusicCaptureStatus(model: model)
-                    } else if model.mode == .battery {
-                        Label("\(model.formattedPercent(model.battery)) · \(model.l(model.batteryPowerLabel))", systemImage: model.charging ? "bolt.battery" : "battery.75percent").font(.system(size: 14, weight: .medium))
-                        BatterySettingsControls(model: model)
-                    } else if model.mode == .agents {
-                        AgentSessionSummary(model: model)
-                        Text(model.l("A soft glow while idle. A pulse while working. Two blinks when an agent needs you and you're away.")).font(.system(size:12)).foregroundStyle(.secondary)
-                        Button(model.l("Manage Connections")){model.selectedPage="connections"}
-                    } else if model.mode == .typing {
-                        Label(model.l("Light up while typing"), systemImage: "keyboard").font(.system(size: 13, weight: .medium))
-                        TypingResponseControls(model: model)
-                        Text(model.l("The light turns off shortly after typing stops. With the lid closed, use an external keyboard.")).font(.system(size: 11)).foregroundStyle(.secondary)
-                    } else if model.mode == .touch {
-                        Label(model.l(model.unavailableTouchMessage == nil ? model.touchStatus : "Trackpad input unavailable"),systemImage:"hand.tap").font(.system(size:12,weight:.medium))
-                        if model.unavailableTouchMessage == nil && model.touchSource != .screen {Toggle(model.l("Blink on trackpad click"),isOn:$model.touchClickBlink).toggleStyle(.switch).controlSize(.small)}
-                        TypingResponseControls(model: model)
-                        if let message = model.unavailableTouchMessage {
-                            Text(model.l(message)).font(.system(size:11)).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
-                        } else {
-                            Text(model.l("Works with any app open. Rest a finger to light the logo; lift all fingers to turn it off.")).font(.system(size:11)).foregroundStyle(.secondary)
-                            Text(model.l("Global trackpad · event-driven, no input polling")).font(.system(size:10)).foregroundStyle(.tertiary)
-                        }
-                    } else {
-                        Label(model.t("Steady brightness","簡單、優雅地亮著。"),systemImage:"circle.fill").font(.system(size:13,weight:.medium))
-                        Text(model.t("Uses the brightness set above.","以你選擇的亮度持續發光。")).font(.system(size:12)).foregroundStyle(.secondary)
-                    }
-                }.font(.system(size:12))
+                if model.mode != .activity { behaviorSettings }
             }.frame(maxWidth:.infinity)
         }
     }
+
+    private var behaviorSettings: some View {
+        Surface {
+            if model.mode == .breathe {
+                HStack {Text(model.t("Breathing pace","呼吸速度")).fontWeight(.medium);Spacer();Text(model.lf("{value} s", arguments:["value":model.formattedDecimal(model.period)])).monospacedDigit().foregroundStyle(.secondary)}
+                Slider(value:$model.period,in:Effects.breathingPeriodRange).tint(.primary).accessibilityLabel(model.l("Breathing cycle seconds"))
+                HStack {Text(model.l("Faster"));Spacer();Text(model.l("Slower"))}.font(.system(size:10)).foregroundStyle(.secondary)
+            } else if model.mode == .music {
+                MusicResponseControls(model: model)
+                HStack {Text(model.t("Beat intensity","節拍強度")).fontWeight(.medium);Spacer();Image(systemName:"waveform")}
+                Slider(value:$model.musicIntensityPosition,in:0...1).tint(.primary).accessibilityLabel(model.l("Music intensity"))
+                Toggle(model.t("Dark between beats","節拍之間熄滅"),isOn:$model.strobe).toggleStyle(.switch).controlSize(.small)
+                MusicCaptureStatus(model: model)
+            } else if model.mode == .battery {
+                Label("\(model.formattedPercent(model.battery)) · \(model.l(model.batteryPowerLabel))", systemImage: model.charging ? "bolt.battery" : "battery.75percent").font(.system(size: 14, weight: .medium))
+                BatterySettingsControls(model: model)
+            } else if model.mode == .agents {
+                AgentSessionSummary(model: model)
+                Text(model.l("A soft glow while idle. A pulse while working. Two blinks when an agent needs you and you're away.")).font(.system(size:12)).foregroundStyle(.secondary)
+                Button(model.l("Manage Connections")){model.selectedPage="connections"}
+            } else if model.mode == .typing {
+                Label(model.l("Light up while typing"), systemImage: "keyboard").font(.system(size: 13, weight: .medium))
+                TypingResponseControls(model: model)
+                Text(model.l("The light turns off shortly after typing stops. With the lid closed, use an external keyboard.")).font(.system(size: 11)).foregroundStyle(.secondary)
+            } else if model.mode == .touch {
+                Label(model.l(model.unavailableTouchMessage == nil ? model.touchStatus : "Trackpad input unavailable"),systemImage:"hand.tap").font(.system(size:12,weight:.medium))
+                if model.unavailableTouchMessage == nil && model.touchSource != .screen {Toggle(model.l("Blink on trackpad click"),isOn:$model.touchClickBlink).toggleStyle(.switch).controlSize(.small)}
+                TypingResponseControls(model: model)
+                if let message = model.unavailableTouchMessage {
+                    Text(model.l(message)).font(.system(size:11)).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+                } else {
+                    Text(model.l("Works with any app open. Rest a finger to light the logo; lift all fingers to turn it off.")).font(.system(size:11)).foregroundStyle(.secondary)
+                    Text(model.l("Global trackpad · event-driven, no input polling")).font(.system(size:10)).foregroundStyle(.tertiary)
+                }
+            } else {
+                Label(model.t("Steady brightness","簡單、優雅地亮著。"),systemImage:"circle.fill").font(.system(size:13,weight:.medium))
+                Text(model.t("Uses the brightness set above.","以你選擇的亮度持續發光。")).font(.system(size:12)).foregroundStyle(.secondary)
+            }
+        }.font(.system(size:12))
+    }
     func modeRow(_ mode: GlowMode) -> some View {
         let selected = model.mode == mode
-        let subtitles: [GlowMode:String] = [.steady:model.t("Constant brightness","持續而柔和的光"),.breathe:model.t("Fade in and out","跟隨你的呼吸節奏"),.battery:model.t("Follow battery charge","一眼掌握電量"),.music:model.t("Respond to system playback","隨音樂律動"),.agents:model.t("Coding agent status","工作需要你時提醒"),.touch:model.t("Trackpad and optional typing response","觸控板與選用打字回應"),.typing:model.t("Light up while typing","打字時亮起")]
+        let subtitles: [GlowMode:String] = [.steady:model.t("Constant brightness","持續而柔和的光"),.breathe:model.t("Fade in and out","跟隨你的呼吸節奏"),.battery:model.t("Follow battery charge","一眼掌握電量"),.activity:model.l("Follow CPU, memory, or network usage"),.music:model.t("Respond to system playback","隨音樂律動"),.agents:model.t("Coding agent status","工作需要你時提醒"),.touch:model.t("Trackpad and optional typing response","觸控板與選用打字回應"),.typing:model.t("Light up while typing","打字時亮起")]
         return Button {model.mode=mode} label: {
             HStack(spacing:12) {
                 Image(systemName:mode.symbol).font(.system(size:17,weight:.medium)).frame(width:34,height:34).foregroundStyle(selected ? Color(nsColor:.windowBackgroundColor) : Color.primary.opacity(0.6)).background(selected ? Color.primary : Color.primary.opacity(0.045),in:RoundedRectangle(cornerRadius:10))
@@ -488,7 +494,9 @@ struct MenuView: View {
                 Spacer()
                 Picker(model.l("Behavior"),selection:$model.mode) {ForEach(model.presentedModes){mode in Label(model.l(mode == .touch && !model.touchAvailable ? "Trackpad · unavailable" : mode.title),systemImage:mode.symbol).tag(mode).disabled(!model.availableModes.contains(mode))}}.labelsHidden().pickerStyle(.menu).frame(width:150)
             }
-            if model.mode == .battery {
+            if model.mode == .activity {
+                ActivityControls(model: model, compact: true)
+            } else if model.mode == .battery {
                 Text(model.l("Battery-driven output")).font(.system(size: 12, weight: .medium))
                 BatteryOutputReadout(model: model, compact: true)
             } else {

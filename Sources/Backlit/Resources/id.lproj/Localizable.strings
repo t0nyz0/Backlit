@@ -28,6 +28,8 @@
 	<string>Kunci akses</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>Aktif. Batas keselamatan tetap berlaku.</string>
+	<key>Activity unavailable</key>
+	<string>Data aktivitas tidak tersedia</string>
 	<key>Actual battery-driven logo output</key>
 	<string>Keluaran logo aktual berdasarkan baterai</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>Tempo efek napas</string>
 	<key>Brightness</key>
 	<string>Kecerahan</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>Pintasan kecerahan mengubah tingkat manual sebesar 5%. Perilaku dan status nyala atau mati tetap sama. Kecerahan mode Baterai tetap otomatis.</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>Kecerahan mengikuti penggunaan CPU di semua inti.</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>Kecerahan mengikuti persentase memori yang digunakan.</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>Pintasan kecerahan mengubah tingkat manual sebesar 5%. Perilaku dan status nyala atau mati tetap sama. Mode Baterai dan Aktivitas Sistem tetap mengatur kecerahan secara otomatis.</string>
 	<key>CONNECTIONS</key>
 	<string>KONEKSI</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>Batal</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>Status agen pemrograman</string>
 	<key>Coding status hooks</key>
 	<string>Hook status pemrograman</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>Kecerahan ditentukan oleh jumlah kecepatan unduh dan unggah.</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>Logo bercahaya yang kompatibel terdeteksi</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>Tutup pemberitahuan</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>Tidak mengubah pengaturan kecerahan layar Anda.</string>
+	<key>Download</key>
+	<string>Unduh</string>
 	<key>Download Latest Version</key>
 	<string>Unduh Versi Terbaru</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>Selesaikan pemulihan sesi sebelumnya dan sambungkan kembali.</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>Selesaikan pembersihan sesi dengan penutup tertutup sebelumnya sebelum memulai sesi lain.</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>Ikuti penggunaan CPU, memori, atau jaringan</string>
 	<key>Follow battery charge</key>
 	<string>Ikuti tingkat baterai</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>Mengikuti tingkat baterai</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>Tetap mengikuti persentase baterai saat daya tersambung.</string>
+	<key>Full brightness at</key>
+	<string>Kecerahan penuh pada</string>
 	<key>Fully charged</key>
 	<string>Terisi penuh</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>Mengikuti tingkat baterai saat daya dicabut.</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>Maksimum 30 menit setiap kali penutup ditutup. Waktu tidur tetap dihitung; membuka ulang app tidak mengatur ulang penghitung waktu. Batas ini tidak menjamin suhu aman.</string>
+	<key>Measuring activity…</key>
+	<string>Mengukur aktivitas…</string>
+	<key>Memory</key>
+	<string>Memori</string>
+	<key>Metric</key>
+	<string>Metrik</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · Mati secara bawaan</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>Musik</string>
 	<key>Music intensity</key>
 	<string>Intensitas musik</string>
+	<key>Network</key>
+	<string>Jaringan</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>Berbagi melalui jaringan dinonaktifkan dalam pratinjau terisolasi.</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>Stabil saat daya tersambung</string>
 	<key>System</key>
 	<string>Sistem</string>
+	<key>System Activity</key>
+	<string>Aktivitas Sistem</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>Mode Aktivitas Sistem mengatur kecerahan secara otomatis. Pilih perilaku manual untuk menggunakan pintasan kecerahan.</string>
 	<key>System Default</key>
 	<string>Bawaan Sistem</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>Pembaruan dijeda. Selesaikan pemulihan lampu, lalu coba instal lagi.</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>Pembaruan tidak tersedia dalam pratinjau.</string>
+	<key>Upload</key>
+	<string>Unggah</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Gunakan Command, Control, atau Option dengan tombol biasa. Shift saja dan tombol kecerahan perangkat keras tidak didukung.</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>Mode {mode}</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · port {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>{value} persen</string>
 	<key>{value} s</key>

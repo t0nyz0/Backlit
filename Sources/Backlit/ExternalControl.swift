@@ -71,8 +71,8 @@ struct ExternalControlContext {
         if let selected = command.mode, !availableModes.contains(selected) {
             throw ExternalControlError(.invalidArgument, "That behavior is unavailable on this Mac.")
         }
-        if rejectAutomaticBrightness, command.brightness != nil, targetMode == .battery {
-            throw ExternalControlError(.brightnessAutomatic, "Battery mode controls its own output. Select a manual mode before setting brightness.")
+        if rejectAutomaticBrightness, command.brightness != nil, targetMode.hasAutomaticBrightness {
+            throw ExternalControlError(.brightnessAutomatic, "\(targetMode.title) mode controls its own output. Select a manual mode before setting brightness.")
         }
         if targetMode == .music, (targetEnabled || command.mode != nil), !musicAuthorized {
             throw ExternalControlError(.permissionRequired, "Select Music in Backlit and allow system audio before using Music remotely.")

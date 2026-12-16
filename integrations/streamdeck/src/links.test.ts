@@ -10,6 +10,7 @@ test("fixed commands and validated settings produce only Backlit links", () => {
     assert.equal(linkFor("brightness", { percentage: 100 }), "backlit://brightness?value=100");
     assert.equal(linkFor("mode", { mode: "trackpad" }), "backlit://mode?name=trackpad");
     assert.equal(linkFor("mode", { mode: "typing" }), "backlit://mode?name=typing");
+    assert.equal(linkFor("mode", { mode: "activity" }), "backlit://mode?name=activity");
 });
 
 test("URLs, credentials, booleans and nonfinite values cannot become settings", () => {

@@ -17,14 +17,14 @@ The commands register `/Applications/Backlit.app/Contents/MacOS/Backlit --mcp` a
 | --- | --- | --- |
 | `backlit_get_status` | `{}` | Requested power/mode, saved manual brightness, calculated output, hardware readback, pause/recovery and available modes. |
 | `backlit_set_power` | `{"enabled": true}` | Explicit on/off; no toggle. |
-| `backlit_set_brightness` | `{"percent": 35}` | Finite 0–100 manual brightness. Battery returns `BRIGHTNESS_AUTOMATIC`; selecting a manual mode is a separate action. |
-| `backlit_set_mode` | `{"mode": "breathe"}` | Steady, breathe, battery, music, agents, trackpad or typing, where available. |
+| `backlit_set_brightness` | `{"percent": 35}` | Finite 0–100 manual brightness. Battery and System Activity return `BRIGHTNESS_AUTOMATIC`. Select a manual mode first. |
+| `backlit_set_mode` | `{"mode": "breathe"}` | Steady, breathe, battery, activity, music, agents, trackpad or typing, where available. The `activity` mode uses the metric and scale saved in Backlit. |
 
 Every result has structured data and a text fallback. A successful tool call means settings were accepted: inspect `application_result` for `applied`, `waiting`, `paused`, `unavailable` or `recovery_required`. Neither calculated output nor hardware readback measures emitted light. Hardware samples include their age; a missing hardware-enabled field means unknown. Settings persist after the assistant disconnects. After a timeout, read status before retrying. Identical setter calls do not restart an effect; agent updates are bounded across clients.
 
 Music must first run successfully with local system-audio authorization in the current app session. Typing requires Input Monitoring enabled locally. MCP calls never request these permissions, install hooks, repair ownership, change administrator settings, alter closed-lid/sleep policy or run arbitrary commands. Recovery/busy conditions reject unsafe mutations. A paused, owned light can be turned off when no recovery is required.
 
-Status hooks still provide automatic working/waiting/attention signals. MCP tools are for explicit inspection and control, rather than a replacement for those hooks. Home Assistant keeps its own key and API. Existing links and Home Assistant can still save a manual brightness while Battery output remains automatic; MCP instead returns the explicit automatic-brightness error.
+Status hooks still provide automatic working/waiting/attention signals. MCP tools are for explicit inspection and control, rather than a replacement for those hooks. Home Assistant keeps its own key and API. Existing links and Home Assistant can still save a manual brightness while Battery or System Activity stays automatic. MCP returns the automatic-brightness error.
 
 ## Access and privacy
 

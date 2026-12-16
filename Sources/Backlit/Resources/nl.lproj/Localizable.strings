@@ -28,6 +28,8 @@
 	<string>Toegangssleutel</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>Actief. De veiligheidslimieten blijven gelden.</string>
+	<key>Activity unavailable</key>
+	<string>Activiteit niet beschikbaar</string>
 	<key>Actual battery-driven logo output</key>
 	<string>Werkelijke logohelderheid op basis van de batterij</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>Ademtempo</string>
 	<key>Brightness</key>
 	<string>Helderheid</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>Toetscombinaties voor helderheid wijzigen het handmatige niveau met 5%. Het huidige gedrag en de aan-uitstand blijven gelijk. De modus Batterij regelt de helderheid automatisch.</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>De helderheid volgt het CPU-gebruik van alle kernen samen.</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>De helderheid volgt het percentage gebruikt geheugen.</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>Toetscombinaties voor helderheid wijzigen het handmatige niveau met 5%. Het huidige gedrag en de aan-uitstand blijven gelijk. De modi Batterij en Systeemactiviteit blijven de helderheid automatisch regelen.</string>
 	<key>CONNECTIONS</key>
 	<string>VERBINDINGEN</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>Annuleer</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>Status van programmeeragent</string>
 	<key>Coding status hooks</key>
 	<string>Statushooks voor programmeersessies</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>De download- en uploadsnelheid bepalen samen de helderheid.</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>Compatibel verlicht logo gevonden</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>Sluit melding</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>Verandert de helderheid van je scherm niet.</string>
+	<key>Download</key>
+	<string>Download</string>
 	<key>Download Latest Version</key>
 	<string>Download nieuwste versie</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>Voltooi het herstel van de vorige sessie en maak opnieuw verbinding.</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>Rond het opruimen van de vorige sessie met gesloten deksel af voordat je een nieuwe start.</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>Volg CPU-, geheugen- of netwerkgebruik</string>
 	<key>Follow battery charge</key>
 	<string>Volg de batterijlading</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>Volgt de batterijlading</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>Volgt ook het batterijpercentage als de stroomadapter is aangesloten.</string>
+	<key>Full brightness at</key>
+	<string>Volle helderheid bij</string>
 	<key>Fully charged</key>
 	<string>Volledig opgeladen</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>Volgt de batterijlading als de Mac niet op netvoeding werkt.</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>Maximaal 30 minuten per sluiting. Sluimerstand telt mee; opnieuw openen van de app zet de timer niet terug. Deze limiet garandeert geen veilige temperaturen.</string>
+	<key>Measuring activity…</key>
+	<string>Activiteit meten…</string>
+	<key>Memory</key>
+	<string>Geheugen</string>
+	<key>Metric</key>
+	<string>Meetwaarde</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · standaard uit</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>Muziek</string>
 	<key>Music intensity</key>
 	<string>Muziekintensiteit</string>
+	<key>Network</key>
+	<string>Netwerk</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>Delen via het netwerk is uitgeschakeld in de geïsoleerde voorvertoning.</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>Constant op netvoeding</string>
 	<key>System</key>
 	<string>Systeem</string>
+	<key>System Activity</key>
+	<string>Systeemactiviteit</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>De modus Systeemactiviteit regelt de helderheid automatisch. Kies een handmatige modus om de toetscombinaties voor helderheid te gebruiken.</string>
 	<key>System Default</key>
 	<string>Systeemstandaard</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>Update gepauzeerd. Rond het herstel van het licht af en probeer de installatie opnieuw.</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>Updates zijn niet beschikbaar in de voorvertoning.</string>
+	<key>Upload</key>
+	<string>Upload</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Gebruik Command, Control of Option met een gewone toets. Shift alleen en hardwaretoetsen voor helderheid worden niet ondersteund.</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>Modus {mode}</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · poort {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>{value} procent</string>
 	<key>{value} s</key>

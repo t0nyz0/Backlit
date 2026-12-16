@@ -8,7 +8,7 @@ are never rewritten. Exact protocol/log/key-name exclusions are documented.
 from pathlib import Path
 import json,re
 ROOT=Path(__file__).resolve().parents[1]
-SOURCES=["AppModel","FramePausePolicy","TypingInput","HomeBridge","GlobalShortcuts",
+SOURCES=["ActivityControls","AppModel","FramePausePolicy","TypingInput","HomeBridge","GlobalShortcuts",
  "ShiftBrightnessKeys","AppUpdater","AgentSessionStatus","AutomaticRecoveryStore",
  "ClosedLidLogo","LidSessionIntent","LogoDevice","AmbientAuthorizationFailure",
  "BridgeConnectionSetup","AgentBridge","RuntimeServices","SystemAudio"]

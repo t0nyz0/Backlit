@@ -1,6 +1,6 @@
 <p align="center"><a href="https://t0nyz.com/counter/backlit/hero.svg?v=3"><img src="https://t0nyz.com/counter/backlit/hero.svg?v=3" width="1200" alt="Backlit — MacBook PROLED logo light control for macOS. Live app download total, actual last successful update time, and source/build metadata."></a></p>
 
-Backlit 0.2.14 · Apple silicon
+Backlit 0.2.15 · Apple silicon
 
 <div align="center">
 
@@ -9,6 +9,8 @@ Backlit 0.2.14 · Apple silicon
 MacBook Pro with PROLED XDR · Apple silicon · No account required
 
 </div>
+
+**New in 0.2.15** · [System Activity](docs/USER-GUIDE.md#system-activity) lets the logo follow CPU usage, memory use, or combined network speed from 0% to 100%. The illustrations below show the seven earlier behaviors.
 
 <p align="center"><a href="docs/USER-GUIDE.md#control-center"><img src="docs/media/preview/panel-control-center.svg" width="100%" alt="Control Center: add Backlit to your controls and switch the logo light on or off without opening the window. Requires macOS 27 or later and Backlit running. Illustrated tile."></a></p>
 

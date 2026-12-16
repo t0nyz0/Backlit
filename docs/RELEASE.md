@@ -1,3 +1,13 @@
+## Backlit 0.2.15
+
+**System Activity** turns the Apple logo into a live usage meter. Choose **CPU**, **Memory**, or **Network** in the menu bar or the main window. The logo updates about once a second from dark to full brightness.
+
+- **CPU** follows the percentage of time your Mac’s cores are busy.
+- **Memory** follows an estimate of the percentage of physical memory in use.
+- **Network** shows download and upload speeds separately and uses their sum for brightness. Pick a full-brightness speed from 1 Mbps to 10 Gbps. At the default 100 Mbps, a combined 25 Mbps gives 25% brightness.
+
+Backlit remembers your metric and network scale. Switching back to Steady restores your saved manual brightness. Turning the light off stops sampling. System Activity reads local counters without inspecting network traffic or running a speed test.
+
 ## Backlit 0.2.14
 
 Fixes Steady brightness changes that could leave the logo at its old level, and restores physical pulsing in Breathe mode. Backlit retries if the logo hardware is slow to reconnect and clears Restore Light when it verifies that the previous settings are already restored.

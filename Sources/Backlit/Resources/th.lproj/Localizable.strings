@@ -28,6 +28,8 @@
 	<string>คีย์การเข้าถึง</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>กำลังทำงาน ขีดจำกัดความปลอดภัยยังมีผล</string>
+	<key>Activity unavailable</key>
+	<string>ไม่มีข้อมูลกิจกรรม</string>
 	<key>Actual battery-driven logo output</key>
 	<string>ระดับไฟโลโก้จริงตามแบตเตอรี่</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>ความเร็วของจังหวะ</string>
 	<key>Brightness</key>
 	<string>ความสว่าง</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>ปุ่มลัดความสว่างปรับระดับด้วยตนเองครั้งละ 5% โดยคงรูปแบบและสถานะเปิด/ปิดเดิม ความสว่างโหมดแบตเตอรี่ยังเป็นอัตโนมัติ</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>ความสว่างเปลี่ยนตามการใช้งาน CPU โดยรวมของทุกคอร์</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>ความสว่างเปลี่ยนตามเปอร์เซ็นต์หน่วยความจำที่ใช้อยู่</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>ปุ่มลัดความสว่างปรับระดับด้วยตนเองครั้งละ 5% โดยคงรูปแบบและสถานะเปิด/ปิดเดิม โหมดแบตเตอรี่และกิจกรรมระบบยังคงปรับความสว่างโดยอัตโนมัติ</string>
 	<key>CONNECTIONS</key>
 	<string>การเชื่อมต่อ</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>ยกเลิก</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>สถานะเอเจนต์เขียนโค้ด</string>
 	<key>Coding status hooks</key>
 	<string>ฮุกสถานะการเขียนโค้ด</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>ความสว่างเปลี่ยนตามผลรวมของความเร็วดาวน์โหลดและอัปโหลด</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>ตรวจพบโลโก้เรืองแสงที่รองรับ</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>ปิดข้อความแจ้ง</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>ไม่เปลี่ยนการตั้งค่าความสว่างหน้าจอ</string>
+	<key>Download</key>
+	<string>ดาวน์โหลด</string>
 	<key>Download Latest Version</key>
 	<string>ดาวน์โหลดเวอร์ชันล่าสุด</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>กู้คืนเซสชันก่อนหน้าให้เสร็จแล้วเชื่อมต่อใหม่</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>ล้างสถานะเซสชันปิดฝาจอครั้งก่อนให้เสร็จก่อนเริ่มเซสชันใหม่</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>ตามการใช้งาน CPU หน่วยความจำ หรือเครือข่าย</string>
 	<key>Follow battery charge</key>
 	<string>ปรับตามระดับแบตเตอรี่</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>กำลังปรับตามแบตเตอรี่</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>ปรับตามเปอร์เซ็นต์แบตเตอรี่ขณะเสียบปลั๊กด้วย</string>
+	<key>Full brightness at</key>
+	<string>สว่างเต็มที่เมื่อถึง</string>
 	<key>Fully charged</key>
 	<string>ชาร์จเต็มแล้ว</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>เมื่อถอดปลั๊กจะปรับตามระดับแบตเตอรี่</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>สูงสุด 30 นาทีต่อการปิดฝาจอแต่ละครั้ง เวลาพักเครื่องนับรวมด้วย และเปิดแอปใหม่จะไม่รีเซ็ตเวลา ขีดจำกัดนี้ไม่รับประกันว่าอุณหภูมิจะปลอดภัย</string>
+	<key>Measuring activity…</key>
+	<string>กำลังวัดกิจกรรม…</string>
+	<key>Memory</key>
+	<string>หน่วยความจำ</string>
+	<key>Metric</key>
+	<string>ตัวชี้วัด</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · ปิดเป็นค่าเริ่มต้น</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>เพลง</string>
 	<key>Music intensity</key>
 	<string>ความแรงตามเพลง</string>
+	<key>Network</key>
+	<string>เครือข่าย</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>ปิดการแชร์เครือข่ายในตัวอย่างแยกจากระบบจริง</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>สว่างค้างขณะเสียบปลั๊ก</string>
 	<key>System</key>
 	<string>ระบบ</string>
+	<key>System Activity</key>
+	<string>กิจกรรมระบบ</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>โหมดกิจกรรมระบบปรับความสว่างโดยอัตโนมัติ เลือกรูปแบบที่ปรับเองเพื่อใช้ปุ่มลัดความสว่าง</string>
 	<key>System Default</key>
 	<string>ค่าเริ่มต้นของระบบ</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>อัปเดตหยุดชั่วคราว กู้คืนไฟให้เสร็จแล้วลองติดตั้งอีกครั้ง</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>อัปเดตไม่ได้ในโหมดตัวอย่าง</string>
+	<key>Upload</key>
+	<string>อัปโหลด</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>ใช้ Command, Control หรือ Option กับปุ่มทั่วไป ไม่รองรับ Shift เพียงอย่างเดียวและปุ่มความสว่างฮาร์ดแวร์</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>โหมด {mode}</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · พอร์ต {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>{value} เปอร์เซ็นต์</string>
 	<key>{value} s</key>

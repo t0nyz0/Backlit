@@ -32,6 +32,42 @@ final class ExternalControlTests: XCTestCase {
         rejects(context,LightCommand(brightness:0.4,mode:.battery),.brightnessAutomatic)
         XCTAssertNoThrow(try context.validate(LightCommand(brightness:0.4,mode:.steady)))
     }
+    func testActivityAcceptsSelectionAndPowerButRejectsAgentBrightness() {
+        var context = Self.ready
+        XCTAssertNoThrow(try context.validate(LightCommand(mode:.activity)))
+        rejects(context,LightCommand(brightness:0.4,mode:.activity),.brightnessAutomatic)
+        context.mode = .activity
+        rejects(context,LightCommand(brightness:0.4),.brightnessAutomatic)
+        XCTAssertNoThrow(try context.validate(LightCommand(enabled:false)))
+        XCTAssertNoThrow(try context.validate(LightCommand(brightness:0.4,mode:.steady)))
+    }
+    @MainActor func testActivityReportsCalculatedOutputAndKeepsLegacyManualPreference() throws {
+        let suite = "local.backlit.external." + UUID().uuidString
+        let defaults = UserDefaults(suiteName:suite)!
+        defer { defaults.removePersistentDomain(forName:suite) }
+        defaults.set("steady",forKey:"mode")
+        defaults.set(false,forKey:"enabled")
+        defaults.set("network",forKey:"activity.metric")
+        let model = AppModel(demo:true,defaults:defaults,externalControlObservation:{Self.ready})
+        defer { _ = model.prepareQuit() }
+        model.automationsEnabled = true
+        try model.performAutomation(.mode(.activity))
+        try model.performAutomation(.brightness(0.42))
+        let state = model.agentLightState()
+        XCTAssertEqual(state.mode,"activity")
+        XCTAssertEqual(model.activityMetric,.network)
+        XCTAssertEqual(defaults.string(forKey:"activity.metric"),"network")
+        XCTAssertEqual(state.manualBrightnessPercent,42,accuracy:0.001)
+        XCTAssertFalse(state.enabled)
+        XCTAssertEqual(state.calculatedOutputPercent,0)
+        XCTAssertEqual(state.availableModes.first(where:{$0.name == "activity"})?.selectable,true)
+        let api = model.apiState()
+        XCTAssertEqual(api["effect"] as? String,"System Activity")
+        XCTAssertEqual(api["brightness"] as? Int,0)
+        XCTAssertEqual(try LightCommand(data:Data(#"{"effect":"activity"}"#.utf8)).mode,.activity)
+        try model.performAutomation(.mode(.steady))
+        XCTAssertEqual(model.brightness,0.42)
+    }
     func testUnsafeLifecycleStatesRejectMutationsButAnOwnedPausedLightCanBeTurnedOff() {
         var context = Self.ready; context.paused = "Display asleep"; context.controlling = false
         rejects(context,LightCommand(enabled:true),.paused)

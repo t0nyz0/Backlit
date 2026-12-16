@@ -1,14 +1,22 @@
 import Foundation
 
 enum GlowMode: String, CaseIterable, Codable, Identifiable {
-    case steady, breathe, battery, music, agents, touch, typing
+    case steady, breathe, battery, activity, music, agents, touch, typing
     var id: String { rawValue }
-    var title: String { self == .touch ? "Trackpad" : rawValue.capitalized }
+    var hasAutomaticBrightness: Bool { self == .battery || self == .activity }
+    var title: String {
+        switch self {
+        case .touch: return "Trackpad"
+        case .activity: return "System Activity"
+        default: return rawValue.capitalized
+        }
+    }
     var symbol: String {
         switch self {
         case .steady: return "circle.fill"
         case .breathe: return "wind"
         case .battery: return "battery.75percent"
+        case .activity: return "chart.bar.fill"
         case .music: return "waveform"
         case .agents: return "sparkles"
         case .touch: return "hand.tap"
@@ -25,6 +33,7 @@ struct EffectInput {
     var brightness = 0.7
     var period = 6.0
     var battery = 1.0
+    var activity = 0.0
     var audio = 0.0
     var intensity = 1.0
     var strobe = false
@@ -46,6 +55,7 @@ enum Effects {
         switch mode {
         case .steady: return clamp(output)
         case .battery: return batteryAnimating ? 1 : clamp(output)
+        case .activity: return 1
         case .breathe, .music, .agents, .touch, .typing: return clamp(brightness)
         }
     }
@@ -63,6 +73,7 @@ enum Effects {
             let phase = t.truncatingRemainder(dividingBy: cycle) / cycle
             return base * (0.04 + 0.96 * pow((1 - cos(2 * .pi * phase)) / 2, 1.5))
         case .battery: return clamp(input.battery)
+        case .activity: return clamp(input.activity)
         case .music:
             let energy = clamp(input.audio * max(0.25, min(3, input.intensity)))
             return base * (input.strobe ? (energy > 0.5 ? 1 : 0) : energy)

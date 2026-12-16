@@ -28,6 +28,8 @@
 	<string>Klucz dostępu</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>Aktywne. Ograniczenia bezpieczeństwa nadal obowiązują.</string>
+	<key>Activity unavailable</key>
+	<string>Brak danych o aktywności</string>
 	<key>Actual battery-driven logo output</key>
 	<string>Rzeczywista jasność logo zależna od baterii</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>Tempo oddychania</string>
 	<key>Brightness</key>
 	<string>Jasność</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>Skróty zmieniają ręczne ustawienie jasności o 5%. Nie zmieniają trybu ani stanu włączenia. W trybie Bateria jasność pozostaje automatyczna.</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>Jasność zależy od wykorzystania wszystkich rdzeni procesora.</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>Jasność odpowiada procentowi używanej pamięci.</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>Skróty zmieniają ręczne ustawienie jasności o 5%. Nie zmieniają trybu ani stanu włączenia. W trybach Bateria i Aktywność systemu jasność pozostaje automatyczna.</string>
 	<key>CONNECTIONS</key>
 	<string>POŁĄCZENIA</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>Anuluj</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>Stan agenta programistycznego</string>
 	<key>Coding status hooks</key>
 	<string>Haki stanu programowania</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>Jasność zależy od sumy prędkości pobierania i wysyłania.</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>Wykryto zgodne podświetlane logo</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>Zamknij powiadomienie</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>Nie zmienia ustawienia jasności ekranu.</string>
+	<key>Download</key>
+	<string>Pobieranie</string>
 	<key>Download Latest Version</key>
 	<string>Pobierz najnowszą wersję</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>Zakończ odzyskiwanie poprzedniej sesji i połącz ponownie.</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>Zakończ porządkowanie poprzedniej sesji z zamkniętą pokrywą, zanim rozpoczniesz kolejną.</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>Według użycia CPU, pamięci lub sieci</string>
 	<key>Follow battery charge</key>
 	<string>Dostosuj do poziomu naładowania baterii</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>Dostosowuje się do baterii</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>Uwzględnia poziom naładowania baterii także po podłączeniu zasilania.</string>
+	<key>Full brightness at</key>
+	<string>Pełna jasność przy</string>
 	<key>Fully charged</key>
 	<string>W pełni naładowana</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>Po odłączeniu zasilania odzwierciedla poziom naładowania baterii.</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>Maksymalnie 30 minut na jedno zamknięcie pokrywy. Czas uśpienia wlicza się do limitu; ponowne uruchomienie aplikacji go nie zeruje. Limit nie gwarantuje bezpiecznej temperatury.</string>
+	<key>Measuring activity…</key>
+	<string>Pomiar aktywności…</string>
+	<key>Memory</key>
+	<string>Pamięć</string>
+	<key>Metric</key>
+	<string>Wskaźnik</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · domyślnie wyłączony</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>Muzyka</string>
 	<key>Music intensity</key>
 	<string>Intensywność reakcji na muzykę</string>
+	<key>Network</key>
+	<string>Sieć</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>Udostępnianie w sieci jest wyłączone w izolowanym podglądzie.</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>Stałe światło przy podłączonym zasilaniu</string>
 	<key>System</key>
 	<string>Systemowy</string>
+	<key>System Activity</key>
+	<string>Aktywność systemu</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>Tryb Aktywność systemu automatycznie reguluje jasność. Aby używać skrótów jasności, wybierz tryb z ręczną regulacją.</string>
 	<key>System Default</key>
 	<string>Domyślny język systemu</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>Aktualizacja wstrzymana. Zakończ przywracanie podświetlenia, a potem ponów instalację.</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>Aktualizacje są niedostępne w podglądzie.</string>
+	<key>Upload</key>
+	<string>Wysyłanie</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Użyj Command, Control lub Option ze zwykłym klawiszem. Sam Shift i sprzętowe klawisze jasności nie są obsługiwane.</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>Tryb: {mode}</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · port {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mb/s</string>
 	<key>{value} percent</key>
 	<string>{value} proc.</string>
 	<key>{value} s</key>

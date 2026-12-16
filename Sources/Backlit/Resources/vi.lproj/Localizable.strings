@@ -28,6 +28,8 @@
 	<string>Khóa truy cập</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>Đang hoạt động. Các giới hạn an toàn vẫn áp dụng.</string>
+	<key>Activity unavailable</key>
+	<string>Không có dữ liệu hoạt động</string>
 	<key>Actual battery-driven logo output</key>
 	<string>Mức sáng thực tế của đèn logo theo pin</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>Tốc độ thở</string>
 	<key>Brightness</key>
 	<string>Độ sáng</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>Phím tắt độ sáng thay đổi mức chỉnh tay mỗi lần 5%. Hiệu ứng và trạng thái bật/tắt không đổi. Độ sáng của chế độ Pin vẫn tự động.</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>Độ sáng thay đổi theo mức sử dụng CPU trên tất cả các lõi.</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>Độ sáng thay đổi theo phần trăm bộ nhớ đang dùng.</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>Phím tắt độ sáng thay đổi mức chỉnh tay mỗi lần 5%. Hiệu ứng và trạng thái bật/tắt không đổi. Chế độ Pin và Hoạt động hệ thống vẫn tự điều chỉnh độ sáng.</string>
 	<key>CONNECTIONS</key>
 	<string>KẾT NỐI</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>Hủy</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>Trạng thái tác nhân lập trình</string>
 	<key>Coding status hooks</key>
 	<string>Hook trạng thái lập trình</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>Độ sáng thay đổi theo tổng tốc độ tải xuống và tải lên.</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>Đã phát hiện đèn logo tương thích</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>Bỏ qua thông báo</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>Không thay đổi cài đặt độ sáng màn hình.</string>
+	<key>Download</key>
+	<string>Tải xuống</string>
 	<key>Download Latest Version</key>
 	<string>Tải bản mới nhất</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>Hoàn tất khôi phục phiên trước rồi kết nối lại.</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>Hoàn tất dọn dẹp phiên đóng nắp trước khi bắt đầu phiên khác.</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>Theo mức sử dụng CPU, bộ nhớ hoặc mạng</string>
 	<key>Follow battery charge</key>
 	<string>Theo mức pin</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>Đang theo mức pin của bạn</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>Vẫn theo phần trăm pin khi cắm nguồn.</string>
+	<key>Full brightness at</key>
+	<string>Sáng tối đa ở</string>
 	<key>Fully charged</key>
 	<string>Đã sạc đầy</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>Theo mức pin khi rút nguồn.</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>Tối đa 30 phút mỗi lần đóng nắp. Thời gian ngủ vẫn được tính; mở lại ứng dụng không đặt lại bộ hẹn giờ. Giới hạn này không đảm bảo nhiệt độ an toàn.</string>
+	<key>Measuring activity…</key>
+	<string>Đang đo hoạt động…</string>
+	<key>Memory</key>
+	<string>Bộ nhớ</string>
+	<key>Metric</key>
+	<string>Chỉ số</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · tắt theo mặc định</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>Nhạc</string>
 	<key>Music intensity</key>
 	<string>Cường độ theo nhạc</string>
+	<key>Network</key>
+	<string>Mạng</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>Chia sẻ qua mạng bị tắt trong chế độ xem trước cách ly.</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>Sáng đều khi cắm nguồn</string>
 	<key>System</key>
 	<string>Hệ thống</string>
+	<key>System Activity</key>
+	<string>Hoạt động hệ thống</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>Chế độ Hoạt động hệ thống tự điều chỉnh độ sáng. Hãy chọn hiệu ứng chỉnh tay để dùng phím tắt độ sáng.</string>
 	<key>System Default</key>
 	<string>Mặc định hệ thống</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>Đã tạm dừng cập nhật. Hoàn tất khôi phục đèn rồi thử cài đặt lại.</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>Không thể cập nhật trong chế độ xem trước.</string>
+	<key>Upload</key>
+	<string>Tải lên</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Dùng Command, Control hoặc Option cùng một phím thông thường. Không hỗ trợ chỉ dùng Shift hoặc phím độ sáng phần cứng.</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>Chế độ {mode}</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · cổng {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>{value} phần trăm</string>
 	<key>{value} s</key>

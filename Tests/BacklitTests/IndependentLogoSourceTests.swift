@@ -272,10 +272,10 @@ final class IndependentLogoSourceTests: XCTestCase {
         }
     }
     func testAnimatedOutputUsesFactorWhenChangingCurveWouldLeaveNativeNitsStale() throws {
-        for mode in [GlowMode.battery, .agents, .music, .breathe] {
+        for mode in [GlowMode.battery, .activity, .agents, .music, .breathe] {
             let f = try fixture()
             f.waitForRefresh = true
-            let peak: Double = mode == .battery ? 1 : 0.6
+            let peak: Double = mode.hasAutomaticBrightness ? 1 : 0.6
             func frame(_ value: Double) throws {
                 let ceiling = Effects.sourceLevel(for: mode, enabled: true, brightness: 0.6, output: value, batteryAnimating: true)
                 _ = try f.apply(value, peak: ceiling)
@@ -294,7 +294,7 @@ final class IndependentLogoSourceTests: XCTestCase {
         }
     }
     func testDarkStartDoesNotInstallPositiveSourceAndRepeatedBeatsReuseIt() throws {
-        for mode in [GlowMode.battery, .music, .touch, .typing] {
+        for mode in [GlowMode.battery, .activity, .music, .touch, .typing] {
             let f = try fixture()
             f.waitForRefresh = true
             let peak = Effects.sourceLevel(for: mode, enabled: true, brightness: 0.6, output: 0, batteryAnimating: true)

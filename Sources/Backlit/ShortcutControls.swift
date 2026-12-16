@@ -22,7 +22,7 @@ struct LogoShortcutControls: View {
                     Text(model.l(issue)).font(.system(size:11)).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                 }
             }
-            Text(model.l("Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic."))
+            Text(model.l("Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic."))
                 .font(.system(size:11)).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
             Divider()
             Toggle(model.l("Shift + hardware brightness keys (experimental)"),isOn:Binding(

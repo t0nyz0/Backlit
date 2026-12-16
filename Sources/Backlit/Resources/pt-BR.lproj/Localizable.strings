@@ -28,6 +28,8 @@
 	<string>Chave de acesso</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>Ativo. Os limites de segurança continuam em vigor.</string>
+	<key>Activity unavailable</key>
+	<string>Atividade indisponível</string>
 	<key>Actual battery-driven logo output</key>
 	<string>Nível real do logo conforme a bateria</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>Ritmo da pulsação</string>
 	<key>Brightness</key>
 	<string>Brilho</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>Os atalhos de brilho alteram o nível manual em 5%. Mantêm o comportamento e o estado ligado/desligado atuais. No modo Bateria, o brilho continua automático.</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>O brilho acompanha o uso da CPU em todos os núcleos.</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>O brilho acompanha a porcentagem de memória em uso.</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>Os atalhos de brilho alteram o nível manual em 5%. Mantêm o comportamento e o estado ligado/desligado atuais. Nos modos Bateria e Atividade do sistema, o brilho continua automático.</string>
 	<key>CONNECTIONS</key>
 	<string>CONEXÕES</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>Cancelar</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>Status do agente de programação</string>
 	<key>Coding status hooks</key>
 	<string>Hooks de status de programação</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>A soma das velocidades de download e upload determina o brilho.</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>Logo iluminado compatível detectado</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>Fechar aviso</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>Não altera o ajuste de brilho da tela.</string>
+	<key>Download</key>
+	<string>Download</string>
 	<key>Download Latest Version</key>
 	<string>Baixar versão mais recente</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>Conclua a recuperação da sessão anterior e reconecte.</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>Conclua a limpeza da sessão anterior com a tampa fechada antes de iniciar outra.</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>Acompanhe o uso da CPU, da memória ou da rede</string>
 	<key>Follow battery charge</key>
 	<string>Acompanhar a carga da bateria</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>Acompanhando a bateria</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>Também acompanha a porcentagem da bateria quando conectado à energia.</string>
+	<key>Full brightness at</key>
+	<string>Brilho máximo a</string>
 	<key>Fully charged</key>
 	<string>Carga completa</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>Corresponde à carga da bateria quando desconectado da energia.</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>Máximo de 30 minutos a cada fechamento da tampa. O repouso conta nesse tempo; reabrir o app não reinicia o temporizador. Esse limite não garante temperaturas seguras.</string>
+	<key>Measuring activity…</key>
+	<string>Medindo atividade…</string>
+	<key>Memory</key>
+	<string>Memória</string>
+	<key>Metric</key>
+	<string>Métrica</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · desativado por padrão</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>Música</string>
 	<key>Music intensity</key>
 	<string>Intensidade da música</string>
+	<key>Network</key>
+	<string>Rede</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>O compartilhamento de rede está desativado na prévia isolada.</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>Constante quando conectado</string>
 	<key>System</key>
 	<string>Sistema</string>
+	<key>System Activity</key>
+	<string>Atividade do sistema</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>O modo Atividade do sistema ajusta o brilho automaticamente. Escolha um comportamento manual para usar os atalhos de brilho.</string>
 	<key>System Default</key>
 	<string>Padrão do sistema</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>Atualização pausada. Termine de restaurar a luz e tente a instalação novamente.</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>As atualizações estão indisponíveis na prévia.</string>
+	<key>Upload</key>
+	<string>Upload</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Use Command, Control ou Option junto com uma tecla comum. Shift sozinho e teclas físicas de brilho não são compatíveis.</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>Modo {mode}</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · porta {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>{value} por cento</string>
 	<key>{value} s</key>

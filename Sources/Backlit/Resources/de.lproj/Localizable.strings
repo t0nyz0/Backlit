@@ -28,6 +28,8 @@
 	<string>Zugriffsschlüssel</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>Aktiv. Sicherheitsgrenzen gelten weiterhin.</string>
+	<key>Activity unavailable</key>
+	<string>Aktivität nicht verfügbar</string>
 	<key>Actual battery-driven logo output</key>
 	<string>Tatsächliche akkuabhängige Logoausgabe</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>Atemtempo</string>
 	<key>Brightness</key>
 	<string>Helligkeit</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>Helligkeitskurzbefehle ändern den manuellen Pegel um 5 %. Verhalten und Ein-/Aus-Zustand bleiben erhalten. Im Akkumodus bleibt die Helligkeit automatisch.</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>Die Helligkeit folgt der CPU-Auslastung über alle Kerne hinweg.</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>Die Helligkeit folgt dem prozentualen Anteil des belegten Arbeitsspeichers.</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>Helligkeitskurzbefehle ändern den manuellen Pegel um 5 %. Verhalten und Ein-/Aus-Zustand bleiben erhalten. Bei „Akku“ und „Systemaktivität“ bleibt die Helligkeit automatisch.</string>
 	<key>CONNECTIONS</key>
 	<string>VERBINDUNGEN</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>Abbrechen</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>Status des Programmieragenten</string>
 	<key>Coding status hooks</key>
 	<string>Hooks für den Programmierstatus</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>Die Summe der Download- und Uploadraten bestimmt die Helligkeit.</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>Kompatibles beleuchtetes Logo erkannt</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>Hinweis schließen</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>Ändert die Bildschirmhelligkeit nicht.</string>
+	<key>Download</key>
+	<string>Download</string>
 	<key>Download Latest Version</key>
 	<string>Neueste Version laden</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>Vorherige Sitzung vollständig wiederherstellen und neu verbinden.</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>Bereinigung der vorherigen Deckelsitzung abschließen, bevor eine neue beginnt.</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>CPU-, Speicher- oder Netzwerkauslastung anzeigen</string>
 	<key>Follow battery charge</key>
 	<string>Akkuladung folgen</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>Folgt Ihrem Akkustand</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>Folgt dem Akkustand auch am Netzteil.</string>
+	<key>Full brightness at</key>
+	<string>Volle Helligkeit ab</string>
 	<key>Fully charged</key>
 	<string>Vollständig geladen</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>Ohne Netzteil entspricht die Helligkeit dem Akkustand.</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>Höchstens 30 Minuten pro Schließen. Ruhezustand zählt mit; ein Neustart der App setzt den Timer nicht zurück. Diese Grenze garantiert keine sicheren Temperaturen.</string>
+	<key>Measuring activity…</key>
+	<string>Aktivität wird gemessen…</string>
+	<key>Memory</key>
+	<string>Speicher</string>
+	<key>Metric</key>
+	<string>Messwert</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · standardmäßig aus</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>Musik</string>
 	<key>Music intensity</key>
 	<string>Musikintensität</string>
+	<key>Network</key>
+	<string>Netzwerk</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>Netzwerkfreigabe ist in der isolierten Vorschau deaktiviert.</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>Konstant am Netzteil</string>
 	<key>System</key>
 	<string>System</string>
+	<key>System Activity</key>
+	<string>Systemaktivität</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>Im Modus „Systemaktivität“ wird die Helligkeit automatisch geregelt. Wähle für Helligkeitskurzbefehle einen manuellen Modus.</string>
 	<key>System Default</key>
 	<string>Systemstandard</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>Update pausiert. Lichtwiederherstellung abschließen, dann Installation erneut versuchen.</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>Updates sind in der Vorschau nicht verfügbar.</string>
+	<key>Upload</key>
+	<string>Upload</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Verwenden Sie Command, Control oder Option zusammen mit einer normalen Taste. Shift allein und Hardware-Helligkeitstasten werden nicht unterstützt.</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>Modus {mode}</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · Port {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbit/s</string>
 	<key>{value} percent</key>
 	<string>{value} Prozent</string>
 	<key>{value} s</key>

@@ -84,8 +84,8 @@ actor BacklitMCPTools {
     static let tools: [Tool] = [
         tool("backlit_get_status", "Read requested light settings, calculated output, hardware readback and availability. Output is not an optical measurement.", properties:[:], readOnly:true),
         tool("backlit_set_power", "Set the light on or off. Repeating the same setting is safe. Requires Allow light changes in Backlit.", properties:["enabled":["type":"boolean"]]),
-        tool("backlit_set_brightness", "Set manual brightness from 0 to 100 percent. Battery mode is automatic; select a manual mode first if asked.", properties:["percent":["type":"number","minimum":0,"maximum":100]]),
-        tool("backlit_set_mode", "Select an available behavior. Music and Typing need local setup first. Does not enable permissions or change power policy.", properties:["mode":["type":"string","enum":.array(GlowMode.allCases.map{.string($0.externalName)})]])
+        tool("backlit_set_brightness", "Set manual brightness from 0 to 100 percent. Battery and System Activity control their own output. Select a manual mode first.", properties:["percent":["type":"number","minimum":0,"maximum":100]]),
+        tool("backlit_set_mode", "Select an available behavior. Activity follows the metric saved in Backlit. Music and Typing need local setup first. Does not enable permissions or change power policy.", properties:["mode":["type":"string","enum":.array(GlowMode.allCases.map{.string($0.externalName)})]])
     ]
     private static let outputSchema: Value = ["type":"object","oneOf":[
         ["type":"object","properties":[

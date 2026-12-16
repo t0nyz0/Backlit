@@ -28,6 +28,8 @@
 	<string>Erişim anahtarı</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>Etkin. Güvenlik sınırları geçerliliğini korur.</string>
+	<key>Activity unavailable</key>
+	<string>Etkinlik bilgisi alınamıyor</string>
 	<key>Actual battery-driven logo output</key>
 	<string>Pil düzeyine göre gerçek logo parlaklığı</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>Nefes hızı</string>
 	<key>Brightness</key>
 	<string>Parlaklık</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>Parlaklık kestirmeleri elle ayarlanan düzeyi %5 değiştirir. Geçerli davranış ve açık/kapalı durumu değişmez. Pil modunda parlaklık otomatik kalır.</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>Parlaklık, tüm çekirdeklerin CPU kullanımına göre değişir.</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>Parlaklık, kullanılan bellek yüzdesine göre değişir.</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>Parlaklık kestirmeleri elle ayarlanan düzeyi %5 değiştirir. Geçerli davranış ve açık/kapalı durumu değişmez. Pil ve Sistem Etkinliği modlarında parlaklık otomatik kalır.</string>
 	<key>CONNECTIONS</key>
 	<string>BAĞLANTILAR</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>Vazgeç</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>Kodlama ajanı durumu</string>
 	<key>Coding status hooks</key>
 	<string>Kodlama durumu kancaları</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>İndirme ve yükleme hızlarının toplamı parlaklığı belirler.</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>Uyumlu ışıklı logo algılandı</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>Bildirimi kapat</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>Ekran parlaklığı ayarınızı değiştirmez.</string>
+	<key>Download</key>
+	<string>İndirme</string>
 	<key>Download Latest Version</key>
 	<string>En Son Sürümü İndir</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>Önceki oturumun kurtarmasını tamamlayıp yeniden bağlanın.</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>Yeni bir kapalı kapak oturumu başlatmadan önce öncekini temizlemeyi bitirin.</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>CPU, bellek veya ağ kullanımını izle</string>
 	<key>Follow battery charge</key>
 	<string>Pil doluluk düzeyini izle</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>Pil düzeyinizi izliyor</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>Güce bağlıyken de pil yüzdesini izler.</string>
+	<key>Full brightness at</key>
+	<string>Tam parlaklık eşiği</string>
 	<key>Fully charged</key>
 	<string>Tam dolu</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>Güç bağlantısı kesildiğinde pil doluluk düzeyiyle eşleşir.</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>Kapak her kapatıldığında en fazla 30 dakika. Uyku süresi bu sınıra dahildir; uygulamayı yeniden açmak süreyi sıfırlamaz. Bu sınır güvenli sıcaklığı garanti etmez.</string>
+	<key>Measuring activity…</key>
+	<string>Etkinlik ölçülüyor…</string>
+	<key>Memory</key>
+	<string>Bellek</string>
+	<key>Metric</key>
+	<string>Ölçüt</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · saptanmış olarak kapalı</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>Müzik</string>
 	<key>Music intensity</key>
 	<string>Müzik yoğunluğu</string>
+	<key>Network</key>
+	<string>Ağ</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>Ağ paylaşımı yalıtılmış önizlemede kapalıdır.</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>Güce bağlıyken sabit</string>
 	<key>System</key>
 	<string>Sistem</string>
+	<key>System Activity</key>
+	<string>Sistem Etkinliği</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>Sistem Etkinliği modu parlaklığı otomatik olarak ayarlar. Parlaklık kestirmelerini kullanmak için elle ayarlanan bir mod seçin.</string>
 	<key>System Default</key>
 	<string>Saptanmış Sistem Dili</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>Güncelleme duraklatıldı. Işığı geri yüklemeyi bitirin, ardından yüklemeyi tekrar deneyin.</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>Önizlemede güncellemeler kullanılamaz.</string>
+	<key>Upload</key>
+	<string>Yükleme</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Normal bir tuşla birlikte Command, Control veya Option kullanın. Yalnız Shift ve donanım parlaklık tuşları desteklenmez.</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>Mod: {mode}</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · bağlantı noktası {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>yüzde {value}</string>
 	<key>{value} s</key>

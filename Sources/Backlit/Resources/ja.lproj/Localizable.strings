@@ -28,6 +28,8 @@
 	<string>アクセスキー</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>動作中です。安全上の制限は引き続き適用されます。</string>
+	<key>Activity unavailable</key>
+	<string>アクティビティを取得できません</string>
 	<key>Actual battery-driven logo output</key>
 	<string>バッテリー連動の実際のロゴ出力</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>呼吸の速さ</string>
 	<key>Brightness</key>
 	<string>明るさ</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>明るさのショートカットは手動の明るさを5%ずつ変更します。現在の動作とオン・オフ状態は変わりません。バッテリーモードの明るさは自動のままです。</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>全コアのCPU使用率に合わせて明るさが変わります。</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>メモリの使用率に合わせて明るさが変わります。</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>明るさのショートカットは手動の明るさを5%ずつ変更します。現在の動作とオン・オフ状態は変わりません。「バッテリー」と「システムアクティビティ」では引き続き明るさが自動調整されます。</string>
 	<key>CONNECTIONS</key>
 	<string>接続</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>キャンセル</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>コーディングエージェントの状態</string>
 	<key>Coding status hooks</key>
 	<string>コーディング状況フック</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>ダウンロードとアップロードの合計速度に合わせて明るさが変わります。</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>対応する発光ロゴを検出</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>通知を閉じる</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>画面の明るさ設定は変更しません。</string>
+	<key>Download</key>
+	<string>ダウンロード</string>
 	<key>Download Latest Version</key>
 	<string>最新バージョンをダウンロード</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>前回のセッションの復元を完了して再接続します。</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>次のセッションを始める前に、前回の閉じた画面のセッションの後処理を完了してください。</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>CPU、メモリ、ネットワークの使用状況に連動</string>
 	<key>Follow battery charge</key>
 	<string>バッテリー残量に連動</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>バッテリーに連動中</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>電源接続中もバッテリー残量に連動します。</string>
+	<key>Full brightness at</key>
+	<string>最大輝度になる速度</string>
 	<key>Fully charged</key>
 	<string>充電完了</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>電源を外すとバッテリー残量に連動します。</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>画面を閉じるたびに最大30分です。スリープ時間も含まれ、アプリを再起動してもタイマーはリセットされません。この制限は安全な温度を保証するものではありません。</string>
+	<key>Measuring activity…</key>
+	<string>アクティビティを測定中…</string>
+	<key>Memory</key>
+	<string>メモリ</string>
+	<key>Metric</key>
+	<string>測定項目</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · デフォルトはオフ</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>音楽</string>
 	<key>Music intensity</key>
 	<string>音楽への反応の強度</string>
+	<key>Network</key>
+	<string>ネットワーク</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>隔離プレビューではネットワーク共有は無効です。</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>電源接続中は点灯</string>
 	<key>System</key>
 	<string>システム</string>
+	<key>System Activity</key>
+	<string>システムアクティビティ</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>「システムアクティビティ」では明るさが自動調整されます。明るさのショートカットを使うには、手動で調整できる動作を選択してください。</string>
 	<key>System Default</key>
 	<string>システムのデフォルト</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>アップデートを一時停止しました。ライトの復元を完了してからインストールを再試行してください。</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>プレビューではアップデートを利用できません。</string>
+	<key>Upload</key>
+	<string>アップロード</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Command、Control、Optionのいずれかと通常のキーを組み合わせてください。Shiftだけの組み合わせとハードウェアの明るさキーには対応していません。</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>{mode}モード</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · ポート {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>{value}パーセント</string>
 	<key>{value} s</key>

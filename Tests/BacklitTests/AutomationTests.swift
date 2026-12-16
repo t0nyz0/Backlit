@@ -10,6 +10,9 @@ final class AutomationTests:XCTestCase {
         XCTAssertEqual(try command("backlit://power?state=off"),.power(false))
         XCTAssertEqual(try command("backlit://brightness?value=37.5"),.brightness(0.375))
         XCTAssertEqual(try command("backlit://mode?name=Trackpad"),.mode(.touch))
+        XCTAssertEqual(try command("backlit://mode?name=activity"),.mode(.activity))
+        XCTAssertEqual(try AutomationCommand.behavior(named:ShortcutBehavior.activity.rawValue),.activity)
+        XCTAssertThrowsError(try command("backlit://mode?name=activity&metric=network"))
     }
     func testLinksRejectCredentialsDuplicatesExtraPathsAndUnknownFields() {
         let invalid=["https://toggle","backlit://person@toggle","backlit://toggle:80", "backlit://toggle/anything",

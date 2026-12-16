@@ -39,6 +39,8 @@ final class MCPTests: XCTestCase {
         let value = try BacklitMCPTools.command(name:"backlit_set_brightness",arguments:["percent":37.5])
         XCTAssertEqual(value?["brightness"]?.doubleValue,95.625)
         XCTAssertEqual(try BacklitMCPTools.command(name:"backlit_set_mode",arguments:["mode":"trackpad"]),["effect":"touch"])
+        XCTAssertEqual(try BacklitMCPTools.command(name:"backlit_set_mode",arguments:["mode":"activity"]),["effect":"activity"])
+        XCTAssertThrowsError(try BacklitMCPTools.command(name:"backlit_set_mode",arguments:["mode":"activity","metric":"network"]))
     }
     func testToolErrorKeepsAStableCodeAndInvalidArgumentsNeverCallBackend() async throws {
         let tools = BacklitMCPTools { _ in throw ExternalControlError(.recoveryRequired,"Restore the light locally.") }

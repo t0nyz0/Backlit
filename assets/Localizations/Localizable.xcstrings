@@ -1327,6 +1327,108 @@
         }
       }
     },
+    "Activity unavailable": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actividad no disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activité indisponible"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivität nicht verfügbar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクティビティを取得できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "활동 정보를 가져올 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atividade indisponível"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法获取活动数据"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得活動資料"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มีข้อมูลกิจกรรม"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attività non disponibile"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activiteit niet beschikbaar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak danych o aktywności"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etkinlik bilgisi alınamıyor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có dữ liệu hoạt động"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data aktivitas tidak tersedia"
+          }
+        }
+      }
+    },
     "Actual battery-driven logo output": {
       "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
       "extractionState": "manual",
@@ -7855,104 +7957,308 @@
         }
       }
     },
-    "Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.": {
+    "Brightness follows CPU usage across all cores.": {
       "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic."
+            "value": "Brightness follows CPU usage across all cores."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los atajos de brillo cambian el nivel manual un 5%. Mantienen el comportamiento y el estado de encendido actuales. El brillo en modo Batería sigue siendo automático."
+            "value": "El brillo refleja el uso de la CPU en todos los núcleos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les raccourcis de luminosité modifient le niveau manuel de 5 %. Le comportement et l’état marche/arrêt restent inchangés. La luminosité du mode Batterie reste automatique."
+            "value": "La luminosité reflète l’utilisation du processeur sur l’ensemble des cœurs."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Helligkeitskurzbefehle ändern den manuellen Pegel um 5 %. Verhalten und Ein-/Aus-Zustand bleiben erhalten. Im Akkumodus bleibt die Helligkeit automatisch."
+            "value": "Die Helligkeit folgt der CPU-Auslastung über alle Kerne hinweg."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "明るさのショートカットは手動の明るさを5%ずつ変更します。現在の動作とオン・オフ状態は変わりません。バッテリーモードの明るさは自動のままです。"
+            "value": "全コアのCPU使用率に合わせて明るさが変わります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "밝기 단축키는 수동 밝기를 5%씩 변경합니다. 현재 동작과 켜짐/꺼짐 상태는 유지됩니다. 배터리 모드 밝기는 자동으로 유지됩니다."
+            "value": "전체 코어의 CPU 사용률에 따라 밝기가 조절됩니다."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os atalhos de brilho alteram o nível manual em 5%. Mantêm o comportamento e o estado ligado/desligado atuais. No modo Bateria, o brilho continua automático."
+            "value": "O brilho acompanha o uso da CPU em todos os núcleos."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "亮度快捷键每次调整手动亮度 5%，不会改变当前模式或开关状态。电池模式的亮度仍自动控制。"
+            "value": "亮度随所有核心的 CPU 总体使用率变化。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "亮度快捷鍵每次調整手動亮度 5%，不會改變當前模式或開關狀態。電池模式的亮度仍自動控制。"
+            "value": "亮度會隨所有核心的整體 CPU 使用率變化。"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ปุ่มลัดความสว่างปรับระดับด้วยตนเองครั้งละ 5% โดยคงรูปแบบและสถานะเปิด/ปิดเดิม ความสว่างโหมดแบตเตอรี่ยังเป็นอัตโนมัติ"
+            "value": "ความสว่างเปลี่ยนตามการใช้งาน CPU โดยรวมของทุกคอร์"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le abbreviazioni di luminosità modificano il livello manuale del 5%, mantenendo il comportamento e lo stato di accensione. In modalità Batteria la luminosità rimane automatica."
+            "value": "La luminosità segue l’utilizzo della CPU su tutti i core."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toetscombinaties voor helderheid wijzigen het handmatige niveau met 5%. Het huidige gedrag en de aan-uitstand blijven gelijk. De modus Batterij regelt de helderheid automatisch."
+            "value": "De helderheid volgt het CPU-gebruik van alle kernen samen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skróty zmieniają ręczne ustawienie jasności o 5%. Nie zmieniają trybu ani stanu włączenia. W trybie Bateria jasność pozostaje automatyczna."
+            "value": "Jasność zależy od wykorzystania wszystkich rdzeni procesora."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parlaklık kestirmeleri elle ayarlanan düzeyi %5 değiştirir. Geçerli davranış ve açık/kapalı durumu değişmez. Pil modunda parlaklık otomatik kalır."
+            "value": "Parlaklık, tüm çekirdeklerin CPU kullanımına göre değişir."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Phím tắt độ sáng thay đổi mức chỉnh tay mỗi lần 5%. Hiệu ứng và trạng thái bật/tắt không đổi. Độ sáng của chế độ Pin vẫn tự động."
+            "value": "Độ sáng thay đổi theo mức sử dụng CPU trên tất cả các lõi."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pintasan kecerahan mengubah tingkat manual sebesar 5%. Perilaku dan status nyala atau mati tetap sama. Kecerahan mode Baterai tetap otomatis."
+            "value": "Kecerahan mengikuti penggunaan CPU di semua inti."
+          }
+        }
+      }
+    },
+    "Brightness follows the percentage of memory in use.": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness follows the percentage of memory in use."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El brillo refleja el porcentaje de memoria en uso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La luminosité reflète le pourcentage de mémoire utilisée."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Helligkeit folgt dem prozentualen Anteil des belegten Arbeitsspeichers."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモリの使用率に合わせて明るさが変わります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메모리 사용률에 따라 밝기가 조절됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O brilho acompanha a porcentagem de memória em uso."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度随内存使用率变化。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度會隨記憶體使用率變化。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ความสว่างเปลี่ยนตามเปอร์เซ็นต์หน่วยความจำที่ใช้อยู่"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La luminosità segue la percentuale di memoria in uso."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De helderheid volgt het percentage gebruikt geheugen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jasność odpowiada procentowi używanej pamięci."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlaklık, kullanılan bellek yüzdesine göre değişir."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ sáng thay đổi theo phần trăm bộ nhớ đang dùng."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kecerahan mengikuti persentase memori yang digunakan."
+          }
+        }
+      }
+    },
+    "Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los atajos de brillo cambian el nivel manual un 5%. Mantienen el comportamiento y el estado de encendido actuales. En los modos Batería y Actividad del sistema, el brillo sigue siendo automático."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les raccourcis de luminosité modifient le niveau manuel de 5 %. Le comportement et l’état marche/arrêt restent inchangés. La luminosité reste automatique en modes Batterie et Activité du système."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helligkeitskurzbefehle ändern den manuellen Pegel um 5 %. Verhalten und Ein-/Aus-Zustand bleiben erhalten. Bei „Akku“ und „Systemaktivität“ bleibt die Helligkeit automatisch."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明るさのショートカットは手動の明るさを5%ずつ変更します。現在の動作とオン・オフ状態は変わりません。「バッテリー」と「システムアクティビティ」では引き続き明るさが自動調整されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밝기 단축키는 수동 밝기를 5%씩 변경합니다. 현재 동작과 켜짐/꺼짐 상태는 유지됩니다. 배터리 및 시스템 활동 모드에서는 밝기가 계속 자동으로 조절됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os atalhos de brilho alteram o nível manual em 5%. Mantêm o comportamento e o estado ligado/desligado atuais. Nos modos Bateria e Atividade do sistema, o brilho continua automático."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度快捷键每次调整手动亮度 5%，不会改变当前模式或开关状态。“电池”和“系统活动”模式仍会自动调节亮度。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度快捷鍵每次調整手動亮度 5%，不會改變當前模式或開關狀態。「電池」和「系統活動」模式仍會自動調整亮度。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปุ่มลัดความสว่างปรับระดับด้วยตนเองครั้งละ 5% โดยคงรูปแบบและสถานะเปิด/ปิดเดิม โหมดแบตเตอรี่และกิจกรรมระบบยังคงปรับความสว่างโดยอัตโนมัติ"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le abbreviazioni di luminosità modificano il livello manuale del 5%, mantenendo il comportamento e lo stato di accensione. Nelle modalità Batteria e Attività di sistema la luminosità rimane automatica."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toetscombinaties voor helderheid wijzigen het handmatige niveau met 5%. Het huidige gedrag en de aan-uitstand blijven gelijk. De modi Batterij en Systeemactiviteit blijven de helderheid automatisch regelen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skróty zmieniają ręczne ustawienie jasności o 5%. Nie zmieniają trybu ani stanu włączenia. W trybach Bateria i Aktywność systemu jasność pozostaje automatyczna."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlaklık kestirmeleri elle ayarlanan düzeyi %5 değiştirir. Geçerli davranış ve açık/kapalı durumu değişmez. Pil ve Sistem Etkinliği modlarında parlaklık otomatik kalır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phím tắt độ sáng thay đổi mức chỉnh tay mỗi lần 5%. Hiệu ứng và trạng thái bật/tắt không đổi. Chế độ Pin và Hoạt động hệ thống vẫn tự điều chỉnh độ sáng."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pintasan kecerahan mengubah tingkat manual sebesar 5%. Perilaku dan status nyala atau mati tetap sama. Mode Baterai dan Aktivitas Sistem tetap mengatur kecerahan secara otomatis."
           }
         }
       }
@@ -8055,6 +8361,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "KONEKSI"
+          }
+        }
+      }
+    },
+    "CPU": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processeur"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
           }
         }
       }
@@ -10197,6 +10605,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hook status pemrograman"
+          }
+        }
+      }
+    },
+    "Combined download and upload speed sets the brightness.": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combined download and upload speed sets the brightness."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El brillo depende de la suma de las velocidades de descarga y subida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La luminosité dépend du débit cumulé en réception et en envoi."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Summe der Download- und Uploadraten bestimmt die Helligkeit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードとアップロードの合計速度に合わせて明るさが変わります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드와 업로드 속도의 합에 따라 밝기가 조절됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A soma das velocidades de download e upload determina o brilho."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度随下载和上传速度之和变化。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度會隨下載與上傳的合計速度變化。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ความสว่างเปลี่ยนตามผลรวมของความเร็วดาวน์โหลดและอัปโหลด"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La somma delle velocità di download e upload determina la luminosità."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De download- en uploadsnelheid bepalen samen de helderheid."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jasność zależy od sumy prędkości pobierania i wysyłania."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirme ve yükleme hızlarının toplamı parlaklığı belirler."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ sáng thay đổi theo tổng tốc độ tải xuống và tải lên."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kecerahan ditentukan oleh jumlah kecepatan unduh dan unggah."
           }
         }
       }
@@ -14179,6 +14689,108 @@
         }
       }
     },
+    "Download": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réception"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดาวน์โหลด"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobieranie"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirme"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải xuống"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduh"
+          }
+        }
+      }
+    },
     "Download Latest Version": {
       "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
       "extractionState": "manual",
@@ -15709,6 +16321,108 @@
         }
       }
     },
+    "Follow CPU, memory, or network usage": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow CPU, memory, or network usage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Según el uso de CPU, memoria o red"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selon l’utilisation du processeur, de la mémoire ou du réseau"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU-, Speicher- oder Netzwerkauslastung anzeigen"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU、メモリ、ネットワークの使用状況に連動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU, 메모리 또는 네트워크 사용량에 맞춰 조절"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acompanhe o uso da CPU, da memória ou da rede"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随 CPU、内存或网络使用情况"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟隨 CPU、記憶體或網路使用情形"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตามการใช้งาน CPU หน่วยความจำ หรือเครือข่าย"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segui l’uso di CPU, memoria o rete"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volg CPU-, geheugen- of netwerkgebruik"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Według użycia CPU, pamięci lub sieci"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU, bellek veya ağ kullanımını izle"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theo mức sử dụng CPU, bộ nhớ hoặc mạng"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikuti penggunaan CPU, memori, atau jaringan"
+          }
+        }
+      }
+    },
     "Follow battery charge": {
       "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
       "extractionState": "manual",
@@ -16215,6 +16929,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tetap mengikuti persentase baterai saat daya tersambung."
+          }
+        }
+      }
+    },
+    "Full brightness at": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full brightness at"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brillo máximo a"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luminosité maximale à"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volle Helligkeit ab"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大輝度になる速度"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최대 밝기 기준 속도"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brilho máximo a"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大亮度对应网速"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高亮度對應網速"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สว่างเต็มที่เมื่อถึง"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luminosità massima a"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volle helderheid bij"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pełna jasność przy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam parlaklık eşiği"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sáng tối đa ở"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kecerahan penuh pada"
           }
         }
       }
@@ -24277,6 +25093,312 @@
         }
       }
     },
+    "Measuring activity…": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measuring activity…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midiendo la actividad…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesure de l’activité…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivität wird gemessen…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクティビティを測定中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "활동 측정 중…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medindo atividade…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在测量系统活动…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在測量系統活動…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังวัดกิจกรรม…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misurazione dell’attività…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activiteit meten…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomiar aktywności…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etkinlik ölçülüyor…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đo hoạt động…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengukur aktivitas…"
+          }
+        }
+      }
+    },
+    "Memory": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memoria"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mémoire"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicher"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메모리"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memória"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記憶體"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หน่วยความจำ"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memoria"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geheugen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pamięć"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bellek"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memori"
+          }
+        }
+      }
+    },
+    "Metric": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metric"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métrica"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicateur"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messwert"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測定項目"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "측정 항목"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métrica"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指標"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตัวชี้วัด"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metrica"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meetwaarde"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wskaźnik"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ölçüt"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ số"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metrik"
+          }
+        }
+      }
+    },
     "Model Context Protocol · Off by default": {
       "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
       "extractionState": "manual",
@@ -24681,6 +25803,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intensitas musik"
+          }
+        }
+      }
+    },
+    "Network": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réseau"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netzwerk"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네트워크"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rede"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網路"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เครือข่าย"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rete"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netwerk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieć"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ağ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mạng"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaringan"
           }
         }
       }
@@ -37841,6 +39065,210 @@
         }
       }
     },
+    "System Activity": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Activity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actividad del sistema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activité du système"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systemaktivität"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムアクティビティ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 활동"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atividade do sistema"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统活动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統活動"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กิจกรรมระบบ"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attività di sistema"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systeemactiviteit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktywność systemu"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Etkinliği"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoạt động hệ thống"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivitas Sistem"
+          }
+        }
+      }
+    },
+    "System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modo Actividad del sistema ajusta el brillo automáticamente. Elige un comportamiento manual para usar los atajos de brillo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mode Activité du système règle automatiquement la luminosité. Choisissez un comportement manuel pour utiliser les raccourcis de luminosité."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Modus „Systemaktivität“ wird die Helligkeit automatisch geregelt. Wähle für Helligkeitskurzbefehle einen manuellen Modus."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「システムアクティビティ」では明るさが自動調整されます。明るさのショートカットを使うには、手動で調整できる動作を選択してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 활동 모드에서는 밝기가 자동으로 조절됩니다. 밝기 단축키를 사용하려면 수동으로 조절할 수 있는 동작을 선택하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modo Atividade do sistema ajusta o brilho automaticamente. Escolha um comportamento manual para usar os atalhos de brilho."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“系统活动”模式会自动调节亮度。要使用亮度快捷键，请选择可手动调节的模式。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「系統活動」模式會自動調整亮度。若要使用亮度快速鍵，請選擇可手動調整的模式。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหมดกิจกรรมระบบปรับความสว่างโดยอัตโนมัติ เลือกรูปแบบที่ปรับเองเพื่อใช้ปุ่มลัดความสว่าง"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La modalità Attività di sistema regola automaticamente la luminosità. Seleziona un comportamento manuale per usare le abbreviazioni di luminosità."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De modus Systeemactiviteit regelt de helderheid automatisch. Kies een handmatige modus om de toetscombinaties voor helderheid te gebruiken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryb Aktywność systemu automatycznie reguluje jasność. Aby używać skrótów jasności, wybierz tryb z ręczną regulacją."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Etkinliği modu parlaklığı otomatik olarak ayarlar. Parlaklık kestirmelerini kullanmak için elle ayarlanan bir mod seçin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ Hoạt động hệ thống tự điều chỉnh độ sáng. Hãy chọn hiệu ứng chỉnh tay để dùng phím tắt độ sáng."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode Aktivitas Sistem mengatur kecerahan secara otomatis. Pilih perilaku manual untuk menggunakan pintasan kecerahan."
+          }
+        }
+      }
+    },
     "System Default": {
       "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
       "extractionState": "manual",
@@ -44675,6 +46103,108 @@
         }
       }
     },
+    "Upload": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoi"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップロード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업로드"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上传"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上傳"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อัปโหลด"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysyłanie"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yükleme"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải lên"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unggah"
+          }
+        }
+      }
+    },
     "Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.": {
       "comment": "Current Backlit user-visible status or actionable error. Preserve safety uncertainty, permission requirements and retained recovery state. This text is translated only for display; protocol and diagnostic payloads are unchanged.",
       "extractionState": "manual",
@@ -49159,6 +50689,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "{status} · port {port}"
+          }
+        }
+      }
+    },
+    "{value} Mbps": {
+      "comment": "Backlit interface text. Keep product names and technical identifiers unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbit/s"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbit/s"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mb/s"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{value} Mbps"
           }
         }
       }

@@ -93,6 +93,31 @@ enum MusicCapturePolicy {
             requestFrame()
         }
     }
+    private var activitySampler: any ActivitySampling
+    private var lastActivitySample: TimeInterval?
+    @Published private(set) var activityState = ActivityState.idle
+    @Published var activityMetric: ActivityMetric = .cpu {
+        didSet {
+            guard !isLoading, activityMetric != oldValue else { return }
+            defaults.set(activityMetric.rawValue, forKey: "activity.metric")
+            resetActivity()
+            requestFrame()
+        }
+    }
+    @Published var activityScale: NetworkScale = .hundred {
+        didSet {
+            guard !isLoading, activityScale != oldValue else { return }
+            defaults.set(activityScale.rawValue, forKey: "activity.networkScaleMbps")
+            guard mode == .activity, activityMetric == .network else { return }
+            // A scale change should not throw away a valid interval or flash the logo off.
+            if case .reading(let reading) = activityState {
+                activityState = .reading(ActivityReading(
+                    utilization: Effects.clamp((reading.downloadMbps + reading.uploadMbps) / Double(activityScale.rawValue)),
+                    downloadMbps: reading.downloadMbps, uploadMbps: reading.uploadMbps))
+            }
+            requestFrame()
+        }
+    }
     private var batteryResponse = BatteryResponse()
     private var musicResponse = MusicResponse()
     let touchSources: [TouchSource]
@@ -115,11 +140,12 @@ enum MusicCapturePolicy {
     }
     let bridge = HomeBridge()
     @Published var mode: GlowMode = .battery { didSet { guard !isLoading else{return}; lastSourceSample = -Double.infinity; if mode == .battery {lastBatterySample = -Double.infinity}; save(); if mode != .music { stopAudio() } else if oldValue != .music { clearAudioFailure() }
+        if mode != oldValue { resetActivity() }
         synchronizeTouch()
         batteryResponse.reset(); musicResponse.reset(); synchronizeTyping(); configureTimer(); requestFrame() } }
     @Published var enabled = true { didSet {
         guard !isLoading else{return}
-        if enabled != oldValue { logoObservation.requirePostApplySample() }
+        if enabled != oldValue { logoObservation.requirePostApplySample(); resetActivity() }
         let withdrawsRecovery = !enabled && (automaticStartupPending || pendingLifecycleRecovery?.sessionToken != nil)
         let withdrawsAcquisition = !enabled && startupLogoProbe != nil
         if !enabled { startupLogoProbe = nil; cancelPendingAutomaticRecovery(); repairResumeAllowed = false; invalidateLightReadyNotice() }
@@ -477,6 +503,7 @@ enum MusicCapturePolicy {
             if batteryIsPulsing { return "Pulsing while charging" }
             if charging && batteryOptions.chargingStyle != .level { return "Steady while plugged in" }
             return "Following your battery"
+        case .activity: return activityState.status
         case .music:return audioRunning ? "Moving with your music" : "Ready for your music"
         case .agents:return "Watching your agents"
         case .touch:if let message = unavailableTouchMessage { return message }; return touchDown || typingDown ? "Input active · light on" : typingEnabled ? "Ready for trackpad or typing" : "Ready for \(touchSource.title.lowercased()) touch"
@@ -498,7 +525,9 @@ enum MusicCapturePolicy {
          externalControlObservation: (() -> ExternalControlContext)? = nil,
          recoveryEnvironment: LightRecoveryEnvironment? = nil, touchSources injectedTouchSources: [TouchSource]? = nil,
          startupLogoProbeForTests: (() -> Bool)? = nil, startupProbeClock: (() -> Double)? = nil,
-         readLogoEnabledForTests: (() -> Bool?)? = nil, displayPauseForTests: (() -> Bool?)? = nil) {
+         readLogoEnabledForTests: (() -> Bool?)? = nil, displayPauseForTests: (() -> Bool?)? = nil,
+         activitySampler: any ActivitySampling = SystemActivitySampler()) {
+        self.activitySampler = activitySampler
         self.readDisplayPause = demo ? (displayPauseForTests ?? { false }) : {
             guard let state = FadeSafetySnapshot.read(lid: false, sleepCycle: nil) else { return nil }
             return state.locked || state.sleeping
@@ -546,6 +575,10 @@ enum MusicCapturePolicy {
                 self.defaults.set(GlowMode.battery.rawValue, forKey: "mode")
             } else if let mode = GlowMode(rawValue: raw) { self.mode = mode }
         }
+        if let raw = self.defaults.string(forKey: "activity.metric"), let metric = ActivityMetric(rawValue: raw) {
+            activityMetric = metric
+        }
+        activityScale = NetworkScale.load(self.defaults.object(forKey: "activity.networkScaleMbps"))
         let savedEffect = EffectPreferenceValues(brightness: self.defaults.object(forKey: "brightness"),
             period: self.defaults.object(forKey: "period"), intensity: self.defaults.object(forKey: "intensity"))
         brightness = savedEffect.brightness
@@ -672,7 +705,7 @@ enum MusicCapturePolicy {
             (NSWorkspace.sessionDidResignActiveNotification, { $0.consoleActive = false; $0.logoObservation.lifecycleTransition(resuming: false); $0.touch.reset(); $0.shiftBrightnessKeys.resetGesture(); $0.stopAudio(); $0.releaseHardware() }),
             (NSWorkspace.sessionDidBecomeActiveNotification, { $0.consoleActive = true; $0.logoObservation.lifecycleTransition(resuming: true); $0.touch.reset() })
         ]
-        for (name,action) in states { observers.append(center.addObserver(forName:name,object:nil,queue:.main){[weak self] _ in Task { @MainActor in if let self { action(self); self.lastSourceSample = -Double.infinity; self.synchronizeTouch(); self.synchronizeTyping(); self.requestFrame() } }}) }
+        for (name,action) in states { observers.append(center.addObserver(forName:name,object:nil,queue:.main){[weak self] _ in Task { @MainActor in if let self { action(self); self.resetActivity(); self.lastSourceSample = -Double.infinity; self.synchronizeTouch(); self.synchronizeTyping(); self.requestFrame() } }}) }
         if !demo, enabled, device.available, !keepClosed, lidIntentController.intent == nil {
             _ = try? LogoDevice.retireRestoredJournal(in: AgentBridge.directory, sessionIsSafe: {
                 !self.lifecycleInterrupted && RuntimeServices.physicalLidClosed == false &&
@@ -737,12 +770,13 @@ enum MusicCapturePolicy {
                 onControlCenterRefresh?(false)
             }
         }
-        if !recoverAutomaticStartupIfNeeded() { return }
+        if !recoverAutomaticStartupIfNeeded() { resetActivity(); return }
         // A stopped retained helper must enter its existing verified cleanup
         // path before the dead-owner admission guard can withhold frames.
         if !hardwareOperationInProgress, !isStopping, !lidCleanupInProgress, !lidStopFailed,
            let watcher, !watcher.isRunning, !lidStopPending { stopLid(); return }
         if recoveryBlocksAdmission {
+            resetActivity()
             controlWanted = false
             if !hardwareOperationInProgress {
                 musicHardwareReady = false
@@ -919,9 +953,44 @@ enum MusicCapturePolicy {
         }
     }
 
+    private func resetActivity() {
+        guard lastActivitySample != nil || activityState != .idle else { return }
+        activitySampler.reset()
+        lastActivitySample = nil
+        activityState = .idle
+    }
+
+    private func activityOutput(at now: TimeInterval) -> Double {
+        guard enabled, pausedReason == nil, lifecycleAllowsFrames, demo || controlWanted,
+              !automaticRecoveryPending, !reconnecting, !systemSleeping, consoleActive,
+              !cachedLocked, !nativeDisplayPaused, !screenSleeping || (keepClosed && cachedLid),
+              lidIntentController.intent?.blocked != true, now.isFinite else {
+            resetActivity()
+            return 0
+        }
+        // The ordinary 1 Hz effect timer has 100 ms tolerance. Extra UI and
+        // closed-lid frames must not trigger more kernel reads between ticks.
+        if let previous = lastActivitySample {
+            if now < previous || now - previous > 5 { resetActivity() }
+            else if now - previous < 0.85 { return activityState.level }
+        }
+        let first = lastActivitySample == nil
+        lastActivitySample = now
+        let next: ActivityState
+        if let reading = activitySampler.sample(activityMetric, now: now, networkScaleMbps: Double(activityScale.rawValue)),
+           reading.utilization.isFinite {
+            next = .reading(reading)
+        } else {
+            next = first && activityMetric != .memory ? .measuring : .unavailable
+        }
+        if activityState != next { activityState = next }
+        return next.level
+    }
+
     func effectOutput(at now: Double) -> Double {
         var input = EffectInput()
         input.mode = mode; input.enabled = enabled; input.brightness = brightness; input.period = period
+        if mode == .activity { input.activity = activityOutput(at: now) }
         input.battery = batteryAvailable ? battery : 0
         if mode == .battery && enabled && pausedReason == nil && batteryAvailable {
             input.battery = batteryResponse.update(charge: battery, externalPower: charging, at: now, options: batteryOptions, activelyCharging: activelyCharging)
@@ -1088,8 +1157,11 @@ enum MusicCapturePolicy {
     func performLogoShortcut(_ action: LogoShortcutAction) {
         guard !recordingShortcut else { return }
         if action == .toggle { enabled.toggle(); return }
-        guard mode != .battery else {
-            notice = "Battery controls its own brightness. Select a manual behavior to use brightness shortcuts."; return
+        guard !mode.hasAutomaticBrightness else {
+            notice = mode == .activity
+                ? "System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts."
+                : "Battery controls its own brightness. Select a manual behavior to use brightness shortcuts."
+            return
         }
         guard lifecycleAllowsFrames, !automaticRecoveryPending, !reconnecting, !lidStopPending,
               !externalControlContext.needsRecovery else {
@@ -1133,7 +1205,7 @@ enum MusicCapturePolicy {
     }
 
     private func performExternal(_ command: LightCommand, agent: Bool = false) throws {
-        // Legacy links/Home Assistant may save a manual level while Battery is
+        // Legacy links/Home Assistant may save a manual level while automatic output is
         // active. Agents get an explicit automatic-brightness error instead.
         try externalControlContext.validate(command,rejectAutomaticBrightness:agent)
         let changed = command.mode.map { $0 != mode } == true ||
@@ -1241,6 +1313,7 @@ enum MusicCapturePolicy {
         return true
     }
     func releaseHardware() {
+        resetActivity()
         guard controlling, !hardwareOperationInProgress, !lidCleanupInProgress else { return }
         // A failed sleep/lock cleanup keeps the owned session and journal. Do
         // not repeatedly touch hardware while macOS is still transitioning.
@@ -2025,7 +2098,7 @@ enum MusicCapturePolicy {
     }
     func apiState() -> [String:Any] {
         let sessions = agentSessionStatus
-        return ["id":id,"name":"Backlit","version":Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "development","build":Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0","enabled":enabled,"brightness":Int(((mode == .battery ? output : Effects.clamp(brightness))*255).rounded()),
+        return ["id":id,"name":"Backlit","version":Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "development","build":Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0","enabled":enabled,"brightness":Int(((mode.hasAutomaticBrightness ? output : Effects.clamp(brightness))*255).rounded()),
          "effect":mode.title,"effects":availableModes.map(\.title),"battery":Effects.percent(battery),
          "charging":charging,"actively_charging":activelyCharging,"agent_state":sessions.apiStateName,
          "agent_scan_limited":sessions.incomplete,"agent_sessions":sessions.observedCount,"hardware_supported":device.available,"controlling":controlling,
@@ -2070,6 +2143,7 @@ enum MusicCapturePolicy {
         if !isStopping {
             audioSession.retainResumeIntent(consented: audioConsent)
             isStopping = true
+            resetActivity()
             synchronizeTouch(); synchronizeTyping(); powerMonitor.stop(); timer?.invalidate(); stopAudio()
             if controlling && !enabled && reason.requiresOffConfirmation {
                 let result: NSApplication.ModalResponse

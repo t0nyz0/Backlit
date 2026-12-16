@@ -28,6 +28,8 @@
 	<string>Chiave di accesso</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>Attivo. I limiti di sicurezza rimangono validi.</string>
+	<key>Activity unavailable</key>
+	<string>Attività non disponibile</string>
 	<key>Actual battery-driven logo output</key>
 	<string>Luminosità effettiva del logo in base alla batteria</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>Ritmo del respiro</string>
 	<key>Brightness</key>
 	<string>Luminosità</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>Le abbreviazioni di luminosità modificano il livello manuale del 5%, mantenendo il comportamento e lo stato di accensione. In modalità Batteria la luminosità rimane automatica.</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>La luminosità segue l’utilizzo della CPU su tutti i core.</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>La luminosità segue la percentuale di memoria in uso.</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>Le abbreviazioni di luminosità modificano il livello manuale del 5%, mantenendo il comportamento e lo stato di accensione. Nelle modalità Batteria e Attività di sistema la luminosità rimane automatica.</string>
 	<key>CONNECTIONS</key>
 	<string>CONNESSIONI</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>Annulla</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>Stato degli agenti di programmazione</string>
 	<key>Coding status hooks</key>
 	<string>Hook di stato della programmazione</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>La somma delle velocità di download e upload determina la luminosità.</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>Rilevato un logo luminoso compatibile</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>Chiudi avviso</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>Non modifica la luminosità dello schermo.</string>
+	<key>Download</key>
+	<string>Download</string>
 	<key>Download Latest Version</key>
 	<string>Scarica l’ultima versione</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>Completa il recupero della sessione precedente e riconnetti.</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>Completa il ripristino della sessione precedente a coperchio chiuso prima di avviarne un’altra.</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>Segui l’uso di CPU, memoria o rete</string>
 	<key>Follow battery charge</key>
 	<string>Segui la carica della batteria</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>Segue il livello della batteria</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>Segue la percentuale della batteria anche con l’alimentatore collegato.</string>
+	<key>Full brightness at</key>
+	<string>Luminosità massima a</string>
 	<key>Fully charged</key>
 	<string>Carica completa</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>Segue la carica della batteria quando il Mac è scollegato.</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>Massimo 30 minuti a ogni chiusura. Lo stop conta nel timer e il riavvio dell’app non lo azzera. Questo limite non garantisce temperature sicure.</string>
+	<key>Measuring activity…</key>
+	<string>Misurazione dell’attività…</string>
+	<key>Memory</key>
+	<string>Memoria</string>
+	<key>Metric</key>
+	<string>Metrica</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · disattivato di default</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>Musica</string>
 	<key>Music intensity</key>
 	<string>Intensità della musica</string>
+	<key>Network</key>
+	<string>Rete</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>La condivisione in rete non è disponibile nell’anteprima isolata.</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>Fisso con l’alimentatore collegato</string>
 	<key>System</key>
 	<string>Sistema</string>
+	<key>System Activity</key>
+	<string>Attività di sistema</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>La modalità Attività di sistema regola automaticamente la luminosità. Seleziona un comportamento manuale per usare le abbreviazioni di luminosità.</string>
 	<key>System Default</key>
 	<string>Default di sistema</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>Aggiornamento sospeso. Completa il ripristino della luce, poi riprova l’installazione.</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>Gli aggiornamenti non sono disponibili in anteprima.</string>
+	<key>Upload</key>
+	<string>Upload</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Usa Comando, Ctrl oppure Opzione con un tasto normale. Il solo tasto Maiuscole e i tasti hardware di luminosità non sono supportati.</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>Modalità {mode}</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · porta {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>{value} percento</string>
 	<key>{value} s</key>

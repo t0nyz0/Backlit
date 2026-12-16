@@ -192,12 +192,30 @@ import Carbon
     }
     func testBrightnessHotkeysKeepPowerAndBehaviorIncludingWhenOff() {
         model { model,defaults in
-            for mode in GlowMode.allCases where mode != .battery {
+            for mode in GlowMode.allCases where !mode.hasAutomaticBrightness {
                 model.mode = mode; model.enabled = false; model.brightness = 0.4
                 model.performLogoShortcut(.increase)
                 XCTAssertEqual(model.brightness,0.45,accuracy:0.000001)
                 XCTAssertFalse(model.enabled); XCTAssertEqual(model.mode,mode)
                 XCTAssertEqual(defaults.double(forKey:"brightness"),0.45,accuracy:0.000001)
+            }
+        }
+    }
+    func testActivityIgnoresBothBrightnessKeysAndKeepsItsPowerToggle() {
+        model { model,defaults in
+            model.mode = .activity; model.brightness = 0.4
+            for enabled in [true, false] {
+                model.enabled = enabled
+                for action in [LogoShortcutAction.increase, .decrease] {
+                    XCTAssertNil(LogoBrightnessStep.next(0.4,action:action,mode:.activity))
+                    model.performLogoShortcut(action)
+                    XCTAssertEqual(model.brightness,0.4)
+                    XCTAssertEqual(defaults.double(forKey:"brightness"),0.4)
+                    XCTAssertEqual(model.enabled,enabled)
+                }
+                model.performLogoShortcut(.toggle)
+                XCTAssertEqual(model.enabled,!enabled)
+                XCTAssertEqual(model.mode,.activity)
             }
         }
     }

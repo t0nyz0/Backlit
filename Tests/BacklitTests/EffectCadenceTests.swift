@@ -5,7 +5,7 @@ final class EffectCadenceTests:XCTestCase {
         .init(interface:.init(sample:{.init(factor:0.2,appliedNits:100,multiplier:1)},duration:{_ in true},logicalState:{_ in true},keepKeyboardDark:{true},now:now))
     }
     func testOnlySlowModesUseLowerFeedbackCadence() {
-        for mode in [GlowMode.steady,.breathe,.battery] {XCTAssertEqual(EffectCadence.animationInterval(for:mode),0.1)}
+        for mode in [GlowMode.steady,.breathe,.battery,.activity] {XCTAssertEqual(EffectCadence.animationInterval(for:mode),0.1)}
         for mode in [GlowMode.music,.agents,.touch] {XCTAssertEqual(EffectCadence.animationInterval(for:mode),0.05)}
     }
     func testNativeInterpolationBudgetScalesWithSamplingInterval() throws {

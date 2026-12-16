@@ -135,7 +135,10 @@ struct LightCommand {
             brightness = number.doubleValue / 255
         }
         if let raw = value["effect"] {
-            guard let name = raw as? String, let parsed = GlowMode(rawValue:name.lowercased() == "trackpad" ? "touch" : name.lowercased()) else { throw RuntimeServices.failure("Unknown effect.") }
+            // Home Assistant sends the advertised title, while MCP sends the raw value.
+            guard let name = (raw as? String)?.lowercased(),
+                  let parsed = GlowMode(rawValue: name) ?? GlowMode.allCases.first(where: { $0.title.lowercased() == name })
+            else { throw RuntimeServices.failure("Unknown effect.") }
             mode = parsed
         }
     }

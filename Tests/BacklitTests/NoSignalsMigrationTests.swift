@@ -35,7 +35,7 @@ import XCTest
         XCTAssertTrue(reopened.prepareQuit())
     }
     func testSupportedBehaviorsIncludeStandaloneTypingAndBasicAutomation() {
-        XCTAssertEqual(Set(GlowMode.allCases.map(\.rawValue)), Set(["steady", "breathe", "battery", "music", "agents", "touch", "typing"]))
+        XCTAssertEqual(Set(GlowMode.allCases.map(\.rawValue)), Set(["steady", "breathe", "battery", "activity", "music", "agents", "touch", "typing"]))
         XCTAssertNil(GlowMode(rawValue: "signals"))
         XCTAssertNil(GlowMode(rawValue: "focus"))
         for url in ["backlit://signal?category=build&state=active", "backlit://focus", "backlit://mode?name=Signals"] {

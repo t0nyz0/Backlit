@@ -28,6 +28,8 @@
 	<string>Clave de acceso</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>Activo. Los límites de seguridad siguen vigentes.</string>
+	<key>Activity unavailable</key>
+	<string>Actividad no disponible</string>
 	<key>Actual battery-driven logo output</key>
 	<string>Nivel real del logo según la batería</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>Ritmo de respiración</string>
 	<key>Brightness</key>
 	<string>Brillo</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>Los atajos de brillo cambian el nivel manual un 5%. Mantienen el comportamiento y el estado de encendido actuales. El brillo en modo Batería sigue siendo automático.</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>El brillo refleja el uso de la CPU en todos los núcleos.</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>El brillo refleja el porcentaje de memoria en uso.</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>Los atajos de brillo cambian el nivel manual un 5%. Mantienen el comportamiento y el estado de encendido actuales. En los modos Batería y Actividad del sistema, el brillo sigue siendo automático.</string>
 	<key>CONNECTIONS</key>
 	<string>CONEXIONES</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>Cancelar</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>Estado del agente de programación</string>
 	<key>Coding status hooks</key>
 	<string>Hooks de estado de programación</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>El brillo depende de la suma de las velocidades de descarga y subida.</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>Logo iluminado compatible detectado</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>Cerrar aviso</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>No cambia el ajuste de brillo de la pantalla.</string>
+	<key>Download</key>
+	<string>Descarga</string>
 	<key>Download Latest Version</key>
 	<string>Descargar última versión</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>Finaliza la recuperación de la sesión anterior y vuelve a conectar.</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>Termina la limpieza de la sesión anterior con tapa cerrada antes de iniciar otra.</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>Según el uso de CPU, memoria o red</string>
 	<key>Follow battery charge</key>
 	<string>Seguir la carga de la batería</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>Siguiendo la batería</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>También sigue el porcentaje de batería cuando está conectado.</string>
+	<key>Full brightness at</key>
+	<string>Brillo máximo a</string>
 	<key>Fully charged</key>
 	<string>Carga completa</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>Coincide con la carga de la batería cuando está desconectado.</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>Máximo de 30 minutos cada vez que se cierra la tapa. El tiempo en reposo cuenta; reiniciar la app no reinicia el temporizador. Este límite no garantiza temperaturas seguras.</string>
+	<key>Measuring activity…</key>
+	<string>Midiendo la actividad…</string>
+	<key>Memory</key>
+	<string>Memoria</string>
+	<key>Metric</key>
+	<string>Métrica</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · desactivado por defecto</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>Música</string>
 	<key>Music intensity</key>
 	<string>Intensidad de la música</string>
+	<key>Network</key>
+	<string>Red</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>El uso compartido en red está desactivado en la vista previa aislada.</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>Fijo mientras está conectado</string>
 	<key>System</key>
 	<string>Sistema</string>
+	<key>System Activity</key>
+	<string>Actividad del sistema</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>El modo Actividad del sistema ajusta el brillo automáticamente. Elige un comportamiento manual para usar los atajos de brillo.</string>
 	<key>System Default</key>
 	<string>Predeterminado del sistema</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>Actualización en pausa. Termina de restaurar la luz y vuelve a intentar la instalación.</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>Las actualizaciones no están disponibles en la vista previa.</string>
+	<key>Upload</key>
+	<string>Subida</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Usa Command, Control u Option con una tecla normal. No se admite Shift solo ni las teclas físicas de brillo.</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>Modo {mode}</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · puerto {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>{value} por ciento</string>
 	<key>{value} s</key>

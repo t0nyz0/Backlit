@@ -70,13 +70,13 @@ arguments are volatile; they do not change saved Mac language/region preferences
 ## Runtime-message coverage
 
 The parity follow-up adds independently worded runtime text, not code or Thai
-translations copied from an external contribution. The catalog contains 485 keys
+translations copied from an external contribution. The catalog contains 502 keys
 in each language. Tests generate shortcut conflicts, permission-check results,
 bridge status and failures, frame-pause decisions, audio errors and restoration
 failures through production-used paths with inert dependencies. They do not open
 listeners, change power settings, or acquire light hardware.
 
-`check-ui-localizations.py` checks static readable literals in 17 explicitly
+`check-ui-localizations.py` checks static readable literals in 18 explicitly
 scoped status/error producers. Its exact file-scoped protocol/log/key-name
 exclusions are recorded in `Tests/Fixtures/ui-localization-exemptions.json`.
 New prose in those producers requires a catalog entry or a reviewed exclusion.

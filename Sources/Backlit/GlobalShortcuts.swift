@@ -113,7 +113,7 @@ enum LogoShortcutPreferences {
 
 enum LogoBrightnessStep {
     static func next(_ brightness: Double, action: LogoShortcutAction, mode: GlowMode) -> Double? {
-        guard mode != .battery, brightness.isFinite, action != .toggle else { return nil }
+        guard !mode.hasAutomaticBrightness, brightness.isFinite, action != .toggle else { return nil }
         let percent = Effects.clamp(brightness) * 100 + (action == .increase ? 5 : -5)
         return min(100,max(0,percent)) / 100
     }

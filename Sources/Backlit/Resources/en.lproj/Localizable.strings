@@ -28,6 +28,8 @@
 	<string>Access key</string>
 	<key>Active. Safety limits still apply.</key>
 	<string>Active. Safety limits still apply.</string>
+	<key>Activity unavailable</key>
+	<string>Activity unavailable</string>
 	<key>Actual battery-driven logo output</key>
 	<string>Actual battery-driven logo output</string>
 	<key>Adapts to playback level. Intensity adjusts the result; your brightness sets its ceiling.</key>
@@ -156,10 +158,16 @@
 	<string>Breathing pace</string>
 	<key>Brightness</key>
 	<string>Brightness</string>
-	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</key>
-	<string>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery brightness stays automatic.</string>
+	<key>Brightness follows CPU usage across all cores.</key>
+	<string>Brightness follows CPU usage across all cores.</string>
+	<key>Brightness follows the percentage of memory in use.</key>
+	<string>Brightness follows the percentage of memory in use.</string>
+	<key>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</key>
+	<string>Brightness shortcuts change the manual level by 5%. They keep the current behavior and on/off state. Battery and System Activity stay automatic.</string>
 	<key>CONNECTIONS</key>
 	<string>CONNECTIONS</string>
+	<key>CPU</key>
+	<string>CPU</string>
 	<key>Cancel</key>
 	<string>Cancel</string>
 	<key>Cannot reopen the power service.</key>
@@ -202,6 +210,8 @@
 	<string>Coding agent status</string>
 	<key>Coding status hooks</key>
 	<string>Coding status hooks</string>
+	<key>Combined download and upload speed sets the brightness.</key>
+	<string>Combined download and upload speed sets the brightness.</string>
 	<key>Compatible illuminated logo detected</key>
 	<string>Compatible illuminated logo detected</string>
 	<key>Compatible logo hardware detected.</key>
@@ -280,6 +290,8 @@
 	<string>Dismiss notice</string>
 	<key>Does not change your screen brightness setting.</key>
 	<string>Does not change your screen brightness setting.</string>
+	<key>Download</key>
+	<string>Download</string>
 	<key>Download Latest Version</key>
 	<string>Download Latest Version</string>
 	<key>Download the app, then quit Backlit and replace it in Applications.</key>
@@ -310,6 +322,8 @@
 	<string>Finish recovering the previous session and reconnect.</string>
 	<key>Finish the previous closed-lid session cleanup before starting another.</key>
 	<string>Finish the previous closed-lid session cleanup before starting another.</string>
+	<key>Follow CPU, memory, or network usage</key>
+	<string>Follow CPU, memory, or network usage</string>
 	<key>Follow battery charge</key>
 	<string>Follow battery charge</string>
 	<key>Follow your Mac, or choose a look.</key>
@@ -320,6 +334,8 @@
 	<string>Following your battery</string>
 	<key>Follows the battery percentage while plugged in too.</key>
 	<string>Follows the battery percentage while plugged in too.</string>
+	<key>Full brightness at</key>
+	<string>Full brightness at</string>
 	<key>Fully charged</key>
 	<string>Fully charged</string>
 	<key>General</key>
@@ -478,6 +494,12 @@
 	<string>Matches battery charge when unplugged.</string>
 	<key>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</key>
 	<string>Maximum 30 minutes per closure. Sleep counts toward the timer; relaunching does not reset it. This limit does not guarantee safe temperatures.</string>
+	<key>Measuring activity…</key>
+	<string>Measuring activity…</string>
+	<key>Memory</key>
+	<string>Memory</string>
+	<key>Metric</key>
+	<string>Metric</string>
 	<key>Model Context Protocol · Off by default</key>
 	<string>Model Context Protocol · Off by default</string>
 	<key>Moving with your music</key>
@@ -486,6 +508,8 @@
 	<string>Music</string>
 	<key>Music intensity</key>
 	<string>Music intensity</string>
+	<key>Network</key>
+	<string>Network</string>
 	<key>Network sharing is disabled in isolated preview.</key>
 	<string>Network sharing is disabled in isolated preview.</string>
 	<key>New Pairing Key</key>
@@ -744,6 +768,10 @@
 	<string>Steady while plugged in</string>
 	<key>System</key>
 	<string>System</string>
+	<key>System Activity</key>
+	<string>System Activity</string>
+	<key>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</key>
+	<string>System Activity controls its own brightness. Select a manual behavior to use brightness shortcuts.</string>
 	<key>System Default</key>
 	<string>System Default</string>
 	<key>System audio access is off for Backlit. Allow it in System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording, then reopen Backlit or choose Retry System Audio. Backlit does not record your screen or microphone.</key>
@@ -878,6 +906,8 @@
 	<string>Update paused. Finish restoring the light, then retry installation.</string>
 	<key>Updates are unavailable in preview.</key>
 	<string>Updates are unavailable in preview.</string>
+	<key>Upload</key>
+	<string>Upload</string>
 	<key>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</key>
 	<string>Use Command, Control or Option with a regular key. Shift alone and hardware brightness keys are not supported.</string>
 	<key>User session inactive</key>
@@ -966,6 +996,8 @@
 	<string>{mode} mode</string>
 	<key>{status} · port {port}</key>
 	<string>{status} · port {port}</string>
+	<key>{value} Mbps</key>
+	<string>{value} Mbps</string>
 	<key>{value} percent</key>
 	<string>{value} percent</string>
 	<key>{value} s</key>

@@ -134,8 +134,8 @@ final class BatteryRequirementTests: XCTestCase {
         }
     }
 
-    func testAllOtherModesStillHonorManualBrightness() {
-        for mode in GlowMode.allCases where mode != .battery {
+    func testManualModesStillHonorManualBrightness() {
+        for mode in GlowMode.allCases where !mode.hasAutomaticBrightness {
             for manual in savedLevels {
                 var input = EffectInput()
                 input.mode = mode; input.brightness = manual; input.audio = 1

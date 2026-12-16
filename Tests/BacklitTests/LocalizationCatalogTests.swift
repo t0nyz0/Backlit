@@ -51,6 +51,23 @@ final class LocalizationCatalogTests: XCTestCase {
         }
     }
 
+    func testSystemActivityLabelsAndSpeedTemplateUseCompiledCatalog() throws {
+        let titles = [GlowMode.activity.title] + ActivityMetric.allCases.map(\.title)
+        let labels = titles + ["Metric", "Full brightness at", "Download", "Upload",
+                               "Measuring activity…", "Activity unavailable"]
+        for language in AppLanguage.allCases {
+            let catalog = try XCTUnwrap(LocalizationCatalogs.translations[language.rawValue])
+            for key in labels {
+                let text = try XCTUnwrap(catalog[key], "\(language.rawValue): \(key)")
+                XCTAssertEqual(Localization.text(key, language: language), text)
+            }
+            let speed = try XCTUnwrap(catalog["{value} Mbps"])
+            let formatted = Localization.format(speed, arguments: ["value": "12,5"])
+            XCTAssertTrue(formatted.contains("12,5"), language.rawValue)
+            XCTAssertFalse(formatted.contains("{value}"), language.rawValue)
+        }
+    }
+
     func testCountNeutralSessionTemplatesAndMenuAccessibilityAreLocalized() {
         for language in AppLanguage.allCases where language != .english {
             for key in ["Sessions: {count} · {state}", "Observed sessions: {count} · {state}", "Logo preview, {value} percent", "Last access check: {diagnostic}"] {
