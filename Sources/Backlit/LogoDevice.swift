@@ -14,7 +14,7 @@ final class LogoDevice {
         var errorDescription: String? {
             switch self {
             case .mappingUnavailable: return "Could not read the original logo configuration."
-            case .lidStateUnavailable: return "Physical lid state is unavailable."
+            case .lidStateUnavailable: return "Logo state unavailable · not controlling hardware"
             }
         }
     }
