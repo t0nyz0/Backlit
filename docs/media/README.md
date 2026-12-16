@@ -19,9 +19,9 @@ Capture runs in isolated `--preview` mode. The sidebar says **ISOLATED PREVIEW**
 
 The README feature panels in `preview/panel-*.svg` and the download button are drawn by `scripts/render-readme-panels.py`. Their lids are illustrations of the light using Backlit's own square artwork; the motion is drawn, not recorded from hardware. The flags in `preview/panel-languages.svg` are small simplified drawings, so they look the same on every system. `preview/light-effects.gif`, `preview/settings.gif` and `preview/connections.png` are earlier drawn previews that the README no longer shows.
 
-The two README panels with native views use Backlit 0.2.15 (72) source in an offscreen SwiftUI test. The test uses isolated preview, dark appearance and fixed [System Activity](../USER-GUIDE.md#system-activity) samples. The readings illustrate requested brightness. No physical output was measured.
+The two README panels with native views use Backlit 0.2.15 (72) source in an offscreen SwiftUI test. The test uses isolated preview and dark appearance. Only the main window uses fixed [System Activity](../USER-GUIDE.md#system-activity) samples. The readings illustrate requested brightness. No physical output was measured.
 
-- `preview/menu-bar.jpg` (640 × 714) shows the full menu view with 64% CPU usage.
+- `preview/menu-bar.jpg` (640 × 648) shows the full menu with Steady selected and the brightness slider at 100%.
 - `preview/main-window.jpg` (1,770 × 1,266) shows the main view above the test host’s version line. With full brightness set to 100 Mbps, 42 Mbps down plus 8 Mbps up requests 50% brightness.
 
 After replacing either JPEG, rerun `python3 scripts/render-readme-panels.py` to embed the new capture.

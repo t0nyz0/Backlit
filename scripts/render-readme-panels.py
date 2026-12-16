@@ -191,15 +191,15 @@ def main() -> None:
     window = data_uri(OUT / 'main-window.jpg', 'jpeg')
 
     panel('panel-menu-bar.svg', 806, 440, 'Menu bar: one click away',
-          'Backlit’s native menu bar shows System Activity with CPU selected and 64% requested brightness. '
+          'Backlit’s native menu bar shows Steady with the brightness slider at 100%. '
           'Switch the light, pick a behavior and see a live preview, or press Control-Command-B from any app.',
           text(48, 128, 'Menu bar', 'eyebrow')
           + lines(48, 186, ['One click', 'away.'], 'h', 50, 51, spacing='-.035em')
           + lines(48, 280, ['Switch the light, pick a behavior,', 'see a live preview. Or press',
                             'Control-Command-B from any app.'], 'p', 17, 24)
-          + '<clipPath id="popover"><rect x="446" y="53" width="300" height="335" rx="14"/></clipPath>'
-          + f'<image clip-path="url(#popover)" x="446" y="53" width="300" height="335" href="{menu}"/>'
-          + '<rect x="446" y="53" width="300" height="335" rx="14" fill="none" stroke="#fff" stroke-opacity=".14"/>')
+          + '<clipPath id="popover"><rect x="446" y="68" width="300" height="304" rx="14"/></clipPath>'
+          + f'<image clip-path="url(#popover)" x="446" y="68" width="300" height="304" href="{menu}"/>'
+          + '<rect x="446" y="68" width="300" height="304" rx="14" fill="none" stroke="#fff" stroke-opacity=".14"/>')
 
     panel('panel-main-window.svg', 806, 684, 'Main window: pick a mode, tune the glow',
           'Backlit’s native window shows all eight behaviors. In this Network example, 42 Mbps down plus '

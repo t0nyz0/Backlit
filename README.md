@@ -12,7 +12,7 @@ MacBook Pro with PROLED XDR · Apple silicon · No account required
 
 <p align="center"><a href="docs/USER-GUIDE.md#control-center"><img src="docs/media/preview/panel-control-center.svg" width="100%" alt="Control Center: add Backlit to your controls and switch the logo light on or off without opening the window. Requires macOS 27 or later and Backlit running. Illustrated tile."></a></p>
 
-<p align="center"><img src="docs/media/preview/panel-menu-bar.svg" width="100%" alt="Menu bar: one click away. Backlit’s native menu bar shows System Activity with CPU selected and 64% requested brightness. Switch the light, pick a behavior and see a live preview, or press Control-Command-B from any app."></p>
+<p align="center"><img src="docs/media/preview/panel-menu-bar.svg" width="100%" alt="Menu bar: one click away. Backlit’s native menu bar shows Steady with the brightness slider at 100%. Switch the light, pick a behavior and see a live preview, or press Control-Command-B from any app."></p>
 
 <p align="center"><img src="docs/media/preview/panel-main-window.svg" width="100%" alt="Main window: pick a mode, tune the glow. Backlit’s native window shows all eight behaviors. In this Network example, 42 Mbps down plus 8 Mbps up requests 50% brightness with full brightness set to 100 Mbps."></p>
 
@@ -34,7 +34,7 @@ MacBook Pro with PROLED XDR · Apple silicon · No account required
 
 <p align="center"><img src="docs/media/preview/panel-languages.svg" width="100%" alt="In sixteen languages: English, Español, Français, Deutsch, 日本語, 한국어, Português (Brasil), 简体中文, 繁體中文, ไทย, Italiano, Nederlands, Polski, Türkçe, Tiếng Việt and Bahasa Indonesia. Backlit follows your Mac’s language, or you can pick one in Settings."></p>
 
-<sub>Lid drawings are illustrations, not hardware footage. The menu bar and main window show native 0.2.15 views in isolated preview with sample CPU and network readings ([capture details](docs/media/README.md)). White light only. Music and Typing use [optional macOS permissions](docs/USER-GUIDE.md#behavior-details-and-permissions). The built-in screen may remain lit while the lid is closed. The Stream Deck add-on is experimental, and live Codex hook delivery is unverified ([setup and current limits](docs/USER-GUIDE.md#connection-setup-and-limits)).</sub>
+<sub>Lid drawings are illustrations, not hardware footage. The menu bar and main window show native 0.2.15 views in isolated preview with Steady in the menu bar and sample network readings in the main window ([capture details](docs/media/README.md)). White light only. Music and Typing use [optional macOS permissions](docs/USER-GUIDE.md#behavior-details-and-permissions). The built-in screen may remain lit while the lid is closed. The Stream Deck add-on is experimental, and live Codex hook delivery is unverified ([setup and current limits](docs/USER-GUIDE.md#connection-setup-and-limits)).</sub>
 
 ---
 
