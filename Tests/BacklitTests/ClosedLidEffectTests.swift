@@ -17,6 +17,36 @@ final class ClosedLidEffectTests: XCTestCase {
             guard self.write("state:\($0)") else { return false }; self.onState?($0); return true
         }, keepKeyboardDark: { self.events.append("keyboard"); return self.keyboardOK }, now: { self.now })) }
     }
+    func testVeryDimHoldCorrectsTheObservedDriftBeforeBlackout() throws {
+        let f = Fake(), c = f.make()
+        // Replay a network reading at a 100 Mbps scale and a later native sample.
+        let target = 0.0092854
+        f.sample = .init(factor: target, appliedNits: 1000, multiplier: 1)
+        try c.apply(target)
+        let held = f.events.count
+        f.sample = .init(factor: target * 0.95, appliedNits: 1000, multiplier: 1)
+        try c.apply(target)
+        XCTAssertEqual(f.events.count, held)
+        f.sample = .init(factor: 0.0005509177, appliedNits: 1000, multiplier: 1)
+        let correction = try c.plan(target, frameInterval: 0.05)
+        XCTAssertEqual(correction.commands.map(\.state), [2])
+        try c.execute(correction)
+        try c.apply(0)
+        XCTAssertEqual(Array(f.events.suffix(3)), ["duration:0.0", "state:1", "keyboard"])
+        f.sample = .init(factor: 0, appliedNits: 1000, multiplier: 1)
+        XCTAssertEqual(try c.apply(0), .applied)
+        XCTAssertFalse(c.needsAnimation)
+    }
+    func testSmallPositiveTargetsCanRetargetBothWays() throws {
+        for (from, to, state) in [(0.001, 0.009, 2), (0.009, 0.001, 1), (0.021, 0.03, 2)] {
+            let f = Fake(), c = f.make()
+            f.sample = .init(factor: from, appliedNits: 1000, multiplier: 1)
+            try c.apply(from)
+            let step = try c.plan(to, frameInterval: 0.05)
+            XCTAssertEqual(step.commands.last?.state, state)
+            XCTAssertTrue(step.commands.allSatisfy { (0...5).contains($0.duration) })
+        }
+    }
     func testFadeStartsWithKnownOppositeStateAndDarkKeyboard() throws {
         let f=Fake(), c=f.make(); try c.apply(0.3)
         XCTAssertEqual(Array(f.events.prefix(3)),["duration:5.0","state:2","keyboard"]); XCTAssertEqual(Array(f.events.suffix(2)),["state:1","keyboard"])

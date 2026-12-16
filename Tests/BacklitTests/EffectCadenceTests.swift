@@ -8,6 +8,15 @@ final class EffectCadenceTests:XCTestCase {
         for mode in [GlowMode.steady,.breathe,.battery,.activity] {XCTAssertEqual(EffectCadence.animationInterval(for:mode),0.1)}
         for mode in [GlowMode.music,.agents,.touch] {XCTAssertEqual(EffectCadence.animationInterval(for:mode),0.05)}
     }
+    func testOnlyDimPositiveActivityGetsFasterFeedback() {
+        for output in [0.0001, 0.0092854, 0.029] {
+            XCTAssertEqual(EffectCadence.animationInterval(for: .activity, output: output), 0.05)
+            XCTAssertEqual(EffectCadence.animationInterval(for: .steady, output: output), 0.1)
+        }
+        for output in [0.0, 0.03, 0.5, 1.0] {
+            XCTAssertEqual(EffectCadence.animationInterval(for: .activity, output: output), 0.1)
+        }
+    }
     func testNativeInterpolationBudgetScalesWithSamplingInterval() throws {
         let fast=try effect().plan(0.7,frameInterval:0.05)
         let slow=try effect().plan(0.7,frameInterval:0.1)

@@ -887,7 +887,7 @@ enum MusicCapturePolicy {
                             if let hardwareApply { return try hardwareApply(output, keepClosed) }
                             let stableSourceLevel = Effects.sourceLevel(for: mode, enabled: enabled, brightness: brightness,
                                                                         output: output, batteryAnimating: batteryResponse.requiresAnimation)
-                            return try device.apply(output, closedLid: keepClosed, frameInterval: EffectCadence.animationInterval(for: mode),
+                            return try device.apply(output, closedLid: keepClosed, frameInterval: EffectCadence.animationInterval(for: mode, output: output),
                                                     stableSourceLevel: stableSourceLevel)
                         }
                     }
@@ -1034,7 +1034,7 @@ enum MusicCapturePolicy {
     func configureTimer() {
         guard lifecycleAllowsFrames else { timer?.invalidate(); return }
         let animated = pausedReason == nil && (device.closedEffectNeedsAnimation || (enabled && (mode == .breathe || (mode == .music && (audioRunning || demo)) || (mode == .agents && agentState != .waiting) || (mode == .battery && batteryResponse.requiresAnimation))))
-        let interval = animated ? EffectCadence.animationInterval(for:mode) : 1.0
+        let interval = animated ? EffectCadence.animationInterval(for: mode, output: output) : 1.0
         guard timerInterval != interval || timer?.isValid != true else { return }
         timer?.invalidate(); timerInterval = interval
         let next=Timer(timeInterval:interval,repeats:true){[weak self] _ in MainActor.assumeIsolated{self?.tick()}}

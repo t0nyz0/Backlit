@@ -68,7 +68,7 @@ final class ClosedLidEffect {
                     // through brief, small corrections at the same ceiling.
                     // Never extend its lifetime from another near miss.
                     let error = abs(sample.factor - target)
-                    if sample.factor > 0, error <= 0.012 {
+                    if sample.factor > 0, error <= min(0.012, target * 0.2) {
                         next.confirmedHold = (ceiling, now)
                     } else if let hold = confirmedHold, hold.ceiling == ceiling,
                               (0...0.35).contains(now - hold.time), error <= min(0.05, target * 0.2) {
@@ -147,7 +147,10 @@ final class ClosedLidEffect {
         if sample.factor > 0 || target == 0 { zeroRiseStartedAt = nil; zeroBaselineStartedAt = nil }
         // Mark ownership before writes so a partial failure is restored too.
         active = true
-        let nearInterior = target > 0 && target < 1 && sample.factor > 0 && abs(difference) <= 0.012
+        // A fixed 1.2-point tolerance lets a dim positive request coast
+        // all the way to zero. Retarget while the native fade is still lit.
+        let tolerance = min(0.012, target * 0.2)
+        let nearInterior = target > 0 && target < 1 && sample.factor > 0 && abs(difference) <= tolerance
         if target == 0 || target == 1 {
             if pendingEndpoint != nil {
                 // Wait for an exact observed endpoint after the command. Never
