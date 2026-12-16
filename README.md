@@ -10,13 +10,13 @@ MacBook Pro with PROLED XDR · Apple silicon · No account required
 
 </div>
 
-**New in 0.2.15** · [System Activity](docs/USER-GUIDE.md#system-activity) lets the logo follow CPU usage, memory use, or combined network speed from 0% to 100%. The illustrations below show the seven earlier behaviors.
-
 <p align="center"><a href="docs/USER-GUIDE.md#control-center"><img src="docs/media/preview/panel-control-center.svg" width="100%" alt="Control Center: add Backlit to your controls and switch the logo light on or off without opening the window. Requires macOS 27 or later and Backlit running. Illustrated tile."></a></p>
 
-<p align="center"><img src="docs/media/preview/panel-menu-bar.svg" width="100%" alt="Menu bar: one click away. Backlit’s native menu bar popover with the backlight switch, behavior picker and current output. Switch the light, pick a behavior and see a live preview, or press Control-Command-B from any app."></p>
+<p align="center"><img src="docs/media/preview/panel-menu-bar.svg" width="100%" alt="Menu bar: one click away. Backlit’s native menu bar shows System Activity with CPU selected and 64% requested brightness. Switch the light, pick a behavior and see a live preview, or press Control-Command-B from any app."></p>
 
-<p align="center"><img src="docs/media/preview/panel-main-window.svg" width="100%" alt="Main window: pick a mode, tune the glow. Backlit’s native main window with the live logo preview, the list of seven behaviors and the output settings."></p>
+<p align="center"><img src="docs/media/preview/panel-main-window.svg" width="100%" alt="Main window: pick a mode, tune the glow. Backlit’s native window shows all eight behaviors. In this Network example, 42 Mbps down plus 8 Mbps up requests 50% brightness with full brightness set to 100 Mbps."></p>
+
+<p align="center"><a href="docs/USER-GUIDE.md#system-activity"><img src="docs/media/preview/panel-system-activity.svg" width="100%" alt="System Activity maps CPU usage, memory use, or combined download and upload speed to 0–100% requested logo brightness. An illustrated CPU meter and logo brighten and dim together."></a></p>
 
 <p align="center"><img src="docs/media/preview/panel-breathe.svg" width="100%" alt="Breathe: a slow, quiet pulse. An illustrated lid whose light fades in and out on a 3 to 30 second cycle. You set the brightness and how low it dims."></p>
 
@@ -24,7 +24,7 @@ MacBook Pro with PROLED XDR · Apple silicon · No account required
 
 <p align="center"><img src="docs/media/preview/panel-battery.svg" width="49%" alt="Battery: glows with your charge. An illustrated lid lit at 82 percent. Brightness follows your battery, pulses while charging and holds steady when full."> <img src="docs/media/preview/panel-trackpad-typing.svg" width="49%" alt="Trackpad and Typing: lights up as you work. The light responds to a finger resting on the trackpad or to the rhythm of your typing, never to what you type."></p>
 
-<p align="center"><img src="docs/media/preview/panel-modes.svg" width="100%" alt="Seven ways to light up: Steady, Breathe, Battery, Music, Agents, Trackpad and Typing, each shown as an illustrated lid."></p>
+<p align="center"><img src="docs/media/preview/panel-modes.svg" width="100%" alt="Eight ways to light up: Steady, Breathe, Battery, System Activity, Music, Agents, Trackpad and Typing, each shown as an illustrated lid."></p>
 
 <p align="center"><img src="docs/media/preview/panel-closed-lid.svg" width="100%" alt="Closed lid: shut the lid, keep the light. Closed-lid lighting runs for 1 to 30 minutes."></p>
 
@@ -34,7 +34,7 @@ MacBook Pro with PROLED XDR · Apple silicon · No account required
 
 <p align="center"><img src="docs/media/preview/panel-languages.svg" width="100%" alt="In sixteen languages: English, Español, Français, Deutsch, 日本語, 한국어, Português (Brasil), 简体中文, 繁體中文, ไทย, Italiano, Nederlands, Polski, Türkçe, Tiếng Việt and Bahasa Indonesia. Backlit follows your Mac’s language, or you can pick one in Settings."></p>
 
-<sub>Lid drawings are illustrations, not hardware footage. The menu bar popover is a native capture from a 0.2.12 development build in isolated preview, where battery data is unavailable. The main window is a historical 0.2.5 isolated capture, and some layouts have changed ([capture details](docs/media/README.md)). White light only. Music and Typing use [optional macOS permissions](docs/USER-GUIDE.md#behavior-details-and-permissions). The built-in screen may remain lit while the lid is closed. The Stream Deck add-on is experimental, and live Codex hook delivery is unverified ([setup and current limits](docs/USER-GUIDE.md#connection-setup-and-limits)).</sub>
+<sub>Lid drawings are illustrations, not hardware footage. The menu bar and main window show native 0.2.15 views in isolated preview with sample CPU and network readings ([capture details](docs/media/README.md)). White light only. Music and Typing use [optional macOS permissions](docs/USER-GUIDE.md#behavior-details-and-permissions). The built-in screen may remain lit while the lid is closed. The Stream Deck add-on is experimental, and live Codex hook delivery is unverified ([setup and current limits](docs/USER-GUIDE.md#connection-setup-and-limits)).</sub>
 
 ---
 

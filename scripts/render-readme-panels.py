@@ -191,24 +191,46 @@ def main() -> None:
     window = data_uri(OUT / 'main-window.jpg', 'jpeg')
 
     panel('panel-menu-bar.svg', 806, 440, 'Menu bar: one click away',
-          'Backlit’s native menu bar popover with the backlight switch, behavior picker and current output. '
+          'Backlit’s native menu bar shows System Activity with CPU selected and 64% requested brightness. '
           'Switch the light, pick a behavior and see a live preview, or press Control-Command-B from any app.',
           text(48, 128, 'Menu bar', 'eyebrow')
           + lines(48, 186, ['One click', 'away.'], 'h', 50, 51, spacing='-.035em')
           + lines(48, 280, ['Switch the light, pick a behavior,', 'see a live preview. Or press',
                             'Control-Command-B from any app.'], 'p', 17, 24)
-          + '<clipPath id="popover"><rect x="446" y="38" width="300" height="364" rx="14"/></clipPath>'
-          + '<g clip-path="url(#popover)"><svg x="446" y="38" width="300" height="364" viewBox="407 60 334 409" preserveAspectRatio="none">'
-          + f'<image width="870" height="530" href="{menu}"/></svg></g>'
-          + '<rect x="446" y="38" width="300" height="364" rx="14" fill="none" stroke="#fff" stroke-opacity=".14"/>')
+          + '<clipPath id="popover"><rect x="446" y="53" width="300" height="335" rx="14"/></clipPath>'
+          + f'<image clip-path="url(#popover)" x="446" y="53" width="300" height="335" href="{menu}"/>'
+          + '<rect x="446" y="53" width="300" height="335" rx="14" fill="none" stroke="#fff" stroke-opacity=".14"/>')
 
-    panel('panel-main-window.svg', 806, 480, 'Main window: pick a mode, tune the glow',
-          'Backlit’s native main window with the live logo preview, the list of seven behaviors and the output settings.',
+    panel('panel-main-window.svg', 806, 684, 'Main window: pick a mode, tune the glow',
+          'Backlit’s native window shows all eight behaviors. In this Network example, 42 Mbps down plus '
+          '8 Mbps up requests 50% brightness with full brightness set to 100 Mbps.',
           text(403, 58, 'Main window', 'eyebrow', anchor='middle')
           + text(403, 106, 'Pick a mode. Tune the glow.', 'h', 40, 'middle', '-.03em')
-          + '<clipPath id="window"><rect x="83" y="150" width="640" height="400" rx="12"/></clipPath>'
-          + f'<g clip-path="url(#window)"><image x="83" y="150" width="640" height="400" href="{window}"/></g>'
-          + '<rect x="83" y="150" width="640" height="400" rx="12" fill="none" stroke="#fff" stroke-opacity=".14"/>')
+          + '<clipPath id="window"><rect x="49" y="139" width="708" height="506.4" rx="12"/></clipPath>'
+          + f'<image clip-path="url(#window)" x="49" y="139" width="708" height="506.4" href="{window}"/>'
+          + '<rect x="49" y="139" width="708" height="506.4" rx="12" fill="none" stroke="#fff" stroke-opacity=".14"/>')
+
+    # Drive the illustrated light and CPU meter with the same readings, including the static fallback.
+    levels = [(0, .64), (20, .25), (40, 1), (60, .48), (80, .12), (100, .64)]
+    glow = ''.join(f'{t}%{{opacity:{level}}}' for t, level in levels)
+    meter = ''.join(f'{t}%{{transform:scaleX({level})}}' for t, level in levels)
+    activity = (f'<style>.activity{{opacity:{levels[0][1]}}}@keyframes activity{{{glow}}}'
+                '@media (prefers-reduced-motion:no-preference){.activity{animation:activity 6s ease-in-out infinite}}</style>')
+    panel('panel-system-activity.svg', 806, 340, 'System Activity',
+          'System Activity maps CPU usage, memory use, or combined download and upload speed to 0–100% '
+          'requested logo brightness. An illustrated CPU meter and logo brighten and dim together.',
+          activity
+          + f'<style>.meter{{transform:scaleX({levels[0][1]})}}@keyframes meter{{{meter}}}'
+          + '@media (prefers-reduced-motion:no-preference){.meter{animation:meter 6s ease-in-out infinite}}</style>'
+          + text(48, 69, 'System Activity', 'eyebrow')
+          + lines(48, 128, ['See your Mac', 'at work.'], 'h', 50, 51, spacing='-.035em')
+          + lines(48, 224, ['Let CPU usage, memory use, or', 'combined network speed set the',
+                            'logo brightness from 0% to 100%.'], 'p', 17, 24)
+          + lid('l', 450, 45, 300, 190, 14, 24, 'activity')
+          + '<g transform="translate(450 258)"><rect width="300" height="6" rx="3" fill="#333336"/>'
+          + '<rect class="meter" width="300" height="6" rx="3" fill="#fff"/></g>'
+          + text(450, 288, '0%', 'p', 14) + text(600, 288, 'CPU usage', 'b', 14, 'middle')
+          + text(750, 288, '100%', 'p', 14, 'end'))
 
     panel('panel-breathe.svg', 806, 340, 'Breathe: a slow, quiet pulse',
           'An illustrated lid whose light fades in and out. Breathe runs on a 3 to 30 second cycle, '
@@ -258,16 +280,17 @@ def main() -> None:
          'rests on the trackpad, and Typing follows the rhythm of your typing, never what you type.', height=380)
 
     modes = [('Steady', '', None, 1.0), ('Breathe', 'breathe', None, 1.0), ('Battery', '', None, .45),
+             ('System Activity', 'activity', None, 1.0),
              ('Music', 'beat', None, 1.0), ('Agents', 'beat', '2.2s', 1.0), ('Trackpad', '', None, .75),
              ('Typing', 'beat', '.6s', 1.0)]
-    cell = (806 - 96 - 6 * 14) / 7
-    strip = text(48, 78, 'Seven ways to light up.', 'h', 36, spacing='-.03em')
+    cell = (806 - 96 - (len(modes) - 1) * 12) / len(modes)
+    strip = activity + text(48, 78, 'Eight ways to light up.', 'h', 36, spacing='-.03em')
     for index, (label, motion, duration, level) in enumerate(modes):
-        x = round(48 + index * (cell + 14), 2)
+        x = round(48 + index * (cell + 12), 2)
         strip += lid(f'm{index}', x, 116, round(cell, 2), 56, 7, 10, motion, duration, level)
-        strip += text(x, 197, label, 'b', 15)
-    panel('panel-modes.svg', 806, 240, 'Seven ways to light up',
-          'Seven illustrated lids, one for each behavior: Steady, Breathe, Battery, Music, Agents, Trackpad and Typing.', strip)
+        strip += lines(x + cell / 2, 197, label.split(), 'b', 15, 17, 'middle')
+    panel('panel-modes.svg', 806, 248, 'Eight ways to light up',
+          'Eight illustrated lids, one for each behavior: Steady, Breathe, Battery, System Activity, Music, Agents, Trackpad and Typing.', strip)
 
     panel('panel-closed-lid.svg', 806, 300, 'Closed lid: shut the lid, keep the light',
           'An illustrated lid with its light on and a 30 min label. Closed-lid lighting runs for 1 to 30 minutes.',
