@@ -34,7 +34,10 @@ final class AutomaticFadeRecovery {
     }
     func admit(allowWithdrawnIntent: Bool = false) throws -> Bool {
         guard let record = try store.snapshot() else { return true }
-        if allowWithdrawnIntent, record.phase == .cancelled, intent() == nil { return true }
+        if allowWithdrawnIntent, record.phase == .cancelled, intent() == nil {
+            try retireWithdrawal(record)
+            return true
+        }
         let (intent, clock) = try context()
         guard record.intentID == intent.id else { throw AutomaticRecoveryStore.Failure.mismatchedIntent }
         if record.phase == .resumeClaimed {
@@ -54,9 +57,9 @@ final class AutomaticFadeRecovery {
         }
         return true
     }
-    func cancelledHandbackVerified() throws -> Bool {
-        guard let record = try store.snapshot(), record.phase == .cancelled else { return false }
-        return try verify(record.replacementToken ?? record.sessionToken)
+    func retireWithdrawal(_ record: AutomaticRecoveryStore.Record) throws {
+        try store.retireWithdrawal(record, verifyCompletion: verify, stillWithdrawn: { self.intent() == nil })
+        claimMadeHere = false
     }
     func outputConfirmed(token: UUID) throws {
         guard claimMadeHere, let record = try store.snapshot(), record.phase == .resumeClaimed else { return }

@@ -17,6 +17,7 @@ import XCTest
         var restoreTokens: [UUID] = []
         var proofTokens: [UUID] = []
         var applies = 0
+        var outputs: [Double] = []
         var ordinaryRestores = 0
         var ownedToken: UUID?
         var onOrdinaryRestore: (() -> Void)?
@@ -35,11 +36,12 @@ import XCTest
         let recovery: AutomaticFadeRecovery
         let model: AppModel
         init(phase: AutomaticRecoveryStore.Phase? = .readyToResume, hardFault: Bool = false,
-             logoJournal: Bool = true, lidJournal: Bool = false) throws {
+             logoJournal: Bool = true, lidJournal: Bool = false, savedOff: Bool = false, withdrawn: Bool = false) throws {
             directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             defaults = UserDefaults(suiteName: suite)!
-            try intent.save(defaults)
+            if !withdrawn { try intent.save(defaults) }
+            if savedOff { defaults.set(false, forKey: "enabled") }
             if hardFault { _ = LidIntentController(defaults: defaults).block() }
             store = AutomaticRecoveryStore(directory: directory)
             let state = self.state, defaults = self.defaults, token = retiredToken
@@ -79,8 +81,9 @@ import XCTest
                     if state.restoreFails { throw AutomaticRecoveryStore.Failure.unverified }
                     state.logoJournal = false
                 },
-                hardwareApply: { _, _ in
+                hardwareApply: { level, _ in
                     guard try recovery.admit() else { return .waiting }
+                    state.outputs.append(level)
                     state.applies += 1
                     let confirming = try recovery.store.snapshot()?.phase == .resumeClaimed
                     try recovery.outputConfirmed(token: state.replacementToken)
@@ -261,6 +264,47 @@ import XCTest
         XCTAssertEqual(try f.store.snapshot()?.attempts, 1)
         XCTAssertEqual(checkpoint.deadline, 1801)
         XCTAssertEqual(LidSessionIntent.load(f.defaults)?.id, intent.id)
+    }
+
+    func testStartupConsumesVerifiedWithdrawnRecoveryBeforeNextOrdinaryFrame() throws {
+        let f = try Fixture(phase: .cancelled, logoJournal: false, withdrawn: true); defer { f.dispose() }
+        f.model.start()
+        XCTAssertEqual(f.state.proofTokens, [f.retiredToken])
+        XCTAssertNil(try f.store.snapshot())
+        XCTAssertEqual(f.state.applies, 1)
+        XCTAssertFalse(f.model.needsLightRecovery)
+    }
+    func testSavedOffWithVerifiedPreviousOutputAppliesOnlyZeroAndPreservesBudget() throws {
+        let f = try Fixture(phase: .outputConfirmed, logoJournal: false, savedOff: true); defer { f.dispose() }
+        let original = f.state.replacementToken
+        f.state.replacementToken = UUID()
+        f.model.start()
+        XCTAssertFalse(f.model.enabled)
+        XCTAssertEqual(f.state.proofTokens, [original])
+        XCTAssertEqual(f.state.outputs, [0])
+        XCTAssertEqual(try f.store.snapshot()?.attempts, 1)
+        XCTAssertEqual(try f.store.snapshot()?.replacementToken, f.state.replacementToken)
+    }
+    func testSavedOffWaitsForSafeWakeBeforeVerifyingAndOnlyAppliesZero() throws {
+        let f = try Fixture(phase: .outputConfirmed, logoJournal: false, savedOff: true); defer { f.dispose() }
+        f.state.eligible = false
+        f.state.replacementToken = UUID()
+        f.model.start()
+        XCTAssertTrue(f.state.proofTokens.isEmpty)
+        XCTAssertTrue(f.state.outputs.isEmpty)
+        f.state.eligible = true
+        f.model.tick()
+        XCTAssertEqual(f.state.outputs, [0])
+        XCTAssertFalse(f.model.enabled)
+    }
+
+    func testSavedOffWithUnverifiedPreviousOutputNeverAppliesAFrame() throws {
+        let f = try Fixture(phase: .outputConfirmed, logoJournal: false, savedOff: true); defer { f.dispose() }
+        f.state.verifiedToken = UUID()
+        f.model.start()
+        XCTAssertFalse(f.model.enabled)
+        XCTAssertTrue(f.state.outputs.isEmpty)
+        XCTAssertEqual(try f.store.snapshot()?.phase, .outputConfirmed)
     }
 
     func testConfirmedGracefulHandbackContinuesWithoutResettingBudget() throws {

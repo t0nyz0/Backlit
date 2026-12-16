@@ -143,6 +143,31 @@ final class AutomaticFadeRecoveryIntegrationTests: XCTestCase {
         XCTAssertEqual(try f.store.snapshot()?.attempts, 1)
     }
 
+    func testWithdrawnIntentConsumesOnlyTheMatchingRetirementBeforeNextSession() throws {
+        let f = try fixture(), token = UUID()
+        try f.adapter().begin(token: token, reason: .lifecycle)
+        try f.store.cancelPending()
+        f.intent = nil
+        f.receipt = UUID()
+        XCTAssertThrowsError(try f.adapter().admit(allowWithdrawnIntent: true))
+        XCTAssertEqual(try f.store.snapshot()?.phase, .cancelled)
+        f.receipt = token
+        XCTAssertTrue(try f.adapter().admit(allowWithdrawnIntent: true))
+        XCTAssertNil(try f.store.snapshot())
+        f.receipt = UUID() // A later open-lid session overwrites the single receipt.
+        XCTAssertTrue(try f.adapter().admit())
+    }
+    func testChangedChoiceDuringWithdrawnVerificationCannotClearHistory() throws {
+        let f = try fixture(), token = UUID()
+        try f.adapter().begin(token: token, reason: .lifecycle)
+        try f.store.cancelPending()
+        f.intent = nil
+        f.receipt = token
+        f.onVerify = { [weak f] in f?.intent = LidSessionIntent(duration: .init()) }
+        XCTAssertThrowsError(try f.adapter().admit(allowWithdrawnIntent: true))
+        XCTAssertEqual(try f.store.snapshot()?.phase, .cancelled)
+    }
+
     func testStartupCannotResumeWrongIntentExpiredSafetyOrUnprovenReceipt() throws {
         let f = try fixture(), token = UUID(), adapter = f.adapter()
         try adapter.begin(token: token, reason: .lifecycle)

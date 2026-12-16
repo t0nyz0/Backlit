@@ -1,6 +1,6 @@
 # Backlit validation
 
-## Backlit 0.2.14 (build 64)
+## Backlit 0.2.14 (build 65)
 
 Pre-release tests on a compatible Mac reproduced delayed Steady updates and
 a Breathe preview that cycled while the logo output stayed fixed. After the
@@ -11,6 +11,9 @@ Agents. A moving preview and updated brightness mapping did not establish
 that native output had changed. Build 64 uses a stable ceiling and the
 native fade factor across effects. The regression tests include a simulated
 driver that accepts a new curve while holding the old output until refresh.
+Build 65 also checks relaunch after a closed-lid choice is withdrawn and
+startup with power saved Off following a verified recovery. The fixtures
+use isolated recovery files and simulated hardware.
 
 ## Backlit 0.2.13 (build 62)
 

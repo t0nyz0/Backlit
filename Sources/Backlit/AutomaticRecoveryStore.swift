@@ -193,6 +193,17 @@ final class AutomaticRecoveryStore {
             try persist(record)
         }
     }
+    /// A withdrawn choice can no longer resume. Consume its exact retirement
+    /// before a different session replaces the single fade completion receipt.
+    func retireWithdrawal(_ record: Record, verifyCompletion: (UUID) throws -> Bool,
+                          stillWithdrawn: () -> Bool) throws {
+        guard record.phase == .cancelled else { throw Failure.notReady }
+        guard try verifyCompletion(record.replacementToken ?? record.sessionToken) else { throw Failure.unverified }
+        try withLock {
+            guard stillWithdrawn(), try snapshot() == record else { throw Failure.changed }
+            try FileManager.default.removeItem(at: url)
+        }
+    }
     func clearAfterExplicitRecovery(intentID: UUID? = nil) throws {
         try withLock {
             if let intentID, let record = try snapshot(), record.intentID != intentID { throw Failure.mismatchedIntent }

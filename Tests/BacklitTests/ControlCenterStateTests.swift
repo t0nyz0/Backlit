@@ -4,6 +4,62 @@ import XCTest
 
 final class ControlCenterStateTests: XCTestCase {
     let now = Date(timeIntervalSince1970: 1_000)
+    @MainActor func testNativeIntentAndSnapshotRoundTripRejectsStaleAndStoppedHost() async throws {
+        guard #available(macOS 27.0, *) else { throw XCTSkip("Native Backlit intent requires macOS 27") }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = dir.appendingPathComponent(BacklitControlState.filename)
+        let suite = "local.backlit.test.controlcenter." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer {
+            BacklitControlBridge.setPower = nil
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: dir)
+        }
+        defaults.set("steady", forKey: "mode")
+        let ready = ExternalControlContext(hardwareAvailable: true, controlWanted: true,
+            controlling: true, availableModes: GlowMode.allCases)
+        let model = AppModel(demo: true, defaults: defaults, externalControlObservation: { ready })
+        var publication = BacklitControlPublication()
+        var clock = now
+        func read() throws -> BacklitControlSnapshot {
+            try BacklitControlState.decode(Data(contentsOf: file), now: clock)
+        }
+        func publish() throws {
+            // The isolated model has no physical readback. Supply the native
+            // result separately so requested power cannot masquerade as output.
+            let value = BacklitControlSnapshot(requestedEnabled: model.enabled, effectiveOutput: false,
+                                               available: true, observedAt: clock)
+            _ = try publication.publish(value, heartbeat: true) { sample in
+                try JSONEncoder().encode(sample).write(to: file, options: .atomic)
+            }
+        }
+        try publish()
+        BacklitControlBridge.setPower = { value in
+            _ = try read()
+            try model.performControlCenterPower(value)
+            try publish()
+        }
+        for power in [false, true] {
+            let intent = SetBacklitControlPowerIntent()
+            intent.value = power
+            _ = try await intent.perform()
+            XCTAssertEqual(model.enabled, power)
+            XCTAssertEqual(try read().requestedEnabled, power)
+            XCTAssertFalse(try read().effectiveOutput)
+        }
+        clock = now.addingTimeInterval(61)
+        XCTAssertThrowsError(try BacklitControlBridge.perform(false))
+        XCTAssertTrue(model.enabled)
+        try publish()
+        try BacklitControlBridge.perform(false)
+        XCTAssertFalse(model.enabled)
+        BacklitControlBridge.setPower = nil
+        XCTAssertThrowsError(try BacklitControlBridge.perform(true))
+        XCTAssertFalse(model.enabled)
+        XCTAssertFalse(model.automationsEnabled)
+    }
+
     func testRequestedAndEffectiveAreNotConflated() throws {
         for effective in [false, true] {
             let sample = BacklitControlSnapshot(requestedEnabled: true, effectiveOutput: effective, available: true, observedAt: now)

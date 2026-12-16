@@ -1,7 +1,61 @@
 import XCTest
+import AppKit
 @testable import Backlit
 
 @MainActor final class WakeRecoveryTests: XCTestCase {
+    func testProductionWorkspaceObserversRequireFreshReadbackOnWakeAndKeepSavedPower() async throws {
+        for power in [true, false] {
+            let suite = "Backlit.WorkspaceWake." + UUID().uuidString
+            let defaults = UserDefaults(suiteName: suite)!
+            defer { defaults.removePersistentDomain(forName: suite) }
+            defaults.set(power, forKey: "enabled")
+            defaults.set("steady", forKey: "mode")
+            defaults.set(0.72, forKey: "brightness")
+            var frames: [Double] = []
+            var restores = 0
+            var ready = true
+            let center = NotificationCenter()
+            let model = AppModel(demo: true, defaults: defaults, hardwareRestore: { restores += 1 },
+                hardwareApply: { level, _ in frames.append(level); return ready ? .applied : .waiting },
+                recoveryEnvironment: .init(hardwareAvailable: { true }, logoNeedsRecovery: { false },
+                    lidNeedsRecovery: { false }, repairLid: { _ in XCTFail() }),
+                touchSources: [.screen], readLogoEnabledForTests: { ready ? power : nil })
+            func send(_ name: Notification.Name) async {
+                center.post(name: name, object: nil)
+                // Drain the observer callback and its coalesced frame on the main queue.
+                for _ in 0..<3 {
+                    await withCheckedContinuation { continuation in
+                        DispatchQueue.main.async { continuation.resume() }
+                    }
+                }
+            }
+            model.start(observing: center)
+            XCTAssertTrue(model.logoConnectionConfirmed)
+            await send(NSWorkspace.willSleepNotification)
+            XCTAssertFalse(model.logoConnectionConfirmed)
+            XCTAssertGreaterThanOrEqual(restores, 1)
+            frames.removeAll()
+            await send(NSWorkspace.screensDidSleepNotification)
+            await send(NSWorkspace.sessionDidResignActiveNotification)
+            ready = false
+            await send(NSWorkspace.didWakeNotification)
+            await send(NSWorkspace.screensDidWakeNotification)
+            XCTAssertTrue(frames.isEmpty)
+            XCTAssertFalse(model.logoConnectionConfirmed)
+            await send(NSWorkspace.sessionDidBecomeActiveNotification)
+            XCTAssertFalse(model.logoConnectionConfirmed)
+            ready = true
+            model.tick()
+            XCTAssertTrue(model.logoConnectionConfirmed)
+            XCTAssertEqual(model.enabled, power)
+            XCTAssertFalse(frames.isEmpty)
+            XCTAssertTrue(frames.allSatisfy { $0 == (power ? 0.72 : 0) })
+            XCTAssertFalse(model.needsLightRecovery)
+            model.controlling = false
+            model.controlWanted = false
+        }
+    }
+
     func testInterruptedSleepCleanupRetriesOnlyAfterWakeAndPreservesOffPreference() {
         let suite = "Backlit.WakeRecovery." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!

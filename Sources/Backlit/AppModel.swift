@@ -655,8 +655,9 @@ enum MusicCapturePolicy {
         }
         isLoading = false
     }
-    func start() {
-        let center = NSWorkspace.shared.notificationCenter
+    func start() { start(observing: NSWorkspace.shared.notificationCenter) }
+
+    func start(observing center: NotificationCenter) {
         let states: [(Notification.Name,(AppModel)->Void)] = [
             (NSWorkspace.screensDidSleepNotification, { $0.screenSleeping = true; $0.logoObservation.lifecycleTransition(resuming: false); $0.touch.reset(); $0.shiftBrightnessKeys.resetGesture() }),
             (NSWorkspace.screensDidWakeNotification, { $0.screenSleeping = false; $0.logoObservation.lifecycleTransition(resuming: true); $0.touch.reset() }),
@@ -1575,21 +1576,29 @@ enum MusicCapturePolicy {
         do {
             guard let savedRecovery = try recovery.store.snapshot() else { automaticStartupChecked = true; return true }
             if lidIntentController.intent == nil, savedRecovery.phase == .cancelled,
-               !logoNeedsRecovery, !lidNeedsRecovery, try recovery.cancelledHandbackVerified() {
+               !logoNeedsRecovery, !lidNeedsRecovery {
+                automaticStartupInProgress = true
+                defer { automaticStartupInProgress = false }
+                try recovery.retireWithdrawal(savedRecovery)
                 automaticStartupChecked = true
                 return true
             }
             if savedRecovery.phase == .outputConfirmed && (logoNeedsRecovery || lidNeedsRecovery) {
                 throw AutomaticRecoveryStore.Failure.unverified
             }
+            // A confirmed session can have been quit with power Off. Only a
+            // verified continuation may run its ordinary zero frame. Keep the
+            // same timer, session, journal and reentrancy gates as saved On.
+            let savedOff = !enabled && savedRecovery.phase == .outputConfirmed &&
+                (controlWanted || automaticStartupPending) && canReconnectLight
             controlWanted = false
-            guard enabled, savedLidRecoveryAllowed, !isStopping, !controlOffPending,
+            guard enabled || savedOff, savedLidRecoveryAllowed, !isStopping, !controlOffPending,
                   !lidCleanupInProgress, !lidStopPending, !lidStopFailed,
                   !lidStopper.hasOutstandingFilesystemWork, watcher == nil,
                   let intent = lidIntentController.intent, !intent.blocked else { automaticStartupPending = false; return false }
             if !automaticStartupPending { automaticStartupPending = true }
             func eligible() -> Bool {
-                guard self.enabled, self.savedLidRecoveryAllowed, !self.isStopping, !self.controlOffPending,
+                guard self.enabled == !savedOff, self.savedLidRecoveryAllowed, !self.isStopping, !self.controlOffPending,
                       !self.systemSleeping, self.consoleActive, !self.lidNeedsRecovery,
                       self.lidIntentController.intent?.id == intent.id,
                       self.lidIntentController.intent?.blocked == false else { return false }
