@@ -1,8 +1,8 @@
 # Backlit validation
 
-## Backlit 0.2.15 (build 69)
+## Backlit 0.2.15 (build 70)
 
-System Activity tests cover CPU tick deltas, memory accounting, and combined network throughput. Fixtures include counter wrap, adapter changes, idle periods, unavailable samples and fresh baselines after pauses. The model tests check all 101 whole percentages, the native fade ceiling, scale changes, saved Off, and returning to manual brightness. Simulated sleep and unlock transitions do not establish physical wake behavior. A native brightness reading measures the driver’s output, not visible light.
+System Activity tests cover CPU tick deltas, memory accounting, and combined network throughput. Fixtures include counter wrap, adapter changes, idle periods, unavailable samples and fresh baselines after pauses. The model tests check all 101 whole percentages, the native fade ceiling, scale changes, saved Off, and returning to manual brightness. Simulated sleep and unlock transitions do not establish physical wake behavior. Build 69 hardware checks prompted more precise formatting at low network speeds and a distinct startup status while CPU or Network waits for its first interval. Driver readings do not establish optical brightness.
 
 ## Backlit 0.2.14 (build 68)
 

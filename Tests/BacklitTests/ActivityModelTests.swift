@@ -1,4 +1,6 @@
 import XCTest
+import SwiftUI
+import AppKit
 @testable import Backlit
 
 final class ActivityModelTests: XCTestCase {
@@ -167,6 +169,58 @@ final class ActivityModelTests: XCTestCase {
         }
     }
 
+    @MainActor func testSmallNetworkRatesAndFractionalLevelsUseRegionalPrecision() {
+        let name = "local.backlit.test.activity.rates." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        let probe = Probe()
+        for (region, decimal) in [("en_US", "."), ("de_DE", ",")] {
+            let model = AppModel(demo: true, defaults: defaults,
+                formattingLocale: { Locale(identifier: region) }, activitySampler: probe)
+            model.language = "en"
+            model.mode = .activity
+            model.activityMetric = .network
+            probe.next = .init(utilization: 0.00317, downloadMbps: 0.236, uploadMbps: 0.081)
+            _ = model.effectOutput(at: 1)
+            XCTAssertEqual(model.formattedNetworkRate(0.236), "0\(decimal)236 Mbps")
+            XCTAssertEqual(model.formattedNetworkRate(0.081), "0\(decimal)081 Mbps")
+            XCTAssertTrue(model.formattedActivityLevel.contains("0\(decimal)32"))
+            XCTAssertTrue(model.prepareQuit())
+        }
+    }
+
+    @MainActor func testActivityMenuFitsAllLanguagesWithNetworkRatesAndMaximumScale() throws {
+        _ = NSApplication.shared
+        for language in AppLanguage.allCases {
+            let name = "local.backlit.test.activity.layout." + UUID().uuidString
+            let defaults = UserDefaults(suiteName: name)!
+            defer { defaults.removePersistentDomain(forName: name) }
+            let probe = Probe()
+            let model = AppModel(demo: true, defaults: defaults, activitySampler: probe)
+            model.language = language.rawValue
+            model.mode = .activity
+            model.activityMetric = .network
+            model.activityScale = .tenGigabit
+            probe.next = .init(utilization: 1, downloadMbps: 9865.5, uploadMbps: 1250.3)
+            _ = model.effectOutput(at: 1)
+            let menu = NSHostingView(rootView: MenuView(model: model))
+            let size = menu.fittingSize
+            XCTAssertEqual(size.width, 320, accuracy: 1, language.rawValue)
+            XCTAssertTrue((250...620).contains(size.height), language.rawValue)
+            menu.frame = NSRect(origin: .zero, size: size)
+            menu.layoutSubtreeIfNeeded()
+            if let directory = ProcessInfo.processInfo.environment["BACKLIT_ACTIVITY_SNAPSHOTS"] {
+                let folder = URL(fileURLWithPath: directory, isDirectory: true)
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let bitmap = try XCTUnwrap(menu.bitmapImageRepForCachingDisplay(in: menu.bounds))
+                menu.cacheDisplay(in: menu.bounds, to: bitmap)
+                let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+                try data.write(to: folder.appendingPathComponent("activity-\(language.rawValue).png"))
+            }
+            XCTAssertTrue(model.prepareQuit())
+        }
+    }
+
     @MainActor func testRequestedLevelsReachHardwareApplyAndBridgeWithoutChangingManualSettings() {
         let name = "local.backlit.test.activity.apply." + UUID().uuidString
         let defaults = UserDefaults(suiteName: name)!
@@ -176,7 +230,9 @@ final class ActivityModelTests: XCTestCase {
         var pause = false
         let model = AppModel(demo: true, defaults: defaults, hardwareRestore: {},
             hardwareApply: { value, _ in applied.append(value); return .applied },
-            displayPauseForTests: { pause }, activitySampler: probe)
+            recoveryEnvironment: .init(hardwareAvailable: { true }, logoNeedsRecovery: { false },
+                lidNeedsRecovery: { false }, repairLid: { _ in XCTFail() }),
+            readLogoEnabledForTests: { false }, displayPauseForTests: { pause }, activitySampler: probe)
         defer { XCTAssertTrue(model.prepareQuit(reason: .systemSessionEnd)) }
         model.controlWanted = true
         model.brightness = 0
@@ -199,6 +255,7 @@ final class ActivityModelTests: XCTestCase {
         model.tick()
         XCTAssertEqual(applied.last, 0)
         XCTAssertEqual(model.activityState, .measuring)
+        XCTAssertEqual(model.status, "Measuring activity…")
         model.enabled = false
         model.tick()
         XCTAssertEqual(applied.last, 0)

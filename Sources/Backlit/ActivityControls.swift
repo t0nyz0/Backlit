@@ -39,6 +39,24 @@ enum ActivityState: Equatable {
     }
 }
 
+extension AppModel {
+    func formattedNetworkRate(_ value: Double) -> String {
+        // At 1 Mbps a single decimal rounds each direction by up to five
+        // percentage points. Preserve small transfers on sensitive scales.
+        let digits = value < 10 ? 3 : value < 100 ? 2 : 1
+        let number = value.formatted(.number.precision(.fractionLength(1...digits)).locale(formattingLocale))
+        return lf("{value} Mbps", arguments: ["value": number])
+    }
+
+    var formattedActivityLevel: String {
+        let level = activityState.level
+        if level > 0 && level < 0.01 {
+            return level.formatted(.percent.precision(.fractionLength(0...2)).locale(formattingLocale))
+        }
+        return formattedPercent(level)
+    }
+}
+
 struct ActivityControls: View {
     @ObservedObject var model: AppModel
     var compact = false
@@ -49,10 +67,6 @@ struct ActivityControls: View {
         case .memory: return "Brightness follows the percentage of memory in use."
         case .network: return "Combined download and upload speed sets the brightness."
         }
-    }
-
-    private func speed(_ number: String) -> String {
-        model.lf("{value} Mbps", arguments: ["value": number])
     }
 
     private var metricPicker: some View {
@@ -66,11 +80,11 @@ struct ActivityControls: View {
     private func rate(_ label: String, symbol: String, value: Double?) -> some View {
         HStack(spacing: 4) {
             Image(systemName: symbol).foregroundStyle(.secondary)
-            Text(value.map { speed(model.formattedDecimal($0)) } ?? "—").monospacedDigit()
+            Text(value.map { model.formattedNetworkRate($0) } ?? "—").monospacedDigit()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(model.l(label))
-        .accessibilityValue(value.map { speed(model.formattedDecimal($0)) } ?? "—")
+        .accessibilityValue(value.map { model.formattedNetworkRate($0) } ?? "—")
         .help(model.l(label))
     }
 
@@ -91,7 +105,7 @@ struct ActivityControls: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(model.l("Requested brightness")).foregroundStyle(.secondary)
                     Spacer(minLength: 4)
-                    Text(model.formattedPercent(model.activityState.level))
+                    Text(model.formattedActivityLevel)
                         .font(.system(size: compact ? 14 : 26, weight: .medium)).monospacedDigit()
                 }.accessibilityElement(children: .combine)
                 ProgressView(value: model.activityState.level).tint(.primary).accessibilityHidden(true)
@@ -104,7 +118,7 @@ struct ActivityControls: View {
                 }.font(.system(size: compact ? 11 : 12))
                 Picker(model.l("Full brightness at"), selection: $model.activityScale) {
                     ForEach(NetworkScale.allCases) { scale in
-                        Text(speed(model.formattedInteger(scale.rawValue))).tag(scale)
+                        Text(model.lf("{value} Mbps", arguments: ["value": model.formattedInteger(scale.rawValue)])).tag(scale)
                     }
                 }.pickerStyle(.menu).controlSize(.small)
             }

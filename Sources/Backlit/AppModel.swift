@@ -493,6 +493,11 @@ enum MusicCapturePolicy {
         case nil: return "Connecting to your MacBook"
         case .applied: break
         }
+        // Zero is intentional during a baseline or a failed sample. Explain
+        // that dark output without implying the user switched the logo off.
+        if mode == .activity, output == 0, activityState == .measuring || activityState == .unavailable {
+            return activityState.status
+        }
         if let label = logoStatus.statusLabel { return label }
         switch mode {
         case .steady:return "Glowing"

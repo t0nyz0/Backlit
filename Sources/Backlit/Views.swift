@@ -486,13 +486,32 @@ struct MenuView: View {
             Divider()
             HStack(spacing:12) {
                 MenuLidPreview(presentation:model.presentation, language:model.resolvedLanguage, formattingLocale:model.formattingLocale)
-                VStack(alignment:.leading,spacing:4) {Text(model.t("Backlight","背光")).font(.system(size:13,weight:.semibold));Text(model.l(model.status)).font(.system(size:10)).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)}
-                Spacer();Toggle(model.l("Backlight"),isOn:$model.enabled).labelsHidden().toggleStyle(.switch).controlSize(.small)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(model.t("Backlight","背光")).font(.system(size:13,weight:.semibold))
+                        .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                    Text(model.l(model.status)).font(.system(size:10)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                Toggle(model.l("Backlight"),isOn:$model.enabled).labelsHidden().toggleStyle(.switch).controlSize(.small)
             }
-            HStack {
-                Text(model.t("Behavior","模式")).font(.system(size:12)).foregroundStyle(.secondary)
-                Spacer()
-                Picker(model.l("Behavior"),selection:$model.mode) {ForEach(model.presentedModes){mode in Label(model.l(mode == .touch && !model.touchAvailable ? "Trackpad · unavailable" : mode.title),systemImage:mode.symbol).tag(mode).disabled(!model.availableModes.contains(mode))}}.labelsHidden().pickerStyle(.menu).frame(width:150)
+            let behaviorLabel = Text(model.t("Behavior","模式")).font(.system(size:12)).foregroundStyle(.secondary)
+            let behaviorPicker = Picker(model.l("Behavior"), selection: $model.mode) {
+                ForEach(model.presentedModes) { mode in
+                    Label(model.l(mode == .touch && !model.touchAvailable ? "Trackpad · unavailable" : mode.title),
+                          systemImage: mode.symbol).tag(mode).disabled(!model.availableModes.contains(mode))
+                }
+            }.labelsHidden().pickerStyle(.menu)
+            // Let long translations take a second line before truncating the selected behavior.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    behaviorLabel.fixedSize()
+                    Spacer(minLength: 8)
+                    behaviorPicker.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    behaviorLabel
+                    behaviorPicker.frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             if model.mode == .activity {
                 ActivityControls(model: model, compact: true)
