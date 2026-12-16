@@ -244,6 +244,7 @@ final class LogoDevice {
         lastWritten = rows; pendingWritten = nil
     }
 
+    var ownsIndependentSource: Bool { fadeSession.ownsIndependentSource }
     var automaticRecoveryPending: Bool { fadeSession.automaticRecoveryPending }
     var closedEffectNeedsAnimation: Bool { fadeSession.needsAnimation || closedEffect?.needsAnimation == true }
     private func restoreClosedEffect() throws {

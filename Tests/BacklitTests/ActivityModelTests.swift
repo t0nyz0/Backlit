@@ -58,6 +58,79 @@ final class ActivityModelTests: XCTestCase {
         XCTAssertEqual(Effects.level(at: 1, input: input), 1)
     }
 
+    @MainActor func testNetworkRangeFollowsTheCurrentScaleWithoutResamplingOrAffectingOtherMetrics() {
+        fixture { model, probe, _ in
+            model.activityMetric = .network
+            model.activityScale = .twoPointFiveGigabit
+            probe.next = .init(utilization: 0.00004, downloadMbps: 0.1)
+            @MainActor func check(_ time: Double, _ expected: Double, _ ceiling: Double) {
+                let value = model.effectOutput(at: time)
+                XCTAssertEqual(value, expected, accuracy: 1e-12)
+                let frame = model.frameParameters(for: value, at: time)
+                XCTAssertEqual(frame.ceiling, ceiling, accuracy: 1e-12)
+                XCTAssertGreaterThanOrEqual(frame.ceiling, value)
+            }
+            check(1, 0.00004, 0.0125)
+            check(1.1, 0.00004, 0.0125)
+            model.activityScale = .one
+            check(1.15, 0.1, 0.1)
+            model.activityScale = .hundred
+            check(1.2, 0.001, 0.0125)
+            XCTAssertEqual(probe.samples, [.network])
+            XCTAssertEqual(model.brightness, 0.17)
+            model.enabled = false
+            check(1.25, 0, 0)
+            model.enabled = true
+            probe.next = .init(utilization: 0.25)
+            check(1.3, 0.25, 1)
+            probe.next = .init(utilization: 0.00004)
+            check(2.3, 0.00004, 0.0125)
+            model.keepClosed = true
+            model.setPreviewInputSession(lidClosed: true, screenAsleep: true)
+            check(2.4, 0.00004, 1)
+            model.setPreviewInputSession(lidClosed: false, screenAsleep: false)
+            model.keepClosed = false
+            model.activityMetric = .cpu
+            check(2.5, 0.00004, 1)
+            model.activityMetric = .memory
+            check(2.6, 0.00004, 1)
+        }
+    }
+
+    func testNetworkPlanningForgetsDelaysAndRetainsTheSourceAcrossSmallChanges() {
+        var fade = NetworkFade()
+        let dim = 0.0001
+        fade.update(output: dim, at: 0)
+        XCTAssertEqual(fade.planningInterval, 0.05)
+        fade.update(output: dim, at: 0.4)
+        XCTAssertEqual(fade.planningInterval, 0.2)
+        for n in 1...12 {
+            fade.update(output: dim, at: 0.4 + Double(n) * 0.05)
+            XCTAssertEqual(fade.planningInterval, n == 12 ? 0.05 : 0.2, accuracy: 1e-12)
+        }
+        for level in [0.0051, 0.0049, 0.011, 0.005, 0, 0.01] {
+            fade.update(output: level, at: 1)
+            XCTAssertEqual(fade.ceiling, 0.0125)
+        }
+        fade.update(output: 0.013, at: 1.2)
+        XCTAssertEqual(fade.ceiling, 0.013)
+        fade.update(output: 0.011, at: 1.25)
+        XCTAssertEqual(fade.ceiling, 0.013)
+        for time in [0, 5, .nan, 1, 1] {
+            fade.update(output: dim, at: time)
+            XCTAssertEqual(fade.planningInterval, 0.05)
+        }
+        for reset in [0, 0.5, 1, .nan, .infinity] {
+            fade.update(output: dim, at: 2)
+            fade.update(output: dim, at: 2.18)
+            XCTAssertEqual(fade.planningInterval, 0.18, accuracy: 1e-12)
+            fade.update(output: reset, at: 2.2)
+            XCTAssertEqual(fade.planningInterval, 0.1)
+            fade.update(output: dim, at: 2.3)
+            XCTAssertEqual(fade.planningInterval, 0.05)
+        }
+    }
+
     @MainActor func testSelectedMetricOnlyAndNoFrameRatePolling() {
         fixture { model, probe, defaults in
             XCTAssertEqual(model.activityMetric, .cpu)

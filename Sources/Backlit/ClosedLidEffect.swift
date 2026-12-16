@@ -224,7 +224,13 @@ final class ClosedLidEffect {
         let calculated = max(0.04, min(5, max(0.005,io.frameInterval-0.015) / max(0.001, (lo + hi) / 2)))
         // The first hardware-ready frame can arrive between polls. Start that
         // rise gently so a low steady target does not briefly flash full scale.
-        let duration = sample.factor == 0 && next == 2 ? max(0.5,calculated) : calculated
+        var duration = sample.factor == 0 && next == 2 ? max(0.5,calculated) : calculated
+        // Only a delayed frame estimate exceeds the slowest normal timer.
+        // Leave room for another correction on a steep positive-to-positive
+        // descent. Both exact endpoints took their immediate path above.
+        if next == 1, io.frameInterval > EffectCadence.slowInterval {
+            duration = max(duration, 2 * io.frameInterval)
+        }
         try write(duration: duration, state: next)
         direction = next; moving = true; holding = false
         if sample.factor == 0 && next == 2 {

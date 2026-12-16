@@ -69,6 +69,50 @@ final class IndependentLogoSourceTests: XCTestCase {
     func fixture() throws -> Fixture {
         let f = try Fixture(); addTeardownBlock { try FileManager.default.removeItem(at: f.directory) }; return f
     }
+    func testDimNetworkChangesReuseTheCurveAndOffCancelsPendingBurst() throws {
+        let f = try fixture()
+        f.waitForRefresh = true
+        var fade = NetworkFade()
+        @discardableResult func frame(_ level: Double) throws -> FadeApplyResult {
+            fade.update(output: level, at: f.clock)
+            return try f.apply(level, peak: fade.ceiling)
+        }
+        try frame(0.00006)
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0.0125))
+        f.events.removeAll()
+        for value in [0.0001, 0.006, 0.004, 0.012, 0, 0.0002] {
+            f.clock += 0.05
+            try frame(value)
+            XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0.0125))
+        }
+        XCTAssertFalse(f.events.contains("mapping"))
+        XCTAssertFalse(f.events.contains("refresh"))
+        XCTAssertEqual(try frame(0.013), .waiting)
+        f.clock += 0.13
+        try frame(0.013)
+        XCTAssertEqual(f.nits, 13, accuracy: 1e-8)
+        XCTAssertEqual(try frame(1), .waiting)
+        f.clock += 0.13
+        try frame(1)
+        XCTAssertEqual(f.nits, 1000)
+        XCTAssertEqual(try frame(0.0002), .waiting)
+        f.clock += 0.13
+        try frame(0.0002)
+        XCTAssertEqual(f.nits, 12.5)
+        XCTAssertEqual(try frame(1), .waiting)
+        _ = try f.apply(0, peak: 0)
+        XCTAssertFalse(f.source.waitingForStableChange)
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0))
+        XCTAssertEqual(f.factor, 0, "Off must take effect even if the native baseline is stale")
+        f.clock += 1
+        f.events.removeAll()
+        _ = try f.apply(0, peak: 0)
+        XCTAssertFalse(f.events.contains("refresh"))
+        XCTAssertEqual(f.nits * f.factor, 0)
+        try f.restore()
+        XCTAssertEqual(f.mapping, f.original)
+    }
+
     func testRequestedCurveDoesNotDependOnScreenBaseline() throws {
         for native in [0.0, 150, 500] {
             let f = try fixture(); f.nits = native

@@ -68,7 +68,9 @@ enum MusicCapturePolicy {
     let touch = TouchResponse()
     let typing = TypingInput()
     private let powerMonitor = PowerSourceMonitor()
-    private var typingDown = false
+    private var typingDown = false {
+        willSet { if newValue != typingDown { objectWillChange.send() } }
+    }
     private var typingStartPolicy = TypingStartPolicy()
     var typingDriver: TypingDriver?
     private var touchWanted = false
@@ -99,6 +101,7 @@ enum MusicCapturePolicy {
     }
     private var activitySampler: any ActivitySampling
     private var lastActivitySample: TimeInterval?
+    private var networkFade = NetworkFade()
     @Published private(set) var activityState = ActivityState.idle
     @Published var activityMetric: ActivityMetric = .cpu {
         didSet {
@@ -770,12 +773,16 @@ enum MusicCapturePolicy {
     }
     func tick() {
         var sampledNewStatus = false
+        var refreshInactiveStatus = false
+        let wasSignalingCharge = batteryResponse.completionActive
         defer {
             // Lifecycle callbacks can invalidate the connection before this tick.
             let connected = logoConnectionConfirmed
             let connectionChanged = !hardwareOperationInProgress && lastPresentedLogoConnection != connected
             if connectionChanged { lastPresentedLogoConnection = connected }
-            if sampledNewStatus || connectionChanged { objectWillChange.send() }
+            if sampledNewStatus || connectionChanged || refreshInactiveStatus || wasSignalingCharge != batteryResponse.completionActive {
+                objectWillChange.send()
+            }
             if !lightReady { invalidateLightReadyNotice() }
             // Recovery and busy gates also change the native presentation.
             // Invalidate once even when no ordinary effect frame may proceed.
@@ -811,6 +818,9 @@ enum MusicCapturePolicy {
         let now = ProcessInfo.processInfo.systemUptime
         if now-lastSourceSample >= 1 {
             lastSourceSample = now
+            // External recovery files and service availability can change
+            // while disconnected without any published property changing.
+            refreshInactiveStatus = !controlWanted || !controlling
             competingController = demo ? nil : device.competingApp
             if now-lastBatterySample >= 15 {
                 lastBatterySample=now
@@ -890,13 +900,12 @@ enum MusicCapturePolicy {
                                 startupLogoProbe = nil
                             }
                             if let hardwareApply { return try hardwareApply(output, keepClosed) }
-                            let stableSourceLevel = Effects.sourceLevel(for: mode, enabled: enabled, brightness: brightness,
-                                                                        output: output, batteryAnimating: batteryResponse.requiresAnimation)
-                            return try device.apply(output, closedLid: keepClosed, frameInterval: EffectCadence.animationInterval(for: mode, output: output),
-                                                    stableSourceLevel: stableSourceLevel)
+                            let frame = frameParameters(for: output, at: now)
+                            return try device.apply(output, closedLid: keepClosed, frameInterval: frame.interval,
+                                                    stableSourceLevel: frame.ceiling)
                         }
                     }
-                    hardwareFailure = nil
+                    if hardwareFailure != nil { hardwareFailure = nil }
                 } catch is NativeDisplayPause where controlling && !keepClosed && watcher == nil {
                     nativeDisplayPaused = true
                     logoObservation.lifecycleTransition(resuming: false)
@@ -914,7 +923,8 @@ enum MusicCapturePolicy {
                 } catch { hardwareFailure = error.localizedDescription; self.presentFailure(error); lidIntentController.block(); controlWanted = false; stopLid(); releaseHardware() }
             }
         }
-        reconnecting = controlWanted && (automaticRecoveryPending || device.automaticRecoveryPending)
+        let shouldReconnect = controlWanted && (automaticRecoveryPending || device.automaticRecoveryPending)
+        if reconnecting != shouldReconnect { reconnecting = shouldReconnect }
         if (!demo || hardwareApply != nil) && logoObservation.sampleAfterApply(
             awake: visualUpdatesAllowed && hardwareFrameConfirmed,
             applied: lastHardwareResult == .applied, read: readLogoEnabled
@@ -1010,7 +1020,20 @@ enum MusicCapturePolicy {
         }
     }
 
+    func frameParameters(for level: Double, at now: TimeInterval) -> (ceiling: Double, interval: TimeInterval) {
+        if enabled, mode == .activity, activityMetric == .network, !cachedLid,
+           !keepClosed || device.ownsIndependentSource {
+            networkFade.update(output: level, at: now)
+            return (networkFade.ceiling, networkFade.planningInterval)
+        }
+        if cachedLid || keepClosed { networkFade = NetworkFade() }
+        return (Effects.sourceLevel(for: mode, enabled: enabled, brightness: brightness,
+                                    output: level, batteryAnimating: batteryResponse.requiresAnimation),
+                EffectCadence.animationInterval(for: mode, output: level))
+    }
+
     private func resetActivity() {
+        networkFade = NetworkFade()
         guard lastActivitySample != nil || activityState != .idle else { return }
         activitySampler.reset()
         lastActivitySample = nil
@@ -1115,7 +1138,8 @@ enum MusicCapturePolicy {
                 if let driver { driver.stop() } else { typing.stop() }
             }
             typingDown = false
-            typingStatus = eligible ? "Input Monitoring permission is required for typing response" : "Typing response is off"
+            let status = eligible ? "Input Monitoring permission is required for typing response" : "Typing response is off"
+            if typingStatus != status { typingStatus = status }
         }
         if !eligible { typingDown = false }
     }
@@ -1868,9 +1892,9 @@ enum MusicCapturePolicy {
         guard !hardwareOperationInProgress else { return }
         let intent = lidIntentController.intent
         if lidRequested && intent == nil { lidOffPending = true }
-        lidRequested = intent != nil
+        if lidRequested != (intent != nil) { lidRequested = intent != nil }
         if intent == nil {
-            lidPreferenceStatus = "Off"
+            if lidPreferenceStatus != "Off" { lidPreferenceStatus = "Off" }
             if lidOffPending { stopLid() }
             return
         }

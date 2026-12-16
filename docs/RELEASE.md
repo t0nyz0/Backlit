@@ -2,6 +2,7 @@
 
 - Backlit retries once if the logo driver holds on to a lower brightness after a mode change.
 - The menu bar and brightness preview refresh when the light crosses zero. Small positive levels now show fractions of a percent.
+- Network uses a smaller brightness range for faint traffic to reduce flicker when the Mac is busy. The speed you choose for full brightness stays the same.
 - System Activity pauses sampling when the lid is closed unless closed-lid lighting is active. Network ignores stale readings when an adapter reconnects or changes.
 - Backlit checks whether a requested mode can run before saving remote changes. Home Assistant reports paused controls.
 - Closing a preview leaves the running app’s Control Center status intact.
