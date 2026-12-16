@@ -53,11 +53,11 @@ final class IndependentLogoSourceTests: XCTestCase {
             token = try store.prepare(parentPID: 123, context: context, keyboards: [7: 2], logoSource: source.recovery)
             try store.acknowledgeWatchdog(token: token, watchdogPID: 456, parentAlive: { _ in true })
         }
-        func apply(_ level: Double) throws -> FadeApplyResult {
+        func apply(_ level: Double, steady: Bool = false, peak: Double? = nil) throws -> FadeApplyResult {
             try FadeRuntime.applyPermittedFrame(level, closedLidRequested: false, frameInterval: 0.05,
                 effect: effect, hardware: hardware, store: store, token: token, watchdogPID: 456,
                 watchdogAlive: { true }, lidPermission: { false }, source: source,
-                markWriteFailure: { self.writeFailed = true })
+                stableSourceLevel: steady ? level : peak, markWriteFailure: { self.writeFailed = true })
         }
         func restore() throws {
             try store.recover(token: token) {
@@ -91,6 +91,64 @@ final class IndependentLogoSourceTests: XCTestCase {
         let record = try f.store.read()
         XCTAssertEqual(record.logoSource?.previous, LogoSourceRecovery.curve(0.5))
         XCTAssertEqual(record.logoSource?.requested, LogoSourceRecovery.curve(0.8))
+    }
+    func testSteadySliderCoalescesPositiveChangesAndRefreshesTheSettledOutput() throws {
+        let f = try fixture()
+        f.waitForRefresh = true
+        _ = try f.apply(1, steady: true)
+        XCTAssertEqual(f.nits, 1000)
+        f.events.removeAll()
+
+        XCTAssertEqual(try f.apply(0.5, steady: true), .waiting)
+        f.clock = 0.08
+        XCTAssertEqual(try f.apply(0.25, steady: true), .waiting)
+        f.clock = 0.16
+        XCTAssertEqual(try f.apply(0.25, steady: true), .waiting)
+        XCTAssertTrue(f.source.waitingForStableChange)
+        XCTAssertTrue(f.events.isEmpty)
+        XCTAssertEqual(f.nits, 1000)
+
+        f.clock = 0.21
+        XCTAssertEqual(try f.apply(0.25, steady: true), .applied)
+        XCTAssertEqual(f.nits, 250)
+        XCTAssertEqual(f.events.filter { $0 == "refresh" }.count, 1)
+        XCTAssertFalse(f.source.waitingForStableChange)
+        f.events.removeAll()
+        _ = try f.apply(0.25, steady: true)
+        XCTAssertTrue(f.events.isEmpty)
+    }
+    func testSteadyOffSupersedesPendingRefresh() throws {
+        let f = try fixture()
+        _ = try f.apply(1, steady: true)
+        f.events.removeAll()
+        _ = try f.apply(0.25, steady: true)
+        _ = try f.apply(0, steady: true)
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0))
+        XCTAssertEqual(f.factor, 0)
+        XCTAssertFalse(f.events.contains("refresh"))
+        XCTAssertFalse(f.source.waitingForStableChange)
+    }
+    func testBreatheChangesFadeFactorWithoutRewritingOrRefreshingThePeakCurve() throws {
+        let f = try fixture()
+        f.waitForRefresh = true
+        _ = try f.apply(0.6, peak: 0.6)
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0.6))
+        XCTAssertEqual(f.nits, 600)
+        _ = try f.apply(0.6, peak: 0.6)
+        f.events.removeAll()
+
+        _ = try f.apply(0.15, peak: 0.6)
+        XCTAssertTrue(f.events.contains("effect-state:1"))
+        f.factor = 0.25
+        _ = try f.apply(0.6, peak: 0.6)
+        XCTAssertTrue(f.events.contains("effect-state:2"))
+        XCTAssertFalse(f.events.contains("mapping"))
+        XCTAssertFalse(f.events.contains("refresh"))
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0.6))
+
+        _ = try f.apply(0, peak: 0)
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0))
+        XCTAssertEqual(f.factor, 0)
     }
     func testUnchangedTargetStillValidatesOwnership() throws {
         let f = try fixture(); _ = try f.apply(0.5); _ = try f.apply(0.5)
@@ -148,7 +206,7 @@ final class IndependentLogoSourceTests: XCTestCase {
     func testClosedOnlySessionCannotClaimIndependentMapping() {
         final class ClosedSession: FadeEffectSession {
             var needsAnimation = false
-            func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double) throws -> FadeApplyResult { .applied }
+            func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double, stableSourceLevel: Double? = nil) throws -> FadeApplyResult { .applied }
             func restore() throws {}
         }
         let coordinator = FadeSessionCoordinator(physicalLid: { true }, makeSession: { _ in ClosedSession() })

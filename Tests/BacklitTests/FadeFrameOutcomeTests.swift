@@ -36,7 +36,7 @@ final class FadeFrameOutcomeTests: XCTestCase {
             try store.acknowledgeWatchdog(token: token, watchdogPID: 456, parentAlive: { _ in true })
         }
         func write(_ event: String) -> Bool { events.append(event); return event != rejected }
-        func apply(_ brightness: Double, closedLidRequested: Bool = false, frameInterval: Double = 0.05) throws -> FadeApplyResult {
+        func apply(_ brightness: Double, closedLidRequested: Bool = false, frameInterval: Double = 0.05, stableSourceLevel: Double? = nil) throws -> FadeApplyResult {
             try FadeRuntime.applyPermittedFrame(brightness, closedLidRequested: closedLidRequested,
                 frameInterval: frameInterval, effect: effect, hardware: hardware, store: store, token: token,
                 watchdogPID: 456, watchdogAlive: { true }, lidPermission: { self.permission },

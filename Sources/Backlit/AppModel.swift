@@ -666,6 +666,12 @@ enum MusicCapturePolicy {
             (NSWorkspace.sessionDidBecomeActiveNotification, { $0.consoleActive = true; $0.logoObservation.lifecycleTransition(resuming: true); $0.touch.reset() })
         ]
         for (name,action) in states { observers.append(center.addObserver(forName:name,object:nil,queue:.main){[weak self] _ in Task { @MainActor in if let self { action(self); self.lastSourceSample = -Double.infinity; self.synchronizeTouch(); self.synchronizeTyping(); self.requestFrame() } }}) }
+        if !demo, enabled, device.available, !keepClosed, lidIntentController.intent == nil {
+            _ = try? LogoDevice.retireRestoredJournal(in: AgentBridge.directory, sessionIsSafe: {
+                !self.lifecycleInterrupted && RuntimeServices.physicalLidClosed == false &&
+                    LidResumeSafety.sessionUnlocked() && self.device.competingApp == nil
+            }, readMapping: device.mapping)
+        }
         controlWanted = canReconnectLight
         if enabled, !controlWanted, retryableStartupService {
             startupLogoProbe = StartupLogoProbe(at: startupProbeClock())
@@ -815,7 +821,14 @@ enum MusicCapturePolicy {
                                 startupLogoProbe = nil
                             }
                             if let hardwareApply { return try hardwareApply(output, keepClosed) }
-                            return try device.apply(output, closedLid: keepClosed, frameInterval: EffectCadence.animationInterval(for:mode))
+                            let stableSourceLevel: Double?
+                            switch mode {
+                            case .steady: stableSourceLevel = output
+                            case .breathe: stableSourceLevel = enabled ? Effects.clamp(brightness) : 0
+                            default: stableSourceLevel = nil
+                            }
+                            return try device.apply(output, closedLid: keepClosed, frameInterval: EffectCadence.animationInterval(for: mode),
+                                                    stableSourceLevel: stableSourceLevel)
                         }
                     }
                     hardwareFailure = nil

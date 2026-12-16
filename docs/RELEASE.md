@@ -1,3 +1,7 @@
+## Backlit 0.2.14
+
+Fixes Steady brightness changes that could leave the logo at its old level, and restores physical pulsing in Breathe mode. Backlit retries if the logo hardware is slow to reconnect and clears Restore Light when it verifies that the previous settings are already restored.
+
 ## Backlit 0.2.13
 
 - Backlit waits for the first successful logo update and hardware state read before showing the logo as connected.

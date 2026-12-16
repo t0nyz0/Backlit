@@ -39,16 +39,19 @@ final class LiveFadeHardware {
 
     func currentContext() -> FadeSafetyContext? { io.context() }
     func currentMapping() -> [[Double]]? { io.mapping() }
-    func installSource(_ source: IndependentLogoSource, plan: LogoSourceRecovery, context: FadeSafetyContext) throws {
+    func uptime() -> Double { io.now() }
+    func installSource(_ source: IndependentLogoSource, plan: LogoSourceRecovery, context: FadeSafetyContext,
+                       refreshChangedSource: Bool = false) throws {
         guard context.permitsOpenKeyboardRestore, currentContext() == context, plan.valid else { throw FadeSessionInterruption.lifecycle }
         try source.validate(io.mapping())
         guard currentContext() == context, io.setMapping(plan.requested) else {
             throw RuntimeServices.failure("The logo brightness source was not accepted. Recovery was retained.")
         }
         guard currentContext() == context else { throw FadeSessionInterruption.lifecycle }
-        // Reapply startup and zero-to-positive transitions: a zero native
-        // source can remain gated. Other updates preserve the fade direction.
-        if !source.installed || (plan.previous.first?[1] == 0 && plan.requested[0][1] > 0) {
+        // A native mapping read can show the new curve before actual output
+        // changes. Apply settled source changes explicitly, as at startup and
+        // when leaving zero. A fixed source needs no refresh on a fade frame.
+        if !source.installed || (plan.requested[0][1] > 0 && (refreshChangedSource || plan.previous.first?[1] == 0)) {
             guard io.refreshMapping(), currentContext() == context else {
                 throw RuntimeServices.failure("The independent logo source could not be applied. Recovery was retained.")
             }

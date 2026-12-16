@@ -41,7 +41,10 @@ final class FadeRuntime: FadeEffectSession {
     private var hadWriteFailure=false
     var recoveryToken: UUID? { token }
     var ownsIndependentSource: Bool { independentSource != nil }
-    var needsAnimation:Bool { independentSource?.installed == false || effect.needsAnimation || (try? store.read().effectsAllowed) != true }
+    var needsAnimation: Bool {
+        independentSource?.installed == false || independentSource?.waitingForStableChange == true ||
+            effect.needsAnimation || (try? store.read().effectsAllowed) != true
+    }
 
     init(closedLidRequested:Bool, expectedMapping: [[Double]]? = nil) throws {
         hardware=try LiveFadeHardware.makeLive()
@@ -113,9 +116,11 @@ final class FadeRuntime: FadeEffectSession {
         return ownsIndependentSource == context.lidClosed ? .switchSource : .proceed
     }
 
-    func apply(_ brightness:Double, closedLidRequested:Bool, frameInterval:Double = 0.05) throws -> FadeApplyResult {
+    func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double = 0.05,
+               stableSourceLevel: Double? = nil) throws -> FadeApplyResult {
         let before = hardware.currentContext()
-        do { return try applyFrame(brightness, closedLidRequested: closedLidRequested, frameInterval: frameInterval) }
+        do { return try applyFrame(brightness, closedLidRequested: closedLidRequested, frameInterval: frameInterval,
+                                   stableSourceLevel: stableSourceLevel) }
         catch FadeSessionInterruption.sourceMode {
             // An expected lid transition, decided before any journal or
             // hardware access. Keep it distinct from a lifecycle fault.
@@ -136,7 +141,8 @@ final class FadeRuntime: FadeEffectSession {
         }
     }
 
-    private func applyFrame(_ brightness:Double, closedLidRequested:Bool, frameInterval:Double) throws -> FadeApplyResult {
+    private func applyFrame(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double,
+                            stableSourceLevel: Double?) throws -> FadeApplyResult {
         guard let initialContext=hardware.currentContext() else {throw RuntimeServices.failure("Logo safety state is unavailable.")}
         switch Self.frameEntry(context: initialContext, ownsIndependentSource: independentSource != nil, closedLidRequested: closedLidRequested) {
         case .paused: return .paused
@@ -167,7 +173,8 @@ final class FadeRuntime: FadeEffectSession {
         return try Self.applyPermittedFrame(brightness, closedLidRequested: closedLidRequested,
             frameInterval: frameInterval, effect: effect, hardware: hardware, store: store, token: token,
             watchdogPID: childIdentity.pid, watchdogAlive: { self.childIdentity.isAlive },
-            lidPermission: { ClosedEffectSession.permitted() }, source: independentSource, markWriteFailure: { self.hadWriteFailure = true })
+            lidPermission: { ClosedEffectSession.permitted() }, source: independentSource,
+            stableSourceLevel: stableSourceLevel, markWriteFailure: { self.hadWriteFailure = true })
     }
 
     /// Production permission/planning/write path shared with inert fixtures.
@@ -176,11 +183,14 @@ final class FadeRuntime: FadeEffectSession {
                                    effect: ClosedLidEffect, hardware: LiveFadeHardware,
                                    store: FadeRecoveryStore, token: UUID, watchdogPID: Int32,
                                    watchdogAlive: () -> Bool, lidPermission: () -> Bool,
-                                   source: IndependentLogoSource? = nil, markWriteFailure: () -> Void) throws -> FadeApplyResult {
+                                   source: IndependentLogoSource? = nil, stableSourceLevel: Double? = nil,
+                                   markWriteFailure: () -> Void) throws -> FadeApplyResult {
         var result=FadeApplyResult.waiting
         var plan:ClosedLidEffect.Plan?
         var planContext:FadeSafetyContext?
         var sourcePlan: LogoSourceRecovery?
+        let sourceLevel = stableSourceLevel ?? brightness
+        let target = source == nil ? brightness : (sourceLevel > 0 ? brightness / sourceLevel : 0)
         _ = try store.withPermission(token:token,watchdogAlive:{ $0==watchdogPID && watchdogAlive() },snapshotProvider:{
             guard let context=hardware.currentContext() else {
                 throw RuntimeServices.failure("Logo safety state is unavailable before the frame.")
@@ -195,10 +205,12 @@ final class FadeRuntime: FadeEffectSession {
             planContext=fresh
             if let source {
                 guard fresh.permitsOpenKeyboardRestore else { throw FadeSessionInterruption.lifecycle }
-                sourcePlan = try source.plan(brightness, current: hardware.currentMapping())
+                sourcePlan = try source.plan(sourceLevel, current: hardware.currentMapping())
+                if try source.shouldWaitForStableChange(sourcePlan, enabled: stableSourceLevel != nil, now: hardware.uptime) {
+                    return false
+                }
                 if sourcePlan != nil { return true }
             }
-            let target = source == nil ? brightness : (brightness > 0 ? 1.0 : 0.0)
             let next=try effect.plan(target,frameInterval:frameInterval)
             if !next.hasWrites {try effect.execute(next);result = next.result;return false}
             plan=next;return true
@@ -214,10 +226,10 @@ final class FadeRuntime: FadeEffectSession {
                         throw FadeSessionInterruption.lifecycle
                     }
                     if let sourcePlan, let source {
-                        try hardware.installSource(source, plan: sourcePlan, context: current)
+                        try hardware.installSource(source, plan: sourcePlan, context: current, refreshChangedSource: stableSourceLevel != nil)
                         // Never use the pre-mapping sample for the effect plan.
                         guard hardware.currentContext() == current else { throw FadeSessionInterruption.lifecycle }
-                        let freshPlan = try effect.plan(brightness > 0 ? 1 : 0, frameInterval: frameInterval)
+                        let freshPlan = try effect.plan(target, frameInterval: frameInterval)
                         try effect.execute(freshPlan)
                         result = freshPlan.result
                     } else if let plan {

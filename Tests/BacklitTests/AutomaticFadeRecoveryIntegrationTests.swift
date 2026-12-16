@@ -9,7 +9,7 @@ final class AutomaticFadeRecoveryIntegrationTests: XCTestCase {
         var failure: Error?
         var cleanup: () throws -> Void = {}
         var frames = 0
-        func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double) throws -> FadeApplyResult {
+        func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double, stableSourceLevel: Double? = nil) throws -> FadeApplyResult {
             frames += 1
             if let failure { throw failure }
             return .applied

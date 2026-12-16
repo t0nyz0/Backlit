@@ -23,7 +23,7 @@ protocol FadeEffectSession: AnyObject {
     var needsAnimation: Bool { get }
     var ownsIndependentSource: Bool { get }
     var recoveryToken: UUID? { get }
-    func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double) throws -> FadeApplyResult
+    func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double, stableSourceLevel: Double?) throws -> FadeApplyResult
     func restore() throws
 }
 
@@ -63,7 +63,8 @@ final class FadeSessionCoordinator {
     init(physicalLid: @escaping () -> Bool?, now: @escaping () -> Double = { ProcessInfo.processInfo.systemUptime }, durableRecovery: AutomaticFadeRecovery? = nil, makeSession: @escaping (Bool) throws -> any FadeEffectSession) {
         self.physicalLid = physicalLid; self.now = now; self.durableRecovery = durableRecovery; self.makeSession = makeSession
     }
-    func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double) throws -> FadeApplyResult {
+    func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double,
+               stableSourceLevel: Double? = nil) throws -> FadeApplyResult {
         if let terminalFailure { throw terminalFailure }
         if let pending = pendingDurableCleanup, let durableRecovery {
             if !closedLidRequested, durableRecovery.intentWasWithdrawn {
@@ -91,7 +92,8 @@ final class FadeSessionCoordinator {
         guard let session else { throw RuntimeServices.failure("Logo animation session is unavailable.") }
         let result: FadeApplyResult
         do {
-            result = try session.apply(brightness, closedLidRequested: closedLidRequested, frameInterval: frameInterval)
+            result = try session.apply(brightness, closedLidRequested: closedLidRequested, frameInterval: frameInterval,
+                                       stableSourceLevel: stableSourceLevel)
         } catch {
             // A close can race the initial policy read or helper shutdown.
             // Only successful token-verified cleanup converts it into a pause.

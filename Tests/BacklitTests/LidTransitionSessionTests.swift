@@ -10,7 +10,7 @@ final class LidTransitionSessionTests: XCTestCase {
         var restoreFails = false
         var restores = 0
         init(failure: Error? = nil) { self.failure = failure }
-        func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double) throws -> FadeApplyResult {
+        func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double, stableSourceLevel: Double? = nil) throws -> FadeApplyResult {
             if let failure { throw failure }; return .applied
         }
         func restore() throws {

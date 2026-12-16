@@ -1,7 +1,7 @@
 import Foundation
 
 /// A logo-only nits curve, never a display brightness setting. Keep the source
-/// bounded to the requested level even if a native refresh resets the fade.
+/// bounded to the requested source level even if a native refresh resets the fade.
 struct LogoSourceRecovery: Codable, Equatable {
     let original: [[Double]]
     let previous: [[Double]]
@@ -28,6 +28,8 @@ final class IndependentLogoSource {
     private let original: [[Double]]
     private var expected: [[Double]]
     private(set) var installed = false
+    private var pendingStableChange: (nits: Double, deadline: Double)?
+    var waitingForStableChange: Bool { pendingStableChange != nil }
     var recovery: LogoSourceRecovery { .init(original: original, previous: expected, requested: LogoSourceRecovery.curve(0)) }
     init(original: [[Double]]) { self.original = original; expected = original }
     func validate(_ current: [[Double]]?) throws {
@@ -42,5 +44,25 @@ final class IndependentLogoSource {
         guard !installed || !LogoDevice.equivalent(expected, next) else { return nil }
         return .init(original: original, previous: expected, requested: next)
     }
-    func didInstall(_ plan: LogoSourceRecovery) { expected = plan.requested; installed = true }
+    /// Coalesce slider edits to a stable source before a native refresh. Startup,
+    /// Off, and the first rise from zero keep their existing immediate path.
+    func shouldWaitForStableChange(_ plan: LogoSourceRecovery?, enabled: Bool, now: () -> Double) throws -> Bool {
+        guard enabled, installed, let plan, (plan.previous.first?[1] ?? 0) > 0, plan.requested[0][1] > 0 else {
+            pendingStableChange = nil
+            return false
+        }
+        let time = now()
+        guard time.isFinite, time >= 0 else { throw RuntimeServices.failure("The logo output deadline is unavailable.") }
+        let nits = plan.requested[0][1]
+        if let pendingStableChange, pendingStableChange.nits == nits {
+            return time < pendingStableChange.deadline
+        }
+        pendingStableChange = (nits, time + 0.12)
+        return true
+    }
+    func didInstall(_ plan: LogoSourceRecovery) {
+        expected = plan.requested
+        installed = true
+        pendingStableChange = nil
+    }
 }

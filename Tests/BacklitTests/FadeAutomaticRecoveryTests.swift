@@ -7,7 +7,7 @@ final class FadeAutomaticRecoveryTests: XCTestCase {
         var failure: Error? = FadeSessionInterruption.lifecycle
         var restoreFails = false
         var restores = 0
-        func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double) throws -> FadeApplyResult {
+        func apply(_ brightness: Double, closedLidRequested: Bool, frameInterval: Double, stableSourceLevel: Double? = nil) throws -> FadeApplyResult {
             if let failure { throw failure }; return .applied
         }
         func restore() throws {

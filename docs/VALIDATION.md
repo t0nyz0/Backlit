@@ -1,9 +1,17 @@
 # Backlit validation
 
+## Backlit 0.2.14 (build 63)
+
+Pre-release tests on a compatible Mac reproduced delayed Steady updates and
+a Breathe preview that cycled while the logo output stayed fixed. After the
+fixes, the native brightness reading changed in both directions between 25%
+and 100% in Steady, and the logo PWM varied across multiple Breathe cycles.
+These checks used a development build. See the release notes for the changes.
+
 ## Backlit 0.2.13 (build 62)
 
-[Backlit 0.2.13](https://github.com/t0nyz0/Backlit/releases/tag/v0.2.13) is the
-current Developer ID-signed and Apple-notarized release for Apple silicon.
+[Backlit 0.2.13](https://github.com/t0nyz0/Backlit/releases/tag/v0.2.13) is a
+Developer ID-signed and Apple-notarized release for Apple silicon.
 GitHub provides the ZIP, DMG, build metadata, and SHA-256 checksums. Physical
 cold boot, lid wake, and Control Center checks remain unverified for build 62.
 

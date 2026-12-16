@@ -7,7 +7,7 @@ final class FadeSessionCoordinatorTests:XCTestCase {
         var result=FadeApplyResult.applied
         var failApply=false, failRestore=false
         var duringApply:(()->Void)?
-        func apply(_ brightness:Double,closedLidRequested:Bool,frameInterval:Double)throws->FadeApplyResult {
+        func apply(_ brightness:Double,closedLidRequested:Bool,frameInterval:Double, stableSourceLevel: Double? = nil)throws->FadeApplyResult {
             duringApply?()
             if failApply {throw RuntimeServices.failure("helper already recovered")}
             writes += 1;return result

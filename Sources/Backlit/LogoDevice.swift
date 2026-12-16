@@ -131,6 +131,31 @@ final class LogoDevice {
 
     var needsRecovery: Bool { FileManager.default.fileExists(atPath: recovery.path) || FileManager.default.fileExists(atPath: AgentBridge.directory.appendingPathComponent("fade-recovery.json").path) }
 
+    /// An interrupted open-lid session can leave only its saved brightness curve.
+    /// Retire that record only when the hardware already confirms the saved curve.
+    static func retireRestoredJournal(in directory: URL, sessionIsSafe: () -> Bool,
+                                      readMapping: () -> [[Double]]?) throws -> Bool {
+        let journal = directory.appendingPathComponent("logo-recovery.json")
+        guard LidWatcherStopper.journalNeedsRecovery(journal), sessionIsSafe(),
+              let owner = try? FileLease(url: directory.appendingPathComponent("logo.lock")) else { return false }
+        return try withExtendedLifetime(owner) {
+            try ClosedEffectSession.locked(directory: directory, wait: false) {
+                let otherJournals = ["fade-recovery.json", "lid-recovery.json", "automatic-recovery.json"]
+                guard !otherJournals.contains(where: {
+                    LidWatcherStopper.journalNeedsRecovery(directory.appendingPathComponent($0))
+                }), sessionIsSafe(),
+                let attributes = try? FileManager.default.attributesOfItem(atPath: journal.path),
+                attributes[.type] as? FileAttributeType == .typeRegular,
+                let size = attributes[.size] as? NSNumber, (1...65_536).contains(size.intValue),
+                let data = try? Data(contentsOf: journal),
+                let saved = try? JSONDecoder().decode([[Double]].self, from: data), valid(saved),
+                let live = readMapping(), valid(live), equivalent(live, saved), sessionIsSafe() else { return false }
+                try FileManager.default.removeItem(at: journal)
+                return true
+            } ?? false
+        }
+    }
+
     func read(_ key: String) -> Any? {
         client?.perform(reader, with: key)?.takeRetainedValue()
     }
@@ -181,7 +206,8 @@ final class LogoDevice {
         // The exact off endpoint must not be swallowed by normal coalescing.
         (next == 0 && previous != 0) || abs(previous - next) >= 0.5
     }
-    func apply(_ brightness: Double, closedLid: Bool = false, frameInterval:Double = 0.05) throws -> FadeApplyResult {
+    func apply(_ brightness: Double, closedLid: Bool = false, frameInterval: Double = 0.05,
+               stableSourceLevel: Double? = nil) throws -> FadeApplyResult {
         guard saved != nil else {throw failure("Logo control has not been enabled.")}
         guard brightness.isFinite else {throw failure("Invalid brightness.")}
         guard let current=mapping(),let original=saved,
@@ -190,7 +216,8 @@ final class LogoDevice {
         }
         // Open-lid source ownership is checked again under the fade lock.
         // Closed-lid sessions retain their original native source.
-        return try fadeSession.apply(brightness,closedLidRequested:closedLid,frameInterval:frameInterval)
+        return try fadeSession.apply(brightness, closedLidRequested: closedLid, frameInterval: frameInterval,
+                                     stableSourceLevel: stableSourceLevel)
     }
 
     /// Explicit diagnostic only. Normal app behavior uses the owned fade path.
