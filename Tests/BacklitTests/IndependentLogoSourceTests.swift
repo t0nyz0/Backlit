@@ -19,6 +19,7 @@ final class IndependentLogoSourceTests: XCTestCase {
         var invalidateOnMapping = false
         var refreshChangesMapping = false
         var waitForRefresh = false
+        var stuckAfterRefresh = false
         var writeFailed = false
         lazy var hardware = LiveFadeHardware(interface: .init(
             context: { self.context }, keyboardIDs: { [7] }, keyboardState: { _ in 2 },
@@ -37,7 +38,7 @@ final class IndependentLogoSourceTests: XCTestCase {
                 return !self.failMapping
             }, refreshMapping: {
                 self.events.append("refresh")
-                self.nits = self.mapping[0][1]
+                if !self.stuckAfterRefresh { self.nits = self.mapping[0][1] }
                 self.factor = 1 // Worst case: native refresh resets the fade.
                 if self.refreshChangesMapping { self.mapping = [[0, 42], [1000, 42]] }
                 return !self.failRefresh
@@ -116,6 +117,87 @@ final class IndependentLogoSourceTests: XCTestCase {
         f.events.removeAll()
         _ = try f.apply(0.25, steady: true)
         XCTAssertTrue(f.events.isEmpty)
+    }
+    func testAcceptedRefreshWithOldFullNativeLevelDrivesFadeUntilLowerTargetIsObserved() throws {
+        let f = try fixture()
+        f.waitForRefresh = true
+        _ = try f.apply(1, steady: true)
+        _ = try f.apply(1, steady: true)
+        f.stuckAfterRefresh = true
+        XCTAssertEqual(try f.apply(0.25, steady: true), .waiting)
+        f.clock = 0.2
+        f.events.removeAll()
+        XCTAssertEqual(try f.apply(0.25, steady: true), .waiting)
+        XCTAssertEqual(f.nits, 1000)
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0.25))
+        XCTAssertTrue(f.events.contains("effect-state:1"))
+        f.factor = 0.25
+        f.events.removeAll()
+        XCTAssertEqual(try f.apply(0.25, steady: true), .applied)
+        XCTAssertFalse(f.events.contains("refresh"))
+        XCTAssertFalse(f.events.contains("mapping"))
+        f.nits = 250 // Driver finally caught up. Never apply the reduction twice.
+        f.factor = 0.25
+        f.events.removeAll()
+        _ = try f.apply(0.25, steady: true)
+        XCTAssertTrue(f.events.contains("effect-state:2"))
+        f.factor = 1
+        XCTAssertEqual(try f.apply(0.25, steady: true), .applied)
+    }
+
+    func testStaleLowerNativeSourceCannotReportFullOutputAndRetryIsBounded() throws {
+        let f = try fixture()
+        f.waitForRefresh = true
+        _ = try f.apply(0.25, steady: true)
+        _ = try f.apply(0.25, steady: true)
+        f.stuckAfterRefresh = true
+        f.events.removeAll()
+        _ = try f.apply(1, steady: true)
+        for time in [0.2, 0.5, 1.0, 1.9, 2.1, 3.0, 6.0] {
+            f.clock = time
+            XCTAssertEqual(try f.apply(1, steady: true), .waiting)
+        }
+        XCTAssertEqual(f.events.filter { $0 == "refresh" }.count, 2)
+        XCTAssertEqual(f.events.filter { $0 == "mapping" }.count, 1)
+        f.nits = 1000
+        XCTAssertEqual(try f.apply(1, steady: true), .applied)
+    }
+
+    func testStaleRetryChecksOwnershipAndRejectsAnUnconfirmedRefresh() throws {
+        for lostOwnership in [true, false] {
+            let f = try fixture()
+            f.waitForRefresh = true
+            f.stuckAfterRefresh = true
+            _ = try f.apply(1, steady: true)
+            f.clock = 0.1
+            XCTAssertEqual(try f.apply(1, steady: true), .waiting)
+            f.events.removeAll()
+            f.clock = 2
+            if lostOwnership { f.mapping = [[0, 42], [1000, 42]] }
+            else { f.failRefresh = true }
+            XCTAssertThrowsError(try f.apply(1, steady: true))
+            XCTAssertEqual(f.events.contains("refresh"), !lostOwnership)
+            XCTAssertFalse(f.events.contains("mapping"))
+            XCTAssertEqual(f.writeFailed, !lostOwnership)
+            XCTAssertNotNil(try f.store.read().pendingBatch)
+        }
+    }
+
+    func testStaleBaselineCannotRaiseTheLimitOrDelayOff() throws {
+        let f = try fixture()
+        f.nits = 1000
+        f.waitForRefresh = true
+        f.stuckAfterRefresh = true
+        _ = try f.apply(0.3, peak: 0.6)
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0.6))
+        f.factor = 0.3
+        f.events.removeAll()
+        _ = try f.apply(0.3, peak: 0.6)
+        XCTAssertEqual(f.events.last(where: { $0.hasPrefix("effect-state:") }), "effect-state:1")
+        _ = try f.apply(0, peak: 0)
+        XCTAssertEqual(f.factor, 0)
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0))
+        XCTAssertFalse(f.events.contains("refresh"))
     }
     func testSteadyOffSupersedesPendingRefresh() throws {
         let f = try fixture()

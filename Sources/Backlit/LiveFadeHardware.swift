@@ -62,6 +62,15 @@ final class LiveFadeHardware {
         source.didInstall(plan)
     }
 
+    func retryRefresh(_ source: IndependentLogoSource, context: FadeSafetyContext) throws {
+        guard context.permitsOpenKeyboardRestore, currentContext() == context else { throw FadeSessionInterruption.lifecycle }
+        try source.validate(io.mapping())
+        guard currentContext() == context, io.refreshMapping(), currentContext() == context else {
+            throw RuntimeServices.failure("The independent logo source could not be applied. Recovery was retained.")
+        }
+        try source.validate(io.mapping())
+    }
+
     /// Called under the existing recovery lock before either restore route can
     /// Unblank. A failed setter may have applied; both original and intended are
     /// owned. A competitor/unknown source is never overwritten.

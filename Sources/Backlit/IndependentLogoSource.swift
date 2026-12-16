@@ -60,7 +60,24 @@ final class IndependentLogoSource {
         pendingStableChange = (nits, time + 0.12)
         return true
     }
+    private var retryAt: Double?
+    private var retried = false
+
+    /// A just-installed curve can take more than a second to settle. Permit
+    /// one more guarded refresh per installed curve, without rewriting it.
+    func shouldRetryRefresh(shortfall: Bool, now: () -> Double) throws -> Bool {
+        guard shortfall, installed, !retried else { retryAt = nil; return false }
+        let time = now()
+        guard time.isFinite, time >= 0 else { throw RuntimeServices.failure("The logo output deadline is unavailable.") }
+        guard let retryAt else { self.retryAt = time + 1.5; return false }
+        guard time >= retryAt else { return false }
+        retried = true
+        self.retryAt = nil
+        return true
+    }
     func didInstall(_ plan: LogoSourceRecovery) {
+        retryAt = nil
+        retried = false
         expected = plan.requested
         installed = true
         pendingStableChange = nil

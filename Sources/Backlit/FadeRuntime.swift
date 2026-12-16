@@ -189,6 +189,8 @@ final class FadeRuntime: FadeEffectSession {
         var plan:ClosedLidEffect.Plan?
         var planContext:FadeSafetyContext?
         var sourcePlan: LogoSourceRecovery?
+        var retryRefresh = false
+        let openSourceLevel = source == nil ? nil : stableSourceLevel
         let sourceLevel = stableSourceLevel ?? brightness
         let target = source == nil ? brightness : (sourceLevel > 0 ? brightness / sourceLevel : 0)
         _ = try store.withPermission(token:token,watchdogAlive:{ $0==watchdogPID && watchdogAlive() },snapshotProvider:{
@@ -218,11 +220,15 @@ final class FadeRuntime: FadeEffectSession {
                 }
                 if sourcePlan != nil { return true }
             }
-            let next=try effect.plan(target,frameInterval:frameInterval)
+            let next = try effect.plan(target, frameInterval: frameInterval, openSourceLevel: openSourceLevel)
+            if let source, try source.shouldRetryRefresh(shortfall: next.sourceBelowTarget, now: hardware.uptime) {
+                retryRefresh = true
+                return true
+            }
             if !next.hasWrites {try effect.execute(next);result = next.result;return false}
             plan=next;return true
         }, sourceUpdate: { sourcePlan }) {
-            guard plan != nil || sourcePlan != nil else {return}
+            guard plan != nil || sourcePlan != nil || retryRefresh else {return}
             do {
                 try hardware.guardedFadeWrite {
                     guard let current = hardware.currentContext() else {
@@ -232,11 +238,15 @@ final class FadeRuntime: FadeEffectSession {
                           Self.frameAllowed(context:current,closedRequested:closedLidRequested,lidPermission:lidPermission()) else {
                         throw FadeSessionInterruption.lifecycle
                     }
-                    if let sourcePlan, let source {
-                        try hardware.installSource(source, plan: sourcePlan, context: current, refreshChangedSource: stableSourceLevel != nil)
+                    if let source, sourcePlan != nil || retryRefresh {
+                        if let sourcePlan {
+                            try hardware.installSource(source, plan: sourcePlan, context: current, refreshChangedSource: stableSourceLevel != nil)
+                        } else {
+                            try hardware.retryRefresh(source, context: current)
+                        }
                         // Never use the pre-mapping sample for the effect plan.
                         guard hardware.currentContext() == current else { throw FadeSessionInterruption.lifecycle }
-                        let freshPlan = try effect.plan(target, frameInterval: frameInterval)
+                        let freshPlan = try effect.plan(target, frameInterval: frameInterval, openSourceLevel: openSourceLevel)
                         try effect.execute(freshPlan)
                         result = freshPlan.result
                     } else if let plan {

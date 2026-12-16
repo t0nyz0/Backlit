@@ -37,18 +37,37 @@ final class ClosedLidEffect {
         // A successful plan may still be waiting for a native source, first
         // rise or exact endpoint. Command count alone cannot establish output.
         let result: FadeApplyResult
+        let sourceBelowTarget: Bool
         var hasWrites: Bool { !commands.isEmpty }
     }
     /// Capture one sample/time and run the same controller against an inert
     /// recorder. No keyboard or hardware setter can run during planning.
-    func plan(_ level: Double, frameInterval: Double = 0.05) throws -> Plan {
+    func plan(_ level: Double, frameInterval: Double = 0.05, openSourceLevel: Double? = nil) throws -> Plan {
         guard frameInterval.isFinite, (0.02...0.2).contains(frameInterval) else {throw RuntimeServices.failure("Invalid effect sampling interval.")}
         let sample=io.sample(), failure=io.sampleFailure(), now=io.now()
         var duration=0.0, commands:[Command]=[]
         let next=ClosedLidEffect(interface:.init(sample:{sample},sampleFailure:{failure},duration:{duration=$0;return true},logicalState:{commands.append(.init(duration:duration,state:$0));return true},keepKeyboardDark:{true},now:{now},frameInterval:frameInterval))
         copyState(to:next)
-        let result = try next.apply(level)
-        return .init(owner:ObjectIdentifier(self),revision:revision,next:next,commands:commands,result:result)
+        // macOS can accept both curve and refresh while AppliedNits still
+        // reflects the previous curve. Attenuate an over-bright source from
+        // this frame's own sample. Never boost a low source or fight ambient
+        // limits. Closed-lid sessions have no independently owned ceiling.
+        var target = level
+        var shortfall = false
+        var settling = false
+        if let ceiling = openSourceLevel, ceiling > 0, level > 0,
+           let sample, case let .baseline(nits, _) = sample.source {
+            let intended = ceiling * 1000
+            if nits > intended * 1.01 {
+                target = level * (intended / nits)
+                settling = level == 1 && abs(sample.factor - target) > 0.012
+            }
+            shortfall = level == 1 && nits > 0 && nits < intended * 0.99
+        }
+        let frame = try next.apply(target)
+        let result: FadeApplyResult = (shortfall || settling) && frame == .applied ? .waiting : frame
+        return .init(owner:ObjectIdentifier(self),revision:revision,next:next,commands:commands,result:result,
+                     sourceBelowTarget:shortfall)
     }
     func execute(_ plan: Plan) throws {
         guard plan.owner == ObjectIdentifier(self), plan.revision == revision else {
