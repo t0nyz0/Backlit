@@ -23,8 +23,9 @@ final class ClosedLidEffect {
     private var zeroBaselineStartedAt: Double?
     private struct EndpointRequest { let target: Double; let startedAt: Double }
     private var pendingEndpoint: EndpointRequest?
+    private var confirmedHold: (ceiling: Double, time: Double)?
     var needsAnimation: Bool { zeroBaselineStartedAt != nil || (active && (moving || holding || pendingEndpoint != nil)) }
-    func relinquish() { revision &+= 1; active = false; direction = nil; moving = false; holding = false; zeroRiseStartedAt = nil; zeroBaselineStartedAt = nil; pendingEndpoint = nil }
+    func relinquish() { revision &+= 1; active = false; direction = nil; moving = false; holding = false; zeroRiseStartedAt = nil; zeroBaselineStartedAt = nil; pendingEndpoint = nil; confirmedHold = nil }
     init(interface: Interface) { io = interface }
 
     private var revision: UInt64 = 0
@@ -55,12 +56,27 @@ final class ClosedLidEffect {
         var target = level
         var shortfall = false
         var settling = false
+        next.confirmedHold = nil
         if let ceiling = openSourceLevel, ceiling > 0, level > 0,
            let sample, case let .baseline(nits, _) = sample.source {
             let intended = ceiling * 1000
             if nits > intended * 1.01 {
                 target = level * (intended / nits)
-                settling = level == 1 && abs(sample.factor - target) > 0.012
+                if level == 1 {
+                    // The native hold deliberately drifts toward dark between
+                    // corrective writes. Keep a recently verified reading only
+                    // through brief, small corrections at the same ceiling.
+                    // Never extend its lifetime from another near miss.
+                    let error = abs(sample.factor - target)
+                    if sample.factor > 0, error <= 0.012 {
+                        next.confirmedHold = (ceiling, now)
+                    } else if let hold = confirmedHold, hold.ceiling == ceiling,
+                              (0...0.35).contains(now - hold.time), error <= min(0.05, target * 0.2) {
+                        next.confirmedHold = hold
+                    } else {
+                        settling = true
+                    }
+                }
             }
             shortfall = level == 1 && nits > 0 && nits < intended * 0.99
         }
@@ -82,6 +98,7 @@ final class ClosedLidEffect {
         other.active=active;other.direction=direction;other.moving=moving;other.holding=holding
         other.zeroRiseStartedAt=zeroRiseStartedAt;other.zeroBaselineStartedAt=zeroBaselineStartedAt
         other.pendingEndpoint=pendingEndpoint
+        other.confirmedHold = confirmedHold
     }
 
     @discardableResult func apply(_ level: Double) throws -> FadeApplyResult {
@@ -236,7 +253,7 @@ final class ClosedLidEffect {
         guard active else { zeroBaselineStartedAt = nil; return }
         try write(duration: 5, state: 1)
         try write(duration: 0, state: 2)
-        active = false; direction = nil; moving = false; holding = false; zeroRiseStartedAt = nil; zeroBaselineStartedAt = nil; pendingEndpoint = nil
+        active = false; direction = nil; moving = false; holding = false; zeroRiseStartedAt = nil; zeroBaselineStartedAt = nil; pendingEndpoint = nil; confirmedHold = nil
     }
 
     static func liveInterface(client existingClient: NSObject? = nil) -> Interface? {

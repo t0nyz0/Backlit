@@ -183,6 +183,34 @@ final class IndependentLogoSourceTests: XCTestCase {
         }
     }
 
+    func testSmallDriftDuringHoldDoesNotDisconnectOrMaskAnActualStall() throws {
+        for level in [0.25, 0.5, 0.75] {
+            let f = try fixture()
+            f.nits = 1000
+            f.waitForRefresh = true
+            f.stuckAfterRefresh = true
+            XCTAssertEqual(try f.apply(level, steady: true), .waiting)
+            f.factor = level
+            XCTAssertEqual(try f.apply(level, steady: true), .applied)
+            f.clock = 0.1
+            f.factor = level - 0.022
+            XCTAssertEqual(try f.apply(level, steady: true), .applied)
+            f.clock = 0.6
+            f.factor = level - 0.022
+            XCTAssertEqual(try f.apply(level, steady: true), .waiting)
+            f.factor = level
+            XCTAssertEqual(try f.apply(level, steady: true), .applied)
+            f.clock = 0.65
+            f.factor = 1
+            XCTAssertEqual(try f.apply(level, steady: true), .waiting)
+            f.factor = level
+            XCTAssertEqual(try f.apply(level, steady: true), .applied)
+            _ = try f.apply(0, steady: true)
+            f.factor = level - 0.022
+            XCTAssertEqual(try f.apply(level, steady: true), .waiting)
+        }
+    }
+
     func testStaleBaselineCannotRaiseTheLimitOrDelayOff() throws {
         let f = try fixture()
         f.nits = 1000
