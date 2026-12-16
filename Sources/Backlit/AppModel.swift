@@ -17,6 +17,13 @@ enum MusicCapturePolicy {
 
 @MainActor final class LightPresentation: ObservableObject {
     @Published var level = 0.0
+
+    func percentValue(activity: Bool, locale: Locale) -> String {
+        if activity && level > 0 && level < 0.01 {
+            return (level * 100).formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+        }
+        return Effects.percent(level).formatted(.number.locale(locale))
+    }
 }
 
 @MainActor final class AppModel: ObservableObject {
@@ -914,7 +921,15 @@ enum MusicCapturePolicy {
             self.notice = nil
         }
         let presentedOutput = logoStatus.level
-        if visualUpdatesAllowed && (isPreviewVisible?() != false) && now-lastPreviewSample >= 0.1 && abs(presentation.level-presentedOutput) > 0.005 { presentation.level = presentedOutput; lastPreviewSample = now }
+        // A small activity delta can cross a visible rounding boundary.
+        // Use the confirmed output for every changed reading, including zero.
+        let refreshPreview = mode == .activity
+            ? presentation.level != presentedOutput
+            : now - lastPreviewSample >= 0.1 && abs(presentation.level - presentedOutput) > 0.005
+        if visualUpdatesAllowed && (isPreviewVisible?() != false) && refreshPreview {
+            presentation.level = presentedOutput
+            lastPreviewSample = now
+        }
         synchronizeTouch(); synchronizeTyping()
         synchronizeLidIntent()
         // Capture starts only after ownership and the first output request

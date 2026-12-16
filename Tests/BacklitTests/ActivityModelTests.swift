@@ -169,6 +169,26 @@ final class ActivityModelTests: XCTestCase {
         }
     }
 
+    @MainActor func testSmallActivityChangesRefreshTheAccessiblePreviewAcrossRoundingBoundaries() {
+        fixture { model, probe, _ in
+            let region = Locale(identifier: "en_US")
+            let preview = MenuLidPreview(presentation: model.presentation, language: .english,
+                                         formattingLocale: region, activity: true)
+            model.activityMetric = .network
+            for (level, expected) in [(0.0149, "1"), (0.0151, "2"), (0.0032, "0.32")] {
+                probe.next = .init(utilization: level)
+                model.activityMetric = .cpu
+                model.activityMetric = .network
+                model.tick()
+                XCTAssertEqual(model.presentation.level, model.activityState.level)
+                XCTAssertEqual(preview.accessibilityText, "Logo preview, \(expected) percent")
+            }
+            model.enabled = false
+            model.tick()
+            XCTAssertEqual(model.presentation.level, 0)
+        }
+    }
+
     @MainActor func testSmallNetworkRatesAndFractionalLevelsUseRegionalPrecision() {
         let name = "local.backlit.test.activity.rates." + UUID().uuidString
         let defaults = UserDefaults(suiteName: name)!

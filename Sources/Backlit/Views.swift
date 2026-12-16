@@ -85,7 +85,7 @@ struct LogoPreview: View {
                 HStack { Text(model.l(model.mode.title)).font(.system(size:11,weight:.medium)); Spacer(); if model.demo {Text(model.l("Logo unchanged")).font(.system(size:10)).opacity(0.6)} }
             }.foregroundStyle(.white.opacity(0.85)).padding(18)
         }.frame(height:compact ? 210 : 234)
-            .accessibilityElement(children:.contain).accessibilityLabel(model.lf("{mode} brightness preview, {value} percent. {status}", arguments:["mode":model.l(model.mode.title),"value":model.formattedInteger(Effects.percent(presentation.level)),"status":model.l(model.logoConnectionConfirmed ? "Logo control enabled" : model.status)]))
+            .accessibilityElement(children:.contain).accessibilityLabel(model.lf("{mode} brightness preview, {value} percent. {status}", arguments:["mode":model.l(model.mode.title),"value":presentation.percentValue(activity: model.mode == .activity, locale: model.formattingLocale),"status":model.l(model.logoConnectionConfirmed ? "Logo control enabled" : model.status)]))
     }
 }
 
@@ -459,9 +459,10 @@ struct MenuLidPreview: View {
     @ObservedObject var presentation:LightPresentation
     let language: AppLanguage
     var formattingLocale: Locale = .autoupdatingCurrent
+    var activity = false
     var accessibilityText: String {
         Localization.format(Localization.text("Logo preview, {value} percent", language: language),
-            arguments: ["value": Effects.percent(presentation.level).formatted(.number.locale(formattingLocale))])
+            arguments: ["value": presentation.percentValue(activity: activity, locale: formattingLocale)])
     }
     var body: some View {
         ZStack {
@@ -485,7 +486,7 @@ struct MenuView: View {
             }
             Divider()
             HStack(spacing:12) {
-                MenuLidPreview(presentation:model.presentation, language:model.resolvedLanguage, formattingLocale:model.formattingLocale)
+                MenuLidPreview(presentation:model.presentation, language:model.resolvedLanguage, formattingLocale:model.formattingLocale, activity: model.mode == .activity)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(model.t("Backlight","背光")).font(.system(size:13,weight:.semibold))
                         .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
