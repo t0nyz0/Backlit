@@ -141,9 +141,12 @@ import XCTest
             try String(contentsOf:root.appendingPathComponent("Sources/Backlit/"+name),encoding:.utf8)
         }
         let model = try source("AppModel.swift")
-        XCTAssertTrue(model.contains("let nextPause = FramePausePolicy.message(systemSleeping: systemSleeping"))
+        XCTAssertTrue(model.contains("let nextPause = framePause(for: mode, allowClosed: allowClosed, displayPaused: nativeDisplayPaused)"))
+        XCTAssertTrue(model.contains("framePause(for: command.mode ?? mode, allowClosed: allowClosed,"))
+        XCTAssertTrue(model.contains("return FramePausePolicy.message(systemSleeping: systemSleeping"))
         XCTAssertTrue(model.contains("locked: cachedLocked, lowPower: lowPower)"))
-        XCTAssertTrue(model.contains("let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled"))
+        XCTAssertTrue(model.contains("self.readLowPowerMode = (demo ? lowPowerForTests : nil) ?? { ProcessInfo.processInfo.isLowPowerModeEnabled }"))
+        XCTAssertTrue(model.contains("let lowPower = readLowPowerMode()"))
         XCTAssertTrue(try source("HomeBridge.swift").contains("case .ready: self?.onStatus?(Self.readyStatus(lan: lan))"))
         XCTAssertTrue(try source("TypingInput.swift").contains("status=Self.readyStatus"))
     }

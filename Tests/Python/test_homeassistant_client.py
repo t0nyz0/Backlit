@@ -21,6 +21,8 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
                 return web.json_response({"error": "unauthorized"}, status=401)
             if request.method == "POST":
                 values = await request.json()
+                if self.state.get("reject_paused"):
+                    return web.json_response({"code": "PAUSED", "error": "private fixture text"}, status=400)
                 self.calls.append(values)
                 self.state.update(values)
             return web.json_response(self.state)
@@ -51,6 +53,22 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(api.BacklitAuthError):
             await client.control(enabled=False)
         self.assertEqual(self.calls, [])
+
+    async def test_paused_target_rejected_before_mutation(self):
+        client = api.BacklitClient(self.session, self.host, "fixture-key")
+        self.state.update(effect="Battery", reject_paused=True)
+        with self.assertRaisesRegex(ValueError, "paused") as raised:
+            await client.control(enabled=True, effect="System Activity")
+        self.assertNotIn("private fixture text", str(raised.exception))
+        self.assertEqual(self.state["effect"], "Battery")
+        self.assertEqual(self.calls, [])
+
+    async def test_paused_response_is_distinct_from_preview(self):
+        client = api.BacklitClient(self.session, self.host, "fixture-key")
+        self.state.update(controlling=False, paused="Paused in Low Power Mode")
+        with self.assertRaisesRegex(ValueError, "paused") as raised:
+            await client.control(enabled=True)
+        self.assertNotIn("preview", str(raised.exception))
 
     async def test_preview_is_not_reported_as_physical_control(self):
         self.state["controlling"] = False

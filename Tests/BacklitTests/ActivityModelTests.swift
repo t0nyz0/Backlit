@@ -173,7 +173,7 @@ final class ActivityModelTests: XCTestCase {
         fixture { model, probe, _ in
             let region = Locale(identifier: "en_US")
             let preview = MenuLidPreview(presentation: model.presentation, language: .english,
-                                         formattingLocale: region, activity: true)
+                                         formattingLocale: region)
             model.activityMetric = .network
             for (level, expected) in [(0.0149, "1"), (0.0151, "2"), (0.0032, "0.32")] {
                 probe.next = .init(utilization: level)
@@ -281,5 +281,158 @@ final class ActivityModelTests: XCTestCase {
         XCTAssertEqual(applied.last, 0)
         XCTAssertEqual(model.activityState, .idle)
         XCTAssertEqual(probe.samples.count, 4)
+    }
+
+
+    @MainActor func testReviewRegressionReopenAfterLidOnlyPause() {
+        fixture { model, probe, _ in
+            model.activityMetric = .network
+            model.keepClosed = false
+            probe.next = .init(utilization: 0.54)
+            _ = model.effectOutput(at: 1)
+            model.setPreviewInputSession(lidClosed: true, screenAsleep: false)
+            _ = model.effectOutput(at: 2)
+            XCTAssertEqual(probe.samples.count, 1, "Do not sample while lid-only output is paused")
+            model.setPreviewInputSession(lidClosed: false, screenAsleep: false)
+            probe.next = nil
+            XCTAssertEqual(model.effectOutput(at: 2.1), 0, "Begin a fresh interval when reopening")
+        }
+    }
+
+    @MainActor func testReviewRegressionReturnToSteadyPreview() {
+        fixture { model, probe, _ in
+            model.brightness = 0.5051
+            probe.next = .init(utilization: 0.5049)
+            model.tick()
+            model.mode = .steady
+            model.tick()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.18))
+            model.tick()
+            XCTAssertEqual(model.logoStatus.level, 0.5051)
+            XCTAssertEqual(Effects.percent(model.presentation.level), Effects.percent(model.logoStatus.level))
+        }
+    }
+
+    @MainActor func testReviewRegressionActivityTooltip() {
+        let status = LogoStatus(requested: 0.00317, hardwareEnabled: true, controlling: true, lidClosed: false, preview: false)
+        XCTAssertFalse(status.detail.hasPrefix("0%"), "0.317% is positive and matters to the user")
+    }
+    @MainActor func testReviewRegressionTinyActivityLevel() {
+        fixture { model, probe, _ in
+            model.activityMetric = .network
+            model.activityScale = .twoPointFiveGigabit
+            probe.next = .init(utilization: 0.00004, downloadMbps: 0.1, uploadMbps: 0)
+            _ = model.effectOutput(at: 1)
+            let positive = model.formattedActivityLevel
+            probe.next = .init(utilization: 0, downloadMbps: 0, uploadMbps: 0)
+            _ = model.effectOutput(at: 2)
+            XCTAssertNotEqual(positive, model.formattedActivityLevel)
+        }
+    }
+    @MainActor func testActivityPresentationUsesOneRegionalPercentageAcrossSurfaces() {
+        fixture { model, probe, _ in
+            for (region, decimal) in [("de_DE", ","), ("en_US", ".")] {
+                let locale = Locale(identifier: region)
+                for (level, value) in [(0.00317, "0\(decimal)32"), (0.00004, "<0\(decimal)01"),
+                                       (0.0001, "0\(decimal)01"), (0.0, "0"), (1.0, "100")] {
+                    let detail = LogoStatus(requested: level, hardwareEnabled: true, controlling: true,
+                                            lidClosed: false, preview: false, locale: locale).detail
+                    XCTAssertEqual(detail, "\(value)% requested · hardware enabled")
+                    model.presentation.level = level
+                    XCTAssertEqual(model.presentation.percentValue(locale: locale), value)
+                    let label = LogoPercentage.format(level, locale: locale, includeSign: true)
+                    XCTAssertTrue(label.contains(value))
+                    XCTAssertTrue(Localization.text(detail, language: .german).contains(value))
+                }
+            }
+        }
+    }
+
+    @MainActor func testAuthorizedClosedLidLightingKeepsSamplingWhenDisplaySleeps() {
+        fixture { model, probe, _ in
+            model.keepClosed = true
+            model.setPreviewInputSession(lidClosed: true, screenAsleep: true)
+            XCTAssertEqual(model.effectOutput(at: 1), 0.61)
+            XCTAssertEqual(probe.samples.count, 1)
+            model.keepClosed = false
+            XCTAssertEqual(model.effectOutput(at: 2), 0)
+            XCTAssertEqual(probe.samples.count, 1)
+            model.setPreviewInputSession(lidClosed: false, screenAsleep: false)
+        }
+    }
+
+    @MainActor func testOpeningPreviewSynchronizesWithoutNewReadAndRespectsLock() {
+        fixture { model, probe, _ in
+            probe.next = .init(utilization: 1)
+            model.tick()
+            XCTAssertEqual(model.presentation.level, 1)
+            model.isPreviewVisible = { false }
+            model.enabled = false
+            model.tick()
+            XCTAssertEqual(model.presentation.level, 1)
+            let count = probe.samples.count
+            model.setPreviewInputSession(lidClosed: false, locked: true, screenAsleep: false)
+            model.previewWillAppear()
+            XCTAssertEqual(model.presentation.level, 1)
+            model.setPreviewInputSession(lidClosed: false, screenAsleep: false)
+            model.previewWillAppear()
+            XCTAssertEqual(model.presentation.level, 0)
+            XCTAssertEqual(probe.samples.count, count)
+        }
+    }
+
+    @MainActor func testReviewRegressionPowerObservation() {
+        let name = "local.backlit.test.review." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        var actual = false
+        var reads = 0
+        let probe = Probe()
+        let model = AppModel(demo: true, defaults: defaults, hardwareRestore: {},
+            hardwareApply: { value, _ in actual = value > 0; return .applied },
+            recoveryEnvironment: .init(hardwareAvailable: { true }, logoNeedsRecovery: { false },
+                lidNeedsRecovery: { false }, repairLid: { _ in XCTFail() }),
+            readLogoEnabledForTests: { reads += 1; return actual }, displayPauseForTests: { false }, activitySampler: probe)
+        defer { XCTAssertTrue(model.prepareQuit(reason: .systemSessionEnd)) }
+        model.controlWanted = true
+        model.mode = .activity
+        probe.next = nil
+        model.tick()
+        model.activityMetric = .memory
+        probe.next = .init(utilization: 0.5)
+        model.tick()
+        XCTAssertTrue(actual)
+        XCTAssertEqual(model.logoStatus.level, 0.5)
+        XCTAssertEqual(model.agentLightState().hardwareEnabled, true)
+        let afterRise = reads
+        model.tick()
+        XCTAssertEqual(reads, afterRise, "Do not poll the device on every animation frame")
+        probe.next = .init(utilization: 0)
+        model.activityMetric = .network
+        model.tick()
+        XCTAssertFalse(actual)
+        XCTAssertEqual(model.agentLightState().hardwareEnabled, false)
+        XCTAssertEqual(reads, afterRise + 1)
+
+        model.mode = .steady
+        model.brightness = 0.5
+        model.tick()
+        XCTAssertTrue(actual)
+        let beforeSteadyChanges = reads
+        model.brightness = 0
+        model.tick()
+        XCTAssertFalse(actual)
+        XCTAssertEqual(model.agentLightState().hardwareEnabled, false)
+        XCTAssertEqual(model.presentation.level, 0)
+        model.brightness = 1.0 / 255
+        model.tick()
+        XCTAssertTrue(actual)
+        XCTAssertEqual(model.agentLightState().hardwareEnabled, true)
+        XCTAssertEqual(model.presentation.level, 1.0 / 255, accuracy: 0.000001)
+        XCTAssertEqual(model.presentation.percentValue(locale: Locale(identifier: "en_US")), "0.39")
+        XCTAssertNotEqual(model.formattedLogoPercent(model.brightness), model.formattedLogoPercent(0))
+        model.brightness = 0.5
+        model.tick()
+        XCTAssertEqual(reads, beforeSteadyChanges + 2)
     }
 }

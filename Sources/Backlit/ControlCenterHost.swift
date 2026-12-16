@@ -24,11 +24,22 @@ struct BacklitControlPublication {
 /// The standard ad-hoc build excludes this publisher and the extension.
 @available(macOS 26.0, *)
 @MainActor final class BacklitControlHost {
-    static let shared = BacklitControlHost()
+    static let shared = BacklitControlHost(snapshotURL: {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: BacklitControlState.groupIdentifier)?
+            .appendingPathComponent(BacklitControlState.filename)
+    }, reload: { ControlCenter.shared.reloadControls(ofKind: BacklitControlState.kind) })
+
+    private let snapshotURL: () -> URL?
+    private let reload: () -> Void
     private weak var model: AppModel?
     private var timer: Timer?
     private var observation: AnyCancellable?
     private var publication = BacklitControlPublication()
+
+    init(snapshotURL: @escaping () -> URL?, reload: @escaping () -> Void) {
+        self.snapshotURL = snapshotURL
+        self.reload = reload
+    }
 
     func start(model: AppModel) {
         guard !model.demo else { return }
@@ -51,14 +62,14 @@ struct BacklitControlPublication {
     }
 
     func stop() {
-        timer?.invalidate(); timer = nil
+        // Only a registered host owns cleanup. Preview processes never subscribe.
+        guard observation != nil else { return }
         observation = nil
+        timer?.invalidate(); timer = nil
         BacklitControlBridge.setPower = nil
         model = nil; publication = BacklitControlPublication()
-        if let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: BacklitControlState.groupIdentifier) {
-            try? FileManager.default.removeItem(at: container.appendingPathComponent(BacklitControlState.filename))
-        }
-        ControlCenter.shared.reloadControls(ofKind: BacklitControlState.kind)
+        if let file = snapshotURL() { try? FileManager.default.removeItem(at: file) }
+        reload()
     }
 
     func publish(forceReload: Bool = false, heartbeat: Bool = false) {
@@ -67,14 +78,12 @@ struct BacklitControlPublication {
         let sample = BacklitControlSnapshot(requestedEnabled: value.requested,
             effectiveOutput: value.effective, available: value.available, observedAt: Date())
         do {
-            let reload = try publication.publish(sample, forceReload: forceReload, heartbeat: heartbeat) { snapshot in
-                guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: BacklitControlState.groupIdentifier) else {
-                    throw BacklitControlError.unavailable
-                }
+            let needsReload = try publication.publish(sample, forceReload: forceReload, heartbeat: heartbeat) { snapshot in
+                guard let file = snapshotURL() else { throw BacklitControlError.unavailable }
                 let data = try JSONEncoder().encode(snapshot)
-                try data.write(to: container.appendingPathComponent(BacklitControlState.filename), options: .atomic)
+                try data.write(to: file, options: .atomic)
             }
-            if reload { ControlCenter.shared.reloadControls(ofKind: BacklitControlState.kind) }
+            if needsReload { reload() }
         } catch {
             // Do not publish successful-looking fallback state. Existing sample
             // is rejected after 60s when queried. WidgetKit may retain a cached

@@ -62,11 +62,38 @@ final class IndependentLogoSource {
     }
     private var retryAt: Double?
     private var retried = false
+    // CPU and Network may install a temporary dark curve while measuring.
+    // Remember the last *observed* owned baseline across that zero curve,
+    // but never retain evidence across an explicit Off.
+    private var confirmedNits: Double?
+
+    func discardBaseline() {
+        confirmedNits = nil
+        retryAt = nil
+    }
+
+    // Once the observed baseline moves, a later dip may be an ambient
+    // limit. A fractional fade must not re-arm a retry on that dip.
+    func observeBaseline(_ nits: Double?) {
+        guard installed, let nits else { return }
+        func matches(_ value: Double) -> Bool {
+            abs(nits - value) <= max(0.001, value * 0.000001)
+        }
+        let current = expected[0][1]
+        if current > 0 && matches(current) {
+            confirmedNits = current
+        } else if let previous = confirmedNits, !matches(previous) {
+            confirmedNits = nil
+        }
+    }
 
     /// A just-installed curve can take more than a second to settle. Permit
     /// one more guarded refresh per installed curve, without rewriting it.
-    func shouldRetryRefresh(shortfall: Bool, now: () -> Double) throws -> Bool {
-        guard shortfall, installed, !retried else { retryAt = nil; return false }
+    func shouldRetryRefresh(shortfall: Bool, activeSourceNits: Double?, now: () -> Double) throws -> Bool {
+        observeBaseline(activeSourceNits)
+        let stillOnPreviousCurve = activeSourceNits != nil &&
+            confirmedNits.map { $0 < expected[0][1] * 0.99 } == true
+        guard shortfall || stillOnPreviousCurve, installed, !retried else { retryAt = nil; return false }
         let time = now()
         guard time.isFinite, time >= 0 else { throw RuntimeServices.failure("The logo output deadline is unavailable.") }
         guard let retryAt else { self.retryAt = time + 1.5; return false }

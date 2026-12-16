@@ -121,7 +121,7 @@ open -n dist/Backlit.app --args --preview
 
 The [GitHub Actions workflow](https://github.com/t0nyz0/Backlit/actions) runs tests, privacy checks, and an optimized build. Its ad-hoc artifacts are for CI testing, not public downloads. For Control Center, use the signed and notarized ZIP or DMG from the [latest GitHub release](https://github.com/t0nyz0/Backlit/releases/latest). The release also includes source, the optional Stream Deck add-on, build details, and SHA-256 checksums. [Contributing](../.github/CONTRIBUTING.md) covers local packaging and tests.
 
-Backlit **0.2.15** supports sixteen interface languages. Choose System Default or a language in Settings. Your Mac’s regional number formatting stays independent. [Interface language behavior](LOCALIZATION.md).
+Backlit **0.2.16** supports sixteen interface languages. Choose System Default or a language in Settings. Your Mac’s regional number formatting stays independent. [Interface language behavior](LOCALIZATION.md).
 
 [Latest Backlit release](https://github.com/t0nyz0/Backlit/releases/latest) · [Download counts and refresh details](downloads/README.md) · [View all releases](https://github.com/t0nyz0/Backlit/releases) · [License](../LICENSE)
 

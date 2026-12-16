@@ -1,5 +1,20 @@
 import Foundation
 
+/// Keep small, nonzero requests distinct from Off. Whole values follow the
+/// existing round-to-nearest convention, including half-percentage ties.
+enum LogoPercentage {
+    static func format(_ level: Double, locale: Locale, includeSign: Bool = false) -> String {
+        let value = Effects.clamp(level)
+        let tiny = value > 0 && value < 0.0001
+        let prefix = tiny ? "<" : ""
+        let fraction = value < 0.01 ? (tiny ? 0.0001 : value) : Double(Effects.percent(value)) / 100
+        if includeSign {
+            return prefix + fraction.formatted(.percent.precision(.fractionLength(0...2)).locale(locale))
+        }
+        return prefix + (fraction * 100).formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+    }
+}
+
 /// Reports hardware-disabled separately from the requested effect level.
 /// A confirmed mapping/enable flag does not measure emitted light or nits.
 struct LogoStatus: Equatable {
@@ -8,12 +23,17 @@ struct LogoStatus: Equatable {
     let statusLabel: String?
     let isUnavailable: Bool
 
-    init(requested: Double, hardwareEnabled: Bool?, controlling: Bool, lidClosed: Bool, preview: Bool) {
+    init(requested: Double, hardwareEnabled: Bool?, controlling: Bool, lidClosed: Bool, preview: Bool,
+         locale: Locale = .autoupdatingCurrent) {
+        func percent(_ value: Double) -> String {
+            if value > 0 && value < 0.01 { return LogoPercentage.format(value, locale: locale) }
+            return String(Effects.percent(value))
+        }
         isUnavailable = !preview && hardwareEnabled != false && (!controlling || hardwareEnabled == nil)
         if preview {
             statusLabel = "Preview only"
             level = Effects.clamp(requested)
-            detail = "Preview · \(Effects.percent(level))% requested"
+            detail = "Preview · \(percent(level))% requested"
         } else if hardwareEnabled == false {
             statusLabel = lidClosed ? "Off · lid closed" : "Off"
             level = 0
@@ -25,11 +45,11 @@ struct LogoStatus: Equatable {
         } else if hardwareEnabled == nil {
             statusLabel = "State unavailable"
             level = 0
-            detail = "Logo state unavailable · \(Effects.percent(requested))% requested"
+            detail = "Logo state unavailable · \(percent(requested))% requested"
         } else {
             statusLabel = nil
             level = Effects.clamp(requested)
-            detail = "\(Effects.percent(level))% requested · hardware enabled"
+            detail = "\(percent(level))% requested · hardware enabled"
         }
     }
 }

@@ -217,6 +217,8 @@ final class FadeRuntime: FadeEffectSession {
                 guard fresh.permitsOpenKeyboardRestore else { throw FadeSessionInterruption.lifecycle }
                 let current = hardware.currentMapping()
                 sourcePlan = try source.plan(sourceLevel, current: current)
+                // Off may arrive while a measuring frame already owns a zero curve.
+                if sourceLevel == 0 { source.discardBaseline() }
                 // A refresh can reset the factor to full. Never arm a new positive
                 // ceiling on a dark frame. Retain an already matching ceiling for
                 // the next beat or touch. Explicit Off still installs a zero curve.
@@ -229,7 +231,8 @@ final class FadeRuntime: FadeEffectSession {
                 if sourcePlan != nil { return true }
             }
             let next = try effect.plan(target, frameInterval: frameInterval, openSourceLevel: openSourceLevel)
-            if let source, try source.shouldRetryRefresh(shortfall: next.sourceBelowTarget, now: hardware.uptime) {
+            if let source, try source.shouldRetryRefresh(shortfall: next.sourceBelowTarget,
+                                                     activeSourceNits: next.activeSourceNits, now: hardware.uptime) {
                 retryRefresh = true
                 return true
             }
@@ -255,6 +258,7 @@ final class FadeRuntime: FadeEffectSession {
                         // Never use the pre-mapping sample for the effect plan.
                         guard hardware.currentContext() == current else { throw FadeSessionInterruption.lifecycle }
                         let freshPlan = try effect.plan(target, frameInterval: frameInterval, openSourceLevel: openSourceLevel)
+                        source.observeBaseline(freshPlan.activeSourceNits)
                         try effect.execute(freshPlan)
                         result = freshPlan.result
                     } else if let plan {

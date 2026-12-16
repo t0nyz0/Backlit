@@ -24,6 +24,13 @@ class BacklitClient:
         async with self.session.request(method, self.host + endpoint, headers={"Authorization": "Bearer " + self.token}, json=payload, timeout=aiohttp.ClientTimeout(total=5), allow_redirects=False) as response:
             if response.status in (401, 403):
                 raise BacklitAuthError("The Backlit pairing key was rejected")
+            if response.status == 400 and method == "POST":
+                try:
+                    failure = await response.json()
+                except (aiohttp.ContentTypeError, ValueError):
+                    failure = None
+                if isinstance(failure, dict) and failure.get("code") == "PAUSED":
+                    raise ValueError("Backlit is paused. Check power and display settings on the Mac before retrying.")
             if response.status != 200:
                 raise ValueError(f"Backlit returned HTTP {response.status}")
             data = await response.json()
@@ -36,6 +43,8 @@ class BacklitClient:
 
     async def control(self, **values: Any) -> dict[str, Any]:
         data = await self.request("POST", "/v1/light", values)
+        if data.get("paused"):
+            raise ValueError("Backlit paused the light. Check power and display settings on the Mac.")
         if not data["controlling"]:
             raise ValueError("Backlit is in preview and is not controlling the logo. Open Backlit on the Mac and restore its light if it shows a recovery message")
         return data

@@ -61,8 +61,7 @@ struct ExternalControlContext {
         guard hardwareAvailable, controlWanted else {
             throw ExternalControlError(.hardwareUnavailable, "Open Backlit on a compatible Mac and connect its light first.")
         }
-        let offOnly = command.enabled == false && command.brightness == nil && command.mode == nil
-        if !offOnly {
+        if !command.isOffOnly {
             if let paused { throw ExternalControlError(.paused, paused) }
             guard controlling else { throw ExternalControlError(.hardwareUnavailable, "Backlit is waiting to control its light. Read status before retrying.") }
         }

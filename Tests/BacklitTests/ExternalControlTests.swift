@@ -11,6 +11,71 @@ final class ExternalControlTests: XCTestCase {
             XCTAssertEqual(($0 as? ExternalControlError)?.code,code,file:file,line:line)
         }
     }
+    @MainActor func testLowPowerBridgeRefusesPausedTargetWithoutSavingPartialChanges() throws {
+        let suite = "local.backlit.test.power-admission." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var lowPower = true
+        let model = AppModel(demo: true, defaults: defaults, hardwareRestore: {},
+            hardwareApply: { _, _ in .applied },
+            recoveryEnvironment: .init(hardwareAvailable: { true }, logoNeedsRecovery: { false },
+                lidNeedsRecovery: { false }, repairLid: { _ in XCTFail() }),
+            readLogoEnabledForTests: { true }, displayPauseForTests: { false },
+            lowPowerForTests: { lowPower })
+        defer {
+            model.bridgeEnabled = false
+            XCTAssertTrue(model.prepareQuit(reason: .systemSessionEnd))
+        }
+        model.controlWanted = true
+        model.mode = .battery
+        model.brightness = 0.35
+        model.tick()
+        model.bridgeEnabled = true
+        let control = try XCTUnwrap(model.bridge.command)
+        let update = LightCommand(enabled: true, brightness: 0.8, mode: .activity)
+        XCTAssertThrowsError(try control(update)) {
+            XCTAssertEqual(($0 as? ExternalControlError)?.code, .paused)
+        }
+        XCTAssertEqual(model.mode, .battery)
+        XCTAssertEqual(defaults.string(forKey: "mode"), GlowMode.battery.rawValue)
+        XCTAssertEqual(model.brightness, 0.35)
+        XCTAssertNil(model.pausedReason)
+        XCTAssertEqual(model.apiState()["controlling"] as? Bool, true)
+        try control(LightCommand(mode: .agents))
+        XCTAssertEqual(model.mode, .agents)
+        lowPower = false
+        model.setPreviewInputSession(lidClosed: false, screenAsleep: true)
+        model.tick()
+        XCTAssertNil(model.pausedReason)
+        XCTAssertThrowsError(try control(update)) {
+            XCTAssertEqual(($0 as? ExternalControlError)?.message, "Paused with your display")
+        }
+        XCTAssertEqual(model.mode, .agents)
+        XCTAssertEqual(model.brightness, 0.35)
+        try control(LightCommand(enabled: false))
+        XCTAssertFalse(model.enabled)
+        model.setPreviewInputSession(lidClosed: false, screenAsleep: false)
+        try control(update)
+        XCTAssertEqual(model.mode, .activity)
+        XCTAssertTrue(model.enabled)
+        XCTAssertEqual(model.brightness, 0.8)
+        XCTAssertEqual(model.apiState()["controlling"] as? Bool, true)
+        lowPower = true
+        XCTAssertThrowsError(try control(LightCommand(brightness: 0.15))) {
+            XCTAssertEqual(($0 as? ExternalControlError)?.code, .paused)
+        }
+        XCTAssertEqual(model.brightness, 0.8)
+        model.tick()
+        XCTAssertEqual(model.pausedReason, "Paused in Low Power Mode")
+        XCTAssertEqual(model.apiState()["controlling"] as? Bool, false)
+        try control(LightCommand(enabled: false))
+        XCTAssertFalse(model.enabled)
+        lowPower = false
+        model.tick()
+        XCTAssertNil(model.pausedReason)
+        XCTAssertEqual(model.apiState()["controlling"] as? Bool, true)
+    }
+
     func testTurningOnAnAlreadySelectedMusicModeRequiresPreviousLocalAuthorization() {
         var context = Self.ready; context.mode = .music; context.enabled = false
         rejects(context,LightCommand(enabled:true),.permissionRequired)

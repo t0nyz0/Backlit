@@ -39,6 +39,7 @@ final class ClosedLidEffect {
         // rise or exact endpoint. Command count alone cannot establish output.
         let result: FadeApplyResult
         let sourceBelowTarget: Bool
+        let activeSourceNits: Double?
         var hasWrites: Bool { !commands.isEmpty }
     }
     /// Capture one sample/time and run the same controller against an inert
@@ -55,10 +56,12 @@ final class ClosedLidEffect {
         // limits. Closed-lid sessions have no independently owned ceiling.
         var target = level
         var shortfall = false
+        var activeSourceNits: Double?
         var settling = false
         next.confirmedHold = nil
         if let ceiling = openSourceLevel, ceiling > 0, level > 0,
            let sample, case let .baseline(nits, _) = sample.source {
+            if sample.positiveSourceObserved { activeSourceNits = nits }
             let intended = ceiling * 1000
             if nits > intended * 1.01 {
                 target = level * (intended / nits)
@@ -83,7 +86,7 @@ final class ClosedLidEffect {
         let frame = try next.apply(target)
         let result: FadeApplyResult = (shortfall || settling) && frame == .applied ? .waiting : frame
         return .init(owner:ObjectIdentifier(self),revision:revision,next:next,commands:commands,result:result,
-                     sourceBelowTarget:shortfall)
+                     sourceBelowTarget:shortfall, activeSourceNits:activeSourceNits)
     }
     func execute(_ plan: Plan) throws {
         guard plan.owner == ObjectIdentifier(self), plan.revision == revision else {

@@ -25,10 +25,16 @@ import XCTest
             defer { window.close() }
             host.frame = NSRect(x: 0, y: 0, width: 156, height: 44)
             host.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
             RunLoop.current.run(until: Date().addingTimeInterval(0.03))
             for point in [NSPoint(x: 70, y: 22), NSPoint(x: 145, y: 22), NSPoint(x: 8, y: 22), NSPoint(x: 78, y: 5)] {
                 model.selectedPage = "another-page"
+                // Finish the selection redraw before the single click. A
+                // slow runner can otherwise hit a view being replaced.
+                RunLoop.current.run(until: Date().addingTimeInterval(0.01))
                 host.layoutSubtreeIfNeeded()
+                window.displayIfNeeded()
+                XCTAssertNotNil(host.hitTest(host.convert(point, from: nil)))
                 let down = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseDown, location: point,
                     modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
                     eventNumber: 1, clickCount: 1, pressure: 1))
@@ -41,7 +47,10 @@ import XCTest
                 window.sendEvent(down)
                 if let pending = NSApplication.shared.nextEvent(matching: .leftMouseUp,
                     until: Date(), inMode: .default, dequeue: true) { window.sendEvent(pending) }
-                RunLoop.current.run(until: Date().addingTimeInterval(0.03))
+                let deadline = Date().addingTimeInterval(0.5)
+                while model.selectedPage != id && Date() < deadline {
+                    RunLoop.current.run(until: Date().addingTimeInterval(0.01))
+                }
                 XCTAssertEqual(model.selectedPage, id, "\(title) must respond at blank/padded point \(point)")
             }
         }

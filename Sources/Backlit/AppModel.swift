@@ -18,11 +18,8 @@ enum MusicCapturePolicy {
 @MainActor final class LightPresentation: ObservableObject {
     @Published var level = 0.0
 
-    func percentValue(activity: Bool, locale: Locale) -> String {
-        if activity && level > 0 && level < 0.01 {
-            return (level * 100).formatted(.number.precision(.fractionLength(0...2)).locale(locale))
-        }
-        return Effects.percent(level).formatted(.number.locale(locale))
+    func percentValue(locale: Locale) -> String {
+        LogoPercentage.format(level, locale: locale)
     }
 }
 
@@ -147,7 +144,10 @@ enum MusicCapturePolicy {
     }
     let bridge = HomeBridge()
     @Published var mode: GlowMode = .battery { didSet { guard !isLoading else{return}; lastSourceSample = -Double.infinity; if mode == .battery {lastBatterySample = -Double.infinity}; save(); if mode != .music { stopAudio() } else if oldValue != .music { clearAudioFailure() }
-        if mode != oldValue { resetActivity() }
+        if mode != oldValue {
+            if mode == .activity || oldValue == .activity { logoObservation.requirePostApplySample() }
+            resetActivity()
+        }
         synchronizeTouch()
         batteryResponse.reset(); musicResponse.reset(); synchronizeTyping(); configureTimer(); requestFrame() } }
     @Published var enabled = true { didSet {
@@ -258,6 +258,9 @@ enum MusicCapturePolicy {
     }
     func formattedDecimal(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(1)).locale(formattingLocale))
+    }
+    func formattedLogoPercent(_ value: Double) -> String {
+        LogoPercentage.format(value, locale: formattingLocale, includeSign: true)
     }
     func formattedPercent(_ value: Double) -> String {
         (Double(Effects.percent(value)) / 100).formatted(.percent.precision(.fractionLength(0)).locale(formattingLocale))
@@ -394,6 +397,7 @@ enum MusicCapturePolicy {
     var recoveryClock: () -> Double = { ProcessInfo.processInfo.systemUptime }
     var automaticRecoveryPending: Bool { pendingLifecycleRecovery != nil }
     private let readDisplayPause: () -> Bool?
+    private let readLowPowerMode: () -> Bool
     private var nativeDisplayPaused = false
     private var lifecycleInterrupted: Bool { systemSleeping || screenSleeping || nativeDisplayPaused || cachedLocked || !consoleActive }
     private var tickCount = 0
@@ -401,6 +405,7 @@ enum MusicCapturePolicy {
     private var lastBatterySample = -Double.infinity
     private var lastAgentPrune = -Double.infinity
     private var lastPreviewSample = -Double.infinity
+    private var lastPreviewMode: GlowMode?
     private var timerInterval = 0.0
     private var framePending = false
     private var competingController: String?
@@ -414,7 +419,7 @@ enum MusicCapturePolicy {
     var logoStatus: LogoStatus {
         let hardwareEnabled = controlWanted ? logoObservation.confirmedEnabled : logoObservation.enabled
         return LogoStatus(requested: output, hardwareEnabled: hardwareEnabled,
-                          controlling: logoConnectionConfirmed, lidClosed: cachedLid, preview: demo && hardwareApply == nil)
+                          controlling: logoConnectionConfirmed, lidClosed: cachedLid, preview: demo && hardwareApply == nil, locale: formattingLocale)
     }
     private var cachedLid = false
     private var cachedLocked = false
@@ -538,8 +543,10 @@ enum MusicCapturePolicy {
          recoveryEnvironment: LightRecoveryEnvironment? = nil, touchSources injectedTouchSources: [TouchSource]? = nil,
          startupLogoProbeForTests: (() -> Bool)? = nil, startupProbeClock: (() -> Double)? = nil,
          readLogoEnabledForTests: (() -> Bool?)? = nil, displayPauseForTests: (() -> Bool?)? = nil,
+         lowPowerForTests: (() -> Bool)? = nil,
          activitySampler: any ActivitySampling = SystemActivitySampler()) {
         self.activitySampler = activitySampler
+        self.readLowPowerMode = (demo ? lowPowerForTests : nil) ?? { ProcessInfo.processInfo.isLowPowerModeEnabled }
         self.readDisplayPause = demo ? (displayPauseForTests ?? { false }) : {
             guard let state = FadeSafetySnapshot.read(lid: false, sleepCycle: nil) else { return nil }
             return state.locked || state.sleeping
@@ -842,24 +849,17 @@ enum MusicCapturePolicy {
         guard lifecycleAllowsFrames else { return }
         // A remembered choice can prepare ownership while closed; the helper
         // itself still waits for fresh safety checks and its original deadline.
-        let allowClosed = cachedLid && (keepClosed || (lidRequested && lidIntentController.intent?.blocked == false && !cachedLocked))
+        let allowClosed = frameAllowsClosedLid
         // Sampling the lock only once per second leaves a window for an animated
         // frame to run after native sleep. This check can only inhibit a frame.
         // The actual lid state, owner and safety generation are still required
         // by the fade guard. An unreadable sample cannot end an observed pause.
-        let earlyPause = !allowClosed && !cachedLid && (controlWanted || nativeDisplayPaused)
-            && (readDisplayPause() ?? nativeDisplayPaused)
+        let earlyPause = observedDisplayPause(allowClosed: allowClosed)
         if earlyPause != nativeDisplayPaused {
             nativeDisplayPaused = earlyPause
             logoObservation.lifecycleTransition(resuming: !earlyPause)
         }
-        let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-        let nextPause = FramePausePolicy.message(systemSleeping: systemSleeping,
-            competingController: competingController, consoleActive: consoleActive,
-            criticalThermal: ProcessInfo.processInfo.thermalState == .critical,
-            liveHardware: !demo || hardwareApply != nil, mode: mode, allowClosed: allowClosed,
-            screenSleeping: screenSleeping || nativeDisplayPaused, locked: cachedLocked, lowPower: lowPower)
-            ?? (nativeDisplayPaused ? "Paused with your display" : nil)
+        let nextPause = framePause(for: mode, allowClosed: allowClosed, displayPaused: nativeDisplayPaused)
         if pausedReason != nextPause {
             pausedReason = nextPause
         }
@@ -868,6 +868,11 @@ enum MusicCapturePolicy {
         synchronizeTyping()
         if nextPause != nil && touchDown { touch.reset() }
         let nextOutput = effectOutput(at: now)
+        // A pre-apply observation still describes the previous frame when
+        // two applied frames cross zero without an intervening wait.
+        if mode == .activity || mode == .steady, (output > 0) != (nextOutput > 0) {
+            logoObservation.requirePostApplySample()
+        }
         output = nextOutput
         // Capture pauses independently of hardware ownership: losing the
         // device must not keep audio active after display sleep or lock.
@@ -920,16 +925,7 @@ enum MusicCapturePolicy {
            LogoDevice.AcquisitionNotReady.allCases.contains(where: { $0.localizedDescription == notice }) {
             self.notice = nil
         }
-        let presentedOutput = logoStatus.level
-        // A small activity delta can cross a visible rounding boundary.
-        // Use the confirmed output for every changed reading, including zero.
-        let refreshPreview = mode == .activity
-            ? presentation.level != presentedOutput
-            : now - lastPreviewSample >= 0.1 && abs(presentation.level - presentedOutput) > 0.005
-        if visualUpdatesAllowed && (isPreviewVisible?() != false) && refreshPreview {
-            presentation.level = presentedOutput
-            lastPreviewSample = now
-        }
+        if isPreviewVisible?() != false { refreshPreview(at: now) }
         synchronizeTouch(); synchronizeTyping()
         synchronizeLidIntent()
         // Capture starts only after ownership and the first output request
@@ -937,6 +933,47 @@ enum MusicCapturePolicy {
         synchronizeMusicCapture()
         configureTimer()
     }
+    /// Reopening a view must not wait for the next hardware tick or
+    /// perform a new sample. Only publish already observed output.
+    func previewWillAppear() {
+        refreshPreview(at: ProcessInfo.processInfo.systemUptime, opening: true)
+    }
+
+    private func refreshPreview(at now: TimeInterval, opening: Bool = false) {
+        guard visualUpdatesAllowed else { return }
+        let level = logoStatus.level
+        let changedMode = lastPreviewMode != mode
+        lastPreviewMode = mode
+        let previous = presentation.level
+        guard previous != level else { return }
+        if !opening && !changedMode && mode != .activity && mode != .steady {
+            guard now - lastPreviewSample >= 0.1,
+                  min(previous, level) < 0.01 || abs(previous - level) > 0.005 ||
+                  Effects.percent(previous) != Effects.percent(level) else { return }
+        }
+        presentation.level = level
+        lastPreviewSample = now
+    }
+
+    private var frameAllowsClosedLid: Bool {
+        cachedLid && (keepClosed || (lidRequested && lidIntentController.intent?.blocked == false && !cachedLocked))
+    }
+
+    private func observedDisplayPause(allowClosed: Bool) -> Bool {
+        !allowClosed && !cachedLid && (controlWanted || nativeDisplayPaused)
+            && (readDisplayPause() ?? nativeDisplayPaused)
+    }
+
+    private func framePause(for target: GlowMode, allowClosed: Bool, displayPaused: Bool) -> String? {
+        let lowPower = readLowPowerMode()
+        return FramePausePolicy.message(systemSleeping: systemSleeping,
+            competingController: competingController, consoleActive: consoleActive,
+            criticalThermal: ProcessInfo.processInfo.thermalState == .critical,
+            liveHardware: !demo || hardwareApply != nil, mode: target, allowClosed: allowClosed,
+            screenSleeping: screenSleeping || displayPaused, locked: cachedLocked, lowPower: lowPower)
+            ?? (displayPaused ? "Paused with your display" : nil)
+    }
+
     private func retryStartupLogoIfNeeded() {
         guard var probe = startupLogoProbe else { return }
         guard enabled, !controlling, !controlOffPending, watcher == nil, !keepClosed,
@@ -983,7 +1020,8 @@ enum MusicCapturePolicy {
     private func activityOutput(at now: TimeInterval) -> Double {
         guard enabled, pausedReason == nil, lifecycleAllowsFrames, demo || controlWanted,
               !automaticRecoveryPending, !reconnecting, !systemSleeping, consoleActive,
-              !cachedLocked, !nativeDisplayPaused, !screenSleeping || (keepClosed && cachedLid),
+              !cachedLocked, !nativeDisplayPaused, !cachedLid || keepClosed,
+              !screenSleeping || (keepClosed && cachedLid),
               lidIntentController.intent?.blocked != true, now.isFinite else {
             resetActivity()
             return 0
@@ -1228,6 +1266,15 @@ enum MusicCapturePolicy {
         // Legacy links/Home Assistant may save a manual level while automatic output is
         // active. Agents get an explicit automatic-brightness error instead.
         try externalControlContext.validate(command,rejectAutomaticBrightness:agent)
+        // The current mode may be exempt (Battery or Agents). Decline a
+        // paused target before saving any part of an external command.
+        if !command.isOffOnly, !demo || hardwareApply != nil {
+            let allowClosed = frameAllowsClosedLid
+            if let reason = framePause(for: command.mode ?? mode, allowClosed: allowClosed,
+                                       displayPaused: observedDisplayPause(allowClosed: allowClosed)) {
+                throw ExternalControlError(.paused, reason)
+            }
+        }
         let changed = command.mode.map { $0 != mode } == true ||
             command.brightness.map { $0 != brightness } == true || command.enabled.map { $0 != enabled } == true
         guard changed else { return }

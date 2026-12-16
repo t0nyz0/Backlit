@@ -4,6 +4,48 @@ import XCTest
 
 final class ControlCenterStateTests: XCTestCase {
     let now = Date(timeIntervalSince1970: 1_000)
+    @MainActor func testOnlyRegisteredPublisherCleansUpAndOnlyOnce() throws {
+        guard #available(macOS 26.0, *) else { throw XCTSkip("Control Center host requires macOS 26") }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let suite = "local.backlit.test.controlcenter." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let savedHandler = BacklitControlBridge.setPower
+        defer {
+            BacklitControlBridge.setPower = savedHandler
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: file)
+        }
+        var reloads = 0
+        let host = BacklitControlHost(snapshotURL: { file }, reload: { reloads += 1 })
+        defer { host.stop() }
+        let sentinel = Data("another publisher".utf8)
+        try sentinel.write(to: file)
+        BacklitControlBridge.setPower = { _ in XCTFail("Unexpected power request") }
+
+        host.stop()
+        let preview = AppModel(demo: true, defaults: defaults)
+        host.start(model: preview)
+        host.stop()
+        XCTAssertEqual(try Data(contentsOf: file), sentinel)
+        XCTAssertNotNil(BacklitControlBridge.setPower)
+        XCTAssertEqual(reloads, 0)
+
+        // Register the publisher only. Never start the model or perform an intent.
+        let model = AppModel(demo: false, defaults: defaults)
+        host.start(model: model)
+        XCTAssertNotEqual(try Data(contentsOf: file), sentinel)
+        XCTAssertEqual(reloads, 1)
+        host.stop()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertNil(BacklitControlBridge.setPower)
+        XCTAssertEqual(reloads, 2)
+
+        try sentinel.write(to: file)
+        host.stop()
+        XCTAssertEqual(try Data(contentsOf: file), sentinel)
+        XCTAssertEqual(reloads, 2)
+    }
+
     @MainActor func testNativeIntentAndSnapshotRoundTripRejectsStaleAndStoppedHost() async throws {
         guard #available(macOS 27.0, *) else { throw XCTSkip("Native Backlit intent requires macOS 27") }
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

@@ -24,14 +24,23 @@ struct SystemActivitySampler {
     struct Traffic: Equatable {
         let received: UInt64
         let sent: UInt64
+        let name: String
+        let lastChange: Int64
     }
+
+    typealias NetworkSample = (time: TimeInterval, interfaces: [UInt16: Traffic])
 
     enum Counters {
         case cpu(user: UInt32, system: UInt32, idle: UInt32, nice: UInt32)
         case network([UInt16: Traffic])
     }
 
+    private let networkSample: () -> NetworkSample?
     private var previous: (time: TimeInterval, counters: Counters)?
+
+    init(networkSample: @escaping () -> NetworkSample? = SystemActivitySampler.readNetwork) {
+        self.networkSample = networkSample
+    }
 
     mutating func reset() { previous = nil }
 
@@ -43,7 +52,13 @@ struct SystemActivitySampler {
         case .cpu:
             return update(Self.readCPU(), now: now, networkScaleMbps: networkScaleMbps)
         case .network:
-            return update(Self.readNetwork().map(Counters.network), now: now, networkScaleMbps: networkScaleMbps)
+            // The frame can start well before the counters are read. Use the
+            // snapshot's own uptime for the rate, keeping frame time for scheduling.
+            guard now.isFinite, let sample = networkSample() else {
+                reset()
+                return nil
+            }
+            return update(.network(sample.interfaces), now: sample.time, networkScaleMbps: networkScaleMbps)
         }
     }
 
@@ -70,8 +85,10 @@ struct SystemActivitySampler {
             guard networkScaleMbps.isFinite, networkScaleMbps > 0 else { return nil }
             var received = 0.0, sent = 0.0
             for (index, bytes) in interfaces {
-                // Reconnecting or replacing an adapter must never count its lifetime traffic.
-                guard let old = oldInterfaces[index], bytes.received >= old.received, bytes.sent >= old.sent else { continue }
+                // Indexes can be reused. A different adapter or a link reset
+                // starts a fresh baseline for just that interface.
+                guard let old = oldInterfaces[index], bytes.name == old.name, bytes.lastChange == old.lastChange,
+                      bytes.received >= old.received, bytes.sent >= old.sent else { continue }
                 received += Double(bytes.received - old.received)
                 sent += Double(bytes.sent - old.sent)
             }
@@ -128,7 +145,7 @@ struct SystemActivitySampler {
     }
 
     // Link-layer records provide 64-bit byte counters even on fast links.
-    static func readNetwork() -> [UInt16: Traffic]? {
+    static func readNetwork() -> NetworkSample? {
         var mib = [CTL_NET, PF_ROUTE, 0, AF_LINK, NET_RT_IFLIST2, 0]
         let count = u_int(mib.count)
         var size = 0
@@ -136,7 +153,9 @@ struct SystemActivitySampler {
         var buffer = Data(count: size)
         return buffer.withUnsafeMutableBytes { bytes in
             guard sysctl(&mib, count, bytes.baseAddress, &size, nil, 0) == 0, size <= bytes.count else { return nil }
-            return traffic(in: UnsafeRawBufferPointer(rebasing: bytes[..<size]))
+            let time = ProcessInfo.processInfo.systemUptime
+            guard let interfaces = traffic(in: UnsafeRawBufferPointer(rebasing: bytes[..<size])) else { return nil }
+            return (time, interfaces)
         }
     }
 
@@ -168,7 +187,12 @@ struct SystemActivitySampler {
             let name = bytes[start..<(start + nameLength)]
             guard name.count > 2, name.starts(with: "en".utf8),
                   name.dropFirst(2).allSatisfy({ (48...57).contains($0) }) else { continue }
-            counters[header.ifm_index] = Traffic(received: header.ifm_data.ifi_ibytes, sent: header.ifm_data.ifi_obytes)
+            let change = header.ifm_data.ifi_lastchange
+            counters[header.ifm_index] = Traffic(
+                received: header.ifm_data.ifi_ibytes, sent: header.ifm_data.ifi_obytes,
+                name: String(decoding: name, as: UTF8.self),
+                lastChange: Int64(change.tv_sec) * 1_000_000 + Int64(change.tv_usec)
+            )
         }
         return counters
     }

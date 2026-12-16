@@ -116,6 +116,7 @@ struct BridgeRequest {
 }
 
 struct LightCommand {
+    var isOffOnly: Bool { enabled == false && brightness == nil && mode == nil }
     var enabled: Bool?
     var brightness: Double?
     var mode: GlowMode?

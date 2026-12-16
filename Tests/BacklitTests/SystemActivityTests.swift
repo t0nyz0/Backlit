@@ -2,6 +2,12 @@ import Darwin
 import XCTest
 @testable import Backlit
 
+private extension SystemActivitySampler.Traffic {
+    init(received: UInt64, sent: UInt64, name: String = "en0") {
+        self.init(received: received, sent: sent, name: name, lastChange: 0)
+    }
+}
+
 final class SystemActivityTests: XCTestCase {
     private typealias Sampler = SystemActivitySampler
     private typealias Traffic = Sampler.Traffic
@@ -94,7 +100,8 @@ final class SystemActivityTests: XCTestCase {
         XCTAssertNil(sampler.update(.network([:]), now: 5, networkScaleMbps: 1))
     }
 
-    private func record(_ name: String, index: UInt16, flags: Int32 = IFF_UP | IFF_RUNNING) -> Data {
+    private func record(_ name: String, index: UInt16, flags: Int32 = IFF_UP | IFF_RUNNING,
+                        received: UInt64 = 10_000_000_000, changedAt: Int32 = 0) -> Data {
         var header = if_msghdr2()
         var link = sockaddr_dl()
         header.ifm_msglen = UInt16(MemoryLayout.size(ofValue: header) + MemoryLayout.size(ofValue: link))
@@ -104,7 +111,8 @@ final class SystemActivityTests: XCTestCase {
         header.ifm_addrs = RTA_IFP
         header.ifm_index = index
         header.ifm_data.ifi_type = UInt8(IFT_ETHER)
-        header.ifm_data.ifi_ibytes = 10_000_000_000
+        header.ifm_data.ifi_lastchange.tv_usec = changedAt
+        header.ifm_data.ifi_ibytes = received
         header.ifm_data.ifi_obytes = 50_000_000_000
         link.sdl_len = UInt8(MemoryLayout.size(ofValue: link))
         link.sdl_family = UInt8(AF_LINK)
@@ -120,8 +128,9 @@ final class SystemActivityTests: XCTestCase {
         }
         records += record("en5", index: 9, flags: IFF_UP)
         records += record("en6", index: 10, flags: IFF_RUNNING)
-        let expected = Traffic(received: 10_000_000_000, sent: 50_000_000_000)
-        XCTAssertEqual(records.withUnsafeBytes(Sampler.traffic), [7: expected, 8: expected])
+        let first = Traffic(received: 10_000_000_000, sent: 50_000_000_000, name: "en0")
+        let second = Traffic(received: 10_000_000_000, sent: 50_000_000_000, name: "en12")
+        XCTAssertEqual(records.withUnsafeBytes(Sampler.traffic), [7: first, 8: second])
     }
 
     func testLinkParserRejectsTruncatedRecordsAndOutOfBoundsNames() throws {
@@ -134,5 +143,48 @@ final class SystemActivityTests: XCTestCase {
         var bad = valid
         bad[MemoryLayout<if_msghdr2>.size + nameLength] = 255
         XCTAssertNil(bad.withUnsafeBytes(Sampler.traffic))
+    }
+
+    func testReviewRegressionNetworkInterfaceReplacement() throws {
+        let old = try XCTUnwrap(record("en0", index: 3).withUnsafeBytes(Sampler.traffic))
+        let fresh = try XCTUnwrap(record("en7", index: 3, received: 11_000_000_000).withUnsafeBytes(Sampler.traffic))
+        var sampler = Sampler()
+        _ = sampler.update(.network(old), now: 0, networkScaleMbps: 100)
+        let first = sampler.update(.network(fresh), now: 1, networkScaleMbps: 100)
+        XCTAssertEqual(first, ActivityReading(utilization: 0), "New adapter counters are a baseline, not a transfer")
+    }
+
+    func testReplacingOrReconnectingOneLinkPreservesTheOtherAndResumesNextInterval() throws {
+        for name in ["en0", "en7"] {
+            var sampler = Sampler()
+            let first = record("en0", index: 3) + record("en1", index: 4)
+            let changed: Int32 = name == "en0" ? 1 : 0
+            let second = record(name, index: 3, received: 11_000_000_000, changedAt: changed)
+                + record("en1", index: 4, received: 10_000_125_000)
+            let third = record(name, index: 3, received: 11_000_125_000, changedAt: changed)
+                + record("en1", index: 4, received: 10_000_250_000)
+            func reading(_ data: Data, at time: TimeInterval) throws -> ActivityReading? {
+                let counters = try XCTUnwrap(data.withUnsafeBytes(Sampler.traffic))
+                return sampler.update(.network(counters), now: time, networkScaleMbps: 10)
+            }
+            XCTAssertNil(try reading(first, at: 1))
+            XCTAssertEqual(try reading(second, at: 2), ActivityReading(utilization: 0.1, downloadMbps: 1))
+            XCTAssertEqual(try reading(third, at: 3), ActivityReading(utilization: 0.2, downloadMbps: 2))
+        }
+    }
+
+    func testNetworkUsesCounterReadTimeWhenFramesStallBeforeSampling() {
+        // 8 Mbps throughout, but the middle frame was delayed by 250 ms.
+        var time = 0.0
+        var sampler = Sampler(networkSample: {
+            (time, [3: Traffic(received: UInt64(time * 1_000_000), sent: 0)])
+        })
+        XCTAssertNil(sampler.sample(.network, now: 0, networkScaleMbps: 100))
+        time = 1.25
+        XCTAssertEqual(sampler.sample(.network, now: 1, networkScaleMbps: 100),
+                       ActivityReading(utilization: 0.08, downloadMbps: 8))
+        time = 2
+        XCTAssertEqual(sampler.sample(.network, now: 2, networkScaleMbps: 100),
+                       ActivityReading(utilization: 0.08, downloadMbps: 8))
     }
 }

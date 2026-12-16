@@ -124,6 +124,7 @@ if arguments.contains("--verify-hardware") {
     var lastIconStep = Int.min
     var lastTooltipUpdate = -Double.infinity
     var lastTooltipStatus = ""
+    var lastTooltipMode: GlowMode?
     let shortcuts = MacGlobalShortcuts()
     var quitObserver: NSObjectProtocol?
     var languageObserver: NSObjectProtocol?
@@ -204,8 +205,14 @@ if arguments.contains("--verify-hardware") {
         }
     }
     func showWindow() {
+        model.previewWillAppear()
         popover.performClose(nil); window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true)
         appIconVisibilityReconciler.request()
+    }
+    func windowDidChangeOcclusionState(_ notification: Notification) {
+        if window?.occlusionState.contains(.visible) == true && model.selectedPage == "light" {
+            model.previewWillAppear()
+        }
     }
     func applicationDidBecomeActive(_ notification: Notification) {
         model.refreshPreferredLanguages()
@@ -232,7 +239,11 @@ if arguments.contains("--verify-hardware") {
     @objc func toggleMenu() {
         if NSApp.currentEvent?.modifierFlags.contains(.option) == true {model.enabled.toggle();return}
         if popover.isShown {popover.performClose(nil)}
-        else if let button=status?.button {popover.show(relativeTo:button.bounds,of:button,preferredEdge:.minY);popover.contentViewController?.view.window?.makeKey()}
+        else if let button=status?.button {
+            model.previewWillAppear()
+            popover.show(relativeTo:button.bounds,of:button,preferredEdge:.minY)
+            popover.contentViewController?.view.window?.makeKey()
+        }
     }
     func updateMenuBarVisibility(_ visible: Bool) {
         if !visible { popover.performClose(nil) }
@@ -271,7 +282,10 @@ if arguments.contains("--verify-hardware") {
         }
         let now=ProcessInfo.processInfo.systemUptime
         let tooltip = "Backlit · \(model.l(model.mode.title)) · \(model.l(logoStatus.detail))"
-        if (indicatorChanged && (step <= 0 || previousStep <= 0)) || now-lastTooltipUpdate >= 1 {
+        let directChange = model.mode != lastTooltipMode || model.mode == .activity || model.mode == .steady
+        let stateChange = indicatorChanged && (step <= 0 || previousStep <= 0)
+        if stateChange || now-lastTooltipUpdate >= 1 || (directChange && tooltip != lastTooltipStatus) {
+            lastTooltipMode = model.mode
             lastTooltipStatus=tooltip;lastTooltipUpdate=now
             status?.button?.toolTip=tooltip
             status?.button?.setAccessibilityHelp(tooltip)

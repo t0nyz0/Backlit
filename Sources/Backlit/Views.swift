@@ -85,7 +85,7 @@ struct LogoPreview: View {
                 HStack { Text(model.l(model.mode.title)).font(.system(size:11,weight:.medium)); Spacer(); if model.demo {Text(model.l("Logo unchanged")).font(.system(size:10)).opacity(0.6)} }
             }.foregroundStyle(.white.opacity(0.85)).padding(18)
         }.frame(height:compact ? 210 : 234)
-            .accessibilityElement(children:.contain).accessibilityLabel(model.lf("{mode} brightness preview, {value} percent. {status}", arguments:["mode":model.l(model.mode.title),"value":presentation.percentValue(activity: model.mode == .activity, locale: model.formattingLocale),"status":model.l(model.logoConnectionConfirmed ? "Logo control enabled" : model.status)]))
+            .accessibilityElement(children:.contain).accessibilityLabel(model.lf("{mode} brightness preview, {value} percent. {status}", arguments:["mode":model.l(model.mode.title),"value":presentation.percentValue(locale: model.formattingLocale),"status":model.l(model.logoConnectionConfirmed ? "Logo control enabled" : model.status)]))
     }
 }
 
@@ -151,10 +151,10 @@ struct BatteryOutputReadout: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(model.formattedPercent(presentation.level))
+            Text(model.formattedLogoPercent(presentation.level))
                 .font(.system(size: compact ? 18 : 38, weight: .medium)).monospacedDigit()
                 .accessibilityLabel(model.l("Actual battery-driven logo output"))
-                .accessibilityValue(model.lf("{value} percent", arguments:["value":model.formattedInteger(Effects.percent(presentation.level))]))
+                .accessibilityValue(model.lf("{value} percent", arguments:["value":presentation.percentValue(locale: model.formattingLocale)]))
             Text(model.l("Matches battery charge when unplugged."))
                 .font(.system(size: compact ? 10 : 11)).foregroundStyle(.secondary)
         }
@@ -192,7 +192,7 @@ struct AgentSessionSummary: View {
 struct LightPage: View {
     @ObservedObject var model: AppModel
     var body: some View {
-        LogoPreview(model:model)
+        LogoPreview(model:model).onAppear { model.previewWillAppear() }
         HStack(alignment:.top,spacing:18) {
             Surface(model.t("Behavior","選擇模式")) {
                 VStack(spacing:5) { ForEach(model.presentedModes) { mode in modeRow(mode) } }
@@ -204,7 +204,7 @@ struct LightPage: View {
                     Surface(model.l("Battery-driven output")) { BatteryOutputReadout(model: model) }
                 } else {
                 Surface(model.l("Requested brightness")) {
-                    HStack(alignment:.firstTextBaseline,spacing:4) { Text(model.formattedPercent(model.brightness)).font(.system(size:38,weight:.medium)).monospacedDigit(); Spacer(); Image(systemName:"sun.max").font(.system(size:23,weight:.light)).foregroundStyle(.secondary) }
+                    HStack(alignment:.firstTextBaseline,spacing:4) { Text(model.formattedLogoPercent(model.brightness)).font(.system(size:38,weight:.medium)).monospacedDigit(); Spacer(); Image(systemName:"sun.max").font(.system(size:23,weight:.light)).foregroundStyle(.secondary) }
                     Slider(value:$model.brightness,in:0...1).tint(.primary).accessibilityLabel(model.l("Requested brightness"))
                     Text(model.t("Does not change your screen brightness setting.","不會更改螢幕亮度設定。" )).font(.system(size:11)).foregroundStyle(.secondary)
                 }
@@ -459,10 +459,9 @@ struct MenuLidPreview: View {
     @ObservedObject var presentation:LightPresentation
     let language: AppLanguage
     var formattingLocale: Locale = .autoupdatingCurrent
-    var activity = false
     var accessibilityText: String {
         Localization.format(Localization.text("Logo preview, {value} percent", language: language),
-            arguments: ["value": presentation.percentValue(activity: activity, locale: formattingLocale)])
+            arguments: ["value": presentation.percentValue(locale: formattingLocale)])
     }
     var body: some View {
         ZStack {
@@ -486,7 +485,7 @@ struct MenuView: View {
             }
             Divider()
             HStack(spacing:12) {
-                MenuLidPreview(presentation:model.presentation, language:model.resolvedLanguage, formattingLocale:model.formattingLocale, activity: model.mode == .activity)
+                MenuLidPreview(presentation:model.presentation, language:model.resolvedLanguage, formattingLocale:model.formattingLocale)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(model.t("Backlight","背光")).font(.system(size:13,weight:.semibold))
                         .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
@@ -521,7 +520,7 @@ struct MenuView: View {
                 BatteryOutputReadout(model: model, compact: true)
             } else {
             VStack(spacing:10) {
-                HStack {Text(model.l("Requested brightness")).font(.system(size:12,weight:.medium));Spacer();Text(model.formattedPercent(model.brightness)).font(.system(size:12)).monospacedDigit().foregroundStyle(.secondary)}
+                HStack {Text(model.l("Requested brightness")).font(.system(size:12,weight:.medium));Spacer();Text(model.formattedLogoPercent(model.brightness)).font(.system(size:12)).monospacedDigit().foregroundStyle(.secondary)}
                 HStack(spacing:10) {Image(systemName:"sun.min");Slider(value:$model.brightness,in:0...1).tint(.primary).accessibilityLabel(model.l("Requested brightness"));Image(systemName:"sun.max")}.font(.system(size:12)).foregroundStyle(.secondary)
             }
             }

@@ -1,3 +1,11 @@
+## Backlit 0.2.16
+
+- Backlit retries once if the logo driver holds on to a lower brightness after a mode change.
+- The menu bar and brightness preview refresh when the light crosses zero. Small positive levels now show fractions of a percent.
+- System Activity pauses sampling when the lid is closed unless closed-lid lighting is active. Network ignores stale readings when an adapter reconnects or changes.
+- Backlit checks whether a requested mode can run before saving remote changes. Home Assistant reports paused controls.
+- Closing a preview leaves the running app’s Control Center status intact.
+
 ## Backlit 0.2.15
 
 **System Activity** turns the Apple logo into a live usage meter. Choose **CPU**, **Memory**, or **Network** in the menu bar or the main window. The logo updates about once a second from dark to full brightness.

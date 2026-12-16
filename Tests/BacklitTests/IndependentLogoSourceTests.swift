@@ -404,4 +404,165 @@ final class IndependentLogoSourceTests: XCTestCase {
         let record = try JSONDecoder().decode(FadeRecoveryRecord.self, from: JSONSerialization.data(withJSONObject: object))
         XCTAssertNil(record.logoSource)
     }
+
+    private func fractionalTransition(stuck: Bool = true) throws -> Fixture {
+        let f = try fixture()
+        f.waitForRefresh = true
+        _ = try f.apply(0.25, steady: true)
+        XCTAssertEqual(try f.apply(0.25, steady: true), .applied)
+        f.stuckAfterRefresh = stuck
+        XCTAssertEqual(try f.apply(0.5, peak: 1), .waiting)
+        f.clock = 0.2
+        _ = try f.apply(0.5, peak: 1)
+        XCTAssertEqual(f.nits, stuck ? 250 : 1000)
+        f.events.removeAll()
+        f.clock = 0.3
+        f.factor = 0.5
+        return f
+    }
+
+    func testFractionalRetryTracksTheCurveWhileTargetsMoveAndReplansAfterRefresh() throws {
+        let f = try fractionalTransition()
+        XCTAssertEqual(try f.apply(0.5, peak: 1), .applied)
+        f.clock = 1.79
+        f.factor = 0.5
+        XCTAssertEqual(try f.apply(0.65, peak: 1), .applied)
+        XCTAssertFalse(f.events.contains("refresh"))
+        f.clock = 1.81
+        f.stuckAfterRefresh = false
+        f.factor = 0.2
+        XCTAssertEqual(try f.apply(0.35, peak: 1), .applied)
+        XCTAssertEqual(f.nits, 1000)
+        // Before the retry the factor needed to rise. A refresh resets it
+        // to full, so only a fresh sample can correctly choose a decline.
+        XCTAssertEqual(f.events.last { $0.hasPrefix("effect-state:") }, "effect-state:1")
+        XCTAssertEqual(f.events.filter { $0 == "refresh" }.count, 1)
+        XCTAssertFalse(f.events.contains("mapping"))
+    }
+
+    func testFractionalRetryCancelsOnCatchUpOrAmbientLimitAndStaysCancelled() throws {
+        // Cover delayed catch-up, a different native cap, and immediate success.
+        for newBaseline: Double? in [1000, 350, nil] {
+            let f = try fractionalTransition(stuck: newBaseline != nil)
+            if let newBaseline {
+                _ = try f.apply(0.5, peak: 1)
+                f.nits = newBaseline
+                f.clock = 1
+                f.factor = 0.5
+                _ = try f.apply(0.5, peak: 1)
+            }
+            f.nits = 250
+            for time in [1.1, 2.2, 4.5] {
+                f.clock = time
+                f.factor = 0.5
+                XCTAssertEqual(try f.apply(0.5, peak: 1), .applied)
+            }
+            XCTAssertFalse(f.events.contains("refresh"))
+            XCTAssertFalse(f.events.contains("mapping"))
+        }
+    }
+
+    func testFractionalRetryCannotRefreshDuringDarkFrameOrOff() throws {
+        let f = try fractionalTransition()
+        _ = try f.apply(0.5, peak: 1)
+        for (time, peak) in [(2.0, 1.0), (3, 1), (4, 0), (6, 0)] {
+            f.clock = time
+            _ = try f.apply(0, peak: peak)
+            XCTAssertEqual(f.factor, 0)
+            XCTAssertFalse(f.events.contains("refresh"))
+        }
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0))
+    }
+
+    func testFractionalRetryDoesNotOverrideAnExternalMapping() throws {
+        let f = try fractionalTransition()
+        _ = try f.apply(0.5, peak: 1)
+        f.clock = 2
+        f.mapping = [[0, 42], [1000, 42]]
+        f.events.removeAll()
+        XCTAssertThrowsError(try f.apply(0.5, peak: 1))
+        XCTAssertTrue(f.events.isEmpty)
+    }
+
+    private func measuringTransition(explicitOff: Bool = false) throws -> Fixture {
+        let f = try fixture()
+        f.waitForRefresh = true
+        _ = try f.apply(0.25, steady: true)
+        XCTAssertEqual(try f.apply(0.25, steady: true), .applied)
+        f.stuckAfterRefresh = true
+        f.events.removeAll()
+        for time in [0.1, 0.2] {
+            f.clock = time
+            _ = try f.apply(0, peak: 1)
+        }
+        if explicitOff {
+            f.clock = 0.3
+            _ = try f.apply(0, peak: 0)
+        }
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0))
+        XCTAssertEqual(f.factor, 0)
+        XCTAssertFalse(f.events.contains("refresh"))
+        f.clock = 1.2
+        _ = try f.apply(0.5, peak: 1)
+        XCTAssertEqual(f.nits, 250)
+        XCTAssertEqual(f.events.filter { $0 == "refresh" }.count, 1)
+        f.clock = 1.3
+        f.factor = 0.5
+        _ = try f.apply(0.5, peak: 1)
+        f.events.removeAll()
+        return f
+    }
+
+    func testFractionalRetrySurvivesInitialMeasuringFrames() throws {
+        let f = try measuringTransition()
+        f.clock = 2.7
+        f.factor = 0.45
+        _ = try f.apply(0.45, peak: 1)
+        XCTAssertFalse(f.events.contains("refresh"))
+        f.stuckAfterRefresh = false
+        f.clock = 2.9
+        f.factor = 0.45
+        _ = try f.apply(0.45, peak: 1)
+        XCTAssertEqual(f.nits, 1000)
+        XCTAssertEqual(f.events.filter { $0 == "refresh" }.count, 1)
+        XCTAssertFalse(f.events.contains("mapping"))
+    }
+
+    func testFractionalRetryAfterMeasuringCancelsOnCatchUpAmbientLimitOrExplicitOff() throws {
+        // Off while already at zero, a different ambient cap, or catch-up.
+        for newBaseline: Double? in [nil, 350, 1000] {
+            let f = try measuringTransition(explicitOff: newBaseline == nil)
+            if let newBaseline {
+                f.clock = 2
+                f.nits = newBaseline
+                f.factor = 0.5
+                _ = try f.apply(0.5, peak: 1)
+            }
+            f.nits = 250
+            for time in [3.0, 5.0] {
+                f.clock = time
+                f.factor = 0.5
+                _ = try f.apply(0.5, peak: 1)
+            }
+            XCTAssertFalse(f.events.contains("refresh"))
+            XCTAssertFalse(f.events.contains("mapping"))
+        }
+    }
+
+    func testReviewRegressionFractionalSourceShortfall() throws {
+        let f = try fixture()
+        f.waitForRefresh = true
+        _ = try f.apply(0.25, steady: true)
+        _ = try f.apply(0.25, steady: true)
+        f.stuckAfterRefresh = true
+        f.events.removeAll()
+        _ = try f.apply(0.5, peak: 1)
+        for time in [0.2, 0.3, 1.0, 2.1, 4.0] {
+            f.clock = time
+            f.factor = 0.5
+            _ = try f.apply(0.5, peak: 1)
+        }
+        XCTAssertEqual(f.nits, 250)
+        XCTAssertEqual(f.events.filter { $0 == "refresh" }.count, 2, "Expect a single guarded retry after a stale curve")
+    }
 }

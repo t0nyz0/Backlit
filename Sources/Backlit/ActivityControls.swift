@@ -49,11 +49,7 @@ extension AppModel {
     }
 
     var formattedActivityLevel: String {
-        let level = activityState.level
-        if level > 0 && level < 0.01 {
-            return level.formatted(.percent.precision(.fractionLength(0...2)).locale(formattingLocale))
-        }
-        return formattedPercent(level)
+        formattedLogoPercent(activityState.level)
     }
 }
 
