@@ -150,6 +150,79 @@ final class IndependentLogoSourceTests: XCTestCase {
         XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0))
         XCTAssertEqual(f.factor, 0)
     }
+    func testProductionEffectCeilingsDistinguishPowerFromTemporaryDarkness() {
+        for mode in GlowMode.allCases {
+            XCTAssertEqual(Effects.sourceLevel(for: mode, enabled: false, brightness: 0.7, output: 0, batteryAnimating: true), 0)
+        }
+        XCTAssertEqual(Effects.sourceLevel(for: .steady, enabled: true, brightness: 0.7, output: 0.3, batteryAnimating: false), 0.3)
+        XCTAssertEqual(Effects.sourceLevel(for: .battery, enabled: true, brightness: 0.1, output: 0.72, batteryAnimating: false), 0.72)
+        XCTAssertEqual(Effects.sourceLevel(for: .battery, enabled: true, brightness: 0.1, output: 0, batteryAnimating: true), 1)
+        for mode in [GlowMode.music, .agents, .breathe, .touch, .typing] {
+            XCTAssertEqual(Effects.sourceLevel(for: mode, enabled: true, brightness: 0.7, output: 0, batteryAnimating: false), 0.7)
+        }
+    }
+    func testAnimatedOutputUsesFactorWhenChangingCurveWouldLeaveNativeNitsStale() throws {
+        for mode in [GlowMode.battery, .agents, .music, .breathe] {
+            let f = try fixture()
+            f.waitForRefresh = true
+            let peak: Double = mode == .battery ? 1 : 0.6
+            func frame(_ value: Double) throws {
+                let ceiling = Effects.sourceLevel(for: mode, enabled: true, brightness: 0.6, output: value, batteryAnimating: true)
+                _ = try f.apply(value, peak: ceiling)
+            }
+            try frame(peak)
+            try frame(peak)
+            f.events.removeAll()
+            try frame(peak * 0.2)
+            XCTAssertTrue(f.events.contains("effect-state:1"), mode.title)
+            f.factor = 0.2
+            try frame(peak)
+            XCTAssertTrue(f.events.contains("effect-state:2"), mode.title)
+            XCTAssertFalse(f.events.contains("mapping"), mode.title)
+            XCTAssertFalse(f.events.contains("refresh"), mode.title)
+            XCTAssertEqual(f.nits, peak * 1000)
+        }
+    }
+    func testDarkStartDoesNotInstallPositiveSourceAndRepeatedBeatsReuseIt() throws {
+        for mode in [GlowMode.battery, .music, .touch, .typing] {
+            let f = try fixture()
+            f.waitForRefresh = true
+            let peak = Effects.sourceLevel(for: mode, enabled: true, brightness: 0.6, output: 0, batteryAnimating: true)
+            _ = try f.apply(0, peak: peak)
+            XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0))
+            XCTAssertEqual(f.factor, 0)
+            f.events.removeAll()
+            _ = try f.apply(0, peak: peak)
+            XCTAssertFalse(f.events.contains("refresh"))
+            _ = try f.apply(peak, peak: peak)
+            XCTAssertEqual(f.nits, peak * 1000)
+            XCTAssertEqual(f.events.filter { $0 == "refresh" }.count, 1)
+            f.events.removeAll()
+            _ = try f.apply(0, peak: peak)
+            XCTAssertEqual(f.factor, 0)
+            _ = try f.apply(peak, peak: peak)
+            XCTAssertEqual(f.factor, 1)
+            XCTAssertFalse(f.events.contains("mapping"))
+            XCTAssertFalse(f.events.contains("refresh"))
+            _ = try f.apply(0, peak: 0)
+            XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0))
+            XCTAssertEqual(f.factor, 0)
+        }
+    }
+    func testDarkFrameWithChangedCeilingCancelsPendingRefresh() throws {
+        let f = try fixture()
+        f.waitForRefresh = true
+        _ = try f.apply(0.8, peak: 0.8)
+        XCTAssertEqual(try f.apply(0.25, peak: 0.25), .waiting)
+        f.events.removeAll()
+        _ = try f.apply(0, peak: 0.25)
+        XCTAssertFalse(f.source.waitingForStableChange)
+        XCTAssertFalse(f.events.contains("refresh"))
+        XCTAssertEqual(f.mapping, LogoSourceRecovery.curve(0))
+        XCTAssertEqual(f.factor, 0)
+        _ = try f.apply(0.25, peak: 0.25)
+        XCTAssertEqual(f.nits, 250)
+    }
     func testUnchangedTargetStillValidatesOwnership() throws {
         let f = try fixture(); _ = try f.apply(0.5); _ = try f.apply(0.5)
         f.mapping = [[0,42],[1000,42]]; f.events.removeAll()

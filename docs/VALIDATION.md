@@ -1,12 +1,16 @@
 # Backlit validation
 
-## Backlit 0.2.14 (build 63)
+## Backlit 0.2.14 (build 64)
 
 Pre-release tests on a compatible Mac reproduced delayed Steady updates and
 a Breathe preview that cycled while the logo output stayed fixed. After the
 fixes, the native brightness reading changed in both directions between 25%
 and 100% in Steady, and the logo PWM varied across multiple Breathe cycles.
-These checks used a development build. See the release notes for the changes.
+The signed build 63 reproduced the same mismatch in charging pulses and
+Agents. A moving preview and updated brightness mapping did not establish
+that native output had changed. Build 64 uses a stable ceiling and the
+native fade factor across effects. The regression tests include a simulated
+driver that accepts a new curve while holding the old output until refresh.
 
 ## Backlit 0.2.13 (build 62)
 

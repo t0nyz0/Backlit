@@ -205,7 +205,14 @@ final class FadeRuntime: FadeEffectSession {
             planContext=fresh
             if let source {
                 guard fresh.permitsOpenKeyboardRestore else { throw FadeSessionInterruption.lifecycle }
-                sourcePlan = try source.plan(sourceLevel, current: hardware.currentMapping())
+                let current = hardware.currentMapping()
+                sourcePlan = try source.plan(sourceLevel, current: current)
+                // A refresh can reset the factor to full. Never arm a new positive
+                // ceiling on a dark frame. Retain an already matching ceiling for
+                // the next beat or touch. Explicit Off still installs a zero curve.
+                if brightness == 0, sourceLevel > 0, sourcePlan != nil {
+                    sourcePlan = try source.plan(0, current: current)
+                }
                 if try source.shouldWaitForStableChange(sourcePlan, enabled: stableSourceLevel != nil, now: hardware.uptime) {
                     return false
                 }

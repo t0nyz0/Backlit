@@ -821,12 +821,8 @@ enum MusicCapturePolicy {
                                 startupLogoProbe = nil
                             }
                             if let hardwareApply { return try hardwareApply(output, keepClosed) }
-                            let stableSourceLevel: Double?
-                            switch mode {
-                            case .steady: stableSourceLevel = output
-                            case .breathe: stableSourceLevel = enabled ? Effects.clamp(brightness) : 0
-                            default: stableSourceLevel = nil
-                            }
+                            let stableSourceLevel = Effects.sourceLevel(for: mode, enabled: enabled, brightness: brightness,
+                                                                        output: output, batteryAnimating: batteryResponse.requiresAnimation)
                             return try device.apply(output, closedLid: keepClosed, frameInterval: EffectCadence.animationInterval(for: mode),
                                                     stableSourceLevel: stableSourceLevel)
                         }

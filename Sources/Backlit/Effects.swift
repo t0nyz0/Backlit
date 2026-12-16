@@ -36,6 +36,20 @@ struct EffectInput {
 
 enum Effects {
     static let breathingPeriodRange = 3.0...30.0
+
+    /// A native curve change alone can leave the physical light at its old level.
+    /// Drive animation through the fade factor under one stable open-lid ceiling.
+    /// A static battery level is independent of the saved manual slider.
+    static func sourceLevel(for mode: GlowMode, enabled: Bool, brightness: Double, output: Double,
+                            batteryAnimating: Bool) -> Double {
+        guard enabled else { return 0 }
+        switch mode {
+        case .steady: return clamp(output)
+        case .battery: return batteryAnimating ? 1 : clamp(output)
+        case .breathe, .music, .agents, .touch, .typing: return clamp(brightness)
+        }
+    }
+
     static func level(at time: Double, input: EffectInput) -> Double {
         guard input.enabled, time.isFinite else { return 0 }
         let base = clamp(input.brightness)
