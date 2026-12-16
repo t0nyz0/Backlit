@@ -121,13 +121,20 @@ enum MusicCapturePolicy {
         guard !isLoading else{return}
         if enabled != oldValue { logoObservation.requirePostApplySample() }
         let withdrawsRecovery = !enabled && (automaticStartupPending || pendingLifecycleRecovery?.sessionToken != nil)
+        let withdrawsAcquisition = !enabled && startupLogoProbe != nil
         if !enabled { startupLogoProbe = nil; cancelPendingAutomaticRecovery(); repairResumeAllowed = false; invalidateLightReadyNotice() }
         if withdrawsRecovery {
             pendingLifecycleRecovery = nil; reconnecting = false
             savedLidRecoveryAllowed = false; controlWanted = false
         }
         defaults.set(enabled,forKey:"enabled")
-        if !withdrawsRecovery && !ambientChangeInProgress && canReconnectLight { controlWanted = true }
+        if withdrawsAcquisition { controlWanted = false }
+        if !withdrawsRecovery && !withdrawsAcquisition && !ambientChangeInProgress {
+            if canReconnectLight { controlWanted = true }
+            else if enabled, !oldValue, !controlWanted, retryableStartupService, !needsLightRecovery {
+                startupLogoProbe = StartupLogoProbe(at: startupProbeClock())
+            }
+        }
         synchronizeTouch()
         if !enabled && (audioRunning || audioStarting) {stopAudio()}
         synchronizeTyping(); requestFrame(); configureTimer()
@@ -801,12 +808,25 @@ enum MusicCapturePolicy {
                 do {
                     try withHardwareApply {
                         try updateMusicHardwareReadiness {
-                            if let hardwareApply { controlling = true; return try hardwareApply(output, keepClosed) }
-                            if !controlling { try device.begin(); controlling = true }
+                            if !controlling {
+                                if let acquire = recoveryEnvironment?.acquireHardware { try acquire() }
+                                else if hardwareApply == nil { try device.begin() }
+                                controlling = true
+                                startupLogoProbe = nil
+                            }
+                            if let hardwareApply { return try hardwareApply(output, keepClosed) }
                             return try device.apply(output, closedLid: keepClosed, frameInterval: EffectCadence.animationInterval(for:mode))
                         }
                     }
                     hardwareFailure = nil
+                } catch let failure as LogoDevice.AcquisitionNotReady where !controlling && watcher == nil && !keepClosed && !cachedLid {
+                    if enabled, controlWanted, !isStopping, !controlOffPending {
+                        // Keep the budget if detection succeeded but acquisition still could not start.
+                        var probe = startupLogoProbe ?? StartupLogoProbe(at: startupProbeClock())
+                        probe.acquisitionFailure = failure.localizedDescription
+                        startupLogoProbe = probe
+                    }
+                    controlWanted = false
                 } catch { hardwareFailure = error.localizedDescription; self.presentFailure(error); lidIntentController.block(); controlWanted = false; stopLid(); releaseHardware() }
             }
         }
@@ -828,28 +848,36 @@ enum MusicCapturePolicy {
     }
     private func retryStartupLogoIfNeeded() {
         guard var probe = startupLogoProbe else { return }
-        guard enabled, !controlWanted, !controlling, !controlOffPending, retryableStartupService,
+        guard enabled, !controlling, !controlOffPending, watcher == nil, !keepClosed,
               !needsLightRecovery, !savedLidPauseNeedsReview, lidIntentController.intent?.blocked != true else {
             startupLogoProbe = nil
             return
         }
+        // An admitted probe may still reach an unsafe frame before acquisition.
+        guard !controlWanted else { return }
         let physicalLidOpen = demo ? !cachedLid : RuntimeServices.physicalLidClosed == false
         let safe = pausedReason == nil && visualUpdatesAllowed && physicalLidOpen
         let now = startupProbeClock()
         switch probe.admission(at: now, safe: safe) {
-        case .expired: startupLogoProbe = nil
+        case .expired:
+            startupLogoProbe = nil
+            // Nothing took ownership, so there is no session for Restore Light to clean up.
+            if let failure = probe.acquisitionFailure { notice = failure }
         case .wait: break
         case .probe:
             // Leave the pending marker in place across the probe. A reentrant
             // user Off action can withdraw it, and must never be overwritten.
             startupLogoProbe = probe
-            var found = false
-            _ = withHardwareApply { found = startupLogoProbeForTests?() ?? device.retryStartupService() }
+            var found = recoveryHardwareAvailable
+            if !found {
+                _ = withHardwareApply { found = startupLogoProbeForTests?() ?? device.retryStartupService() }
+            }
             guard startupLogoProbe != nil else { return }
-            if found || !retryableStartupService { startupLogoProbe = nil }
             if found, enabled, !controlOffPending, canReconnectLight, visualUpdatesAllowed,
                pausedReason == nil, lidIntentController.intent?.blocked != true {
                 controlWanted = true
+            } else if !found && !retryableStartupService {
+                startupLogoProbe = nil
             }
         }
     }

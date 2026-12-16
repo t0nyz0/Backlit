@@ -16,4 +16,5 @@ enum LightRecoveryAdmission {
     var logoNeedsRecovery: () -> Bool
     var lidNeedsRecovery: () -> Bool
     var repairLid: (Bool) throws -> Void
+    var acquireHardware: (() throws -> Void)? = nil
 }

@@ -12,14 +12,23 @@ import XCTest
         var probes = 0
         var frames: [Double] = []
         var observedEnabled: Bool? = true
+        var readyOnProbe = 1
+        var acquisitionFailures: [LogoDevice.AcquisitionNotReady] = []
         var afterProbe: (() -> Void)?
         var afterApply: (() -> Void)?
 
         func probe() -> Bool {
             probes += 1
-            available = true
+            available = probes >= readyOnProbe
             afterProbe?()
-            return true
+            return available
+        }
+
+        func acquire() throws {
+            guard !acquisitionFailures.isEmpty else { return }
+            let failure = acquisitionFailures.removeFirst()
+            if case .mappingUnavailable = failure { available = false }
+            throw failure
         }
 
         func apply(_ brightness: Double, _ closed: Bool) throws -> FadeApplyResult {
@@ -40,7 +49,8 @@ import XCTest
         let model = AppModel(demo: true, defaults: defaults, hardwareRestore: {},
             hardwareApply: scenario.apply,
             recoveryEnvironment: .init(hardwareAvailable: { scenario.available },
-                logoNeedsRecovery: { scenario.needsRecovery }, lidNeedsRecovery: { false }, repairLid: { _ in XCTFail() }),
+                logoNeedsRecovery: { scenario.needsRecovery }, lidNeedsRecovery: { false },
+                repairLid: { _ in XCTFail() }, acquireHardware: scenario.acquire),
             touchSources: [.screen], startupLogoProbeForTests: scenario.shouldProbe ? scenario.probe : nil,
             startupProbeClock: { scenario.now }, readLogoEnabledForTests: { scenario.observedEnabled })
         model.start()
@@ -74,6 +84,103 @@ import XCTest
             XCTAssertTrue(preview.statusHeading.controlling)
             XCTAssertEqual(preview.statusHeading.status, "Glowing")
             XCTAssertEqual(model.logoStatus.level, 1)
+        }
+    }
+
+    func testSavedOnWaitsForTheLogoServiceToAppear() {
+        let scenario = Scenario()
+        scenario.readyOnProbe = 3
+        scenario.result = .applied
+        withFixture(scenario) { model in
+            for time in [1.0, 2.0] {
+                scenario.now = time
+                model.tick()
+                XCTAssertTrue(scenario.frames.isEmpty)
+                XCTAssertFalse(model.logoConnectionConfirmed)
+            }
+            scenario.now = 3
+            model.tick()
+            XCTAssertEqual(scenario.probes, 3)
+            XCTAssertEqual(scenario.frames, [1])
+            XCTAssertTrue(model.enabled)
+            XCTAssertTrue(model.logoConnectionConfirmed)
+        }
+    }
+
+    func testMappingBecomingUnreadableBeforeAcquisitionRetriesAfterWake() {
+        let scenario = Scenario()
+        scenario.available = true
+        scenario.result = .applied
+        withFixture(scenario) { model in
+            XCTAssertTrue(model.logoConnectionConfirmed)
+            model.setPreviewInputSession(lidClosed: false, screenAsleep: true, systemAsleep: true)
+            model.tick()
+            XCTAssertFalse(model.controlling)
+            scenario.acquisitionFailures = [.mappingUnavailable]
+
+            model.setPreviewInputSession(lidClosed: false, screenAsleep: false)
+            model.tick()
+            XCTAssertFalse(model.controlling)
+            XCTAssertFalse(model.logoConnectionConfirmed)
+            XCTAssertNil(model.hardwareFailure)
+            XCTAssertEqual(scenario.frames, [1])
+
+            scenario.now = 1
+            model.tick()
+            XCTAssertEqual(scenario.probes, 1)
+            XCTAssertEqual(scenario.frames, [1, 1])
+            XCTAssertTrue(model.enabled)
+            XCTAssertTrue(model.logoConnectionConfirmed)
+        }
+    }
+
+    func testRepeatedPreOwnershipFailureDoesNotRenewTheRetryBudget() {
+        let scenario = Scenario()
+        scenario.available = true
+        scenario.acquisitionFailures = Array(repeating: .mappingUnavailable, count: 20)
+        withFixture(scenario) { model in
+            for second in 1...9 {
+                scenario.now = Double(second)
+                model.tick()
+            }
+            XCTAssertEqual(scenario.probes, 8)
+            XCTAssertTrue(scenario.frames.isEmpty)
+            XCTAssertFalse(model.controlWanted)
+            XCTAssertTrue(model.enabled)
+            XCTAssertFalse(model.needsLightRecovery)
+            XCTAssertEqual(model.notice, LogoDevice.AcquisitionNotReady.mappingUnavailable.localizedDescription)
+
+            scenario.now = 30
+            model.tick()
+            XCTAssertEqual(scenario.probes, 8)
+
+            scenario.acquisitionFailures.removeAll()
+            model.enabled = false
+            model.enabled = true
+            scenario.now = 31
+            model.tick()
+            XCTAssertEqual(scenario.probes, 9)
+            XCTAssertEqual(scenario.frames, [1])
+        }
+    }
+
+    func testExplicitOffCancelsPendingAcquisitionRetry() {
+        for failure in [LogoDevice.AcquisitionNotReady.mappingUnavailable, .lidStateUnavailable] {
+            let scenario = Scenario()
+            scenario.available = true
+            scenario.acquisitionFailures = [failure, failure]
+            withFixture(scenario) { model in
+                model.enabled = false
+                scenario.now = 1
+                model.tick()
+                XCTAssertFalse(model.enabled)
+                XCTAssertFalse(model.controlWanted)
+                XCTAssertFalse(model.controlling)
+                XCTAssertFalse(model.needsLightRecovery)
+                XCTAssertEqual(scenario.probes, 0)
+                XCTAssertTrue(scenario.frames.isEmpty)
+                XCTAssertEqual(scenario.acquisitionFailures.count, 1)
+            }
         }
     }
 
@@ -210,7 +317,7 @@ import XCTest
         }
     }
 
-    func testNoCompatibleProbeNeverStartsAnAcquisitionTimer() {
+    func testTerminalDiscoveryNeverStartsAnAcquisitionTimer() {
         let scenario = Scenario()
         scenario.shouldProbe = false
         withFixture(scenario) { model in

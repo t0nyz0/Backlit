@@ -7,6 +7,18 @@ import Darwin
 /// Property names and the hardware path are interoperability facts documented in
 /// docs/ATTRIBUTION.md; no third-party source is included in this app.
 final class LogoDevice {
+    enum AcquisitionNotReady: LocalizedError {
+        case mappingUnavailable
+        case lidStateUnavailable
+
+        var errorDescription: String? {
+            switch self {
+            case .mappingUnavailable: return "Could not read the original logo configuration."
+            case .lidStateUnavailable: return "Physical lid state is unavailable."
+            }
+        }
+    }
+
     static let mappingKey = "LEPWMBrightnessNitsMapping"
     static let nodePath = "IODeviceTree:/arm-io/pwm1/bklb-backlight"
     private let reader = NSSelectorFromString("copyPropertyForKey:")
@@ -32,8 +44,8 @@ final class LogoDevice {
         probeStartupService()
     }
 
-    /// Reopen a read-only client only for a compatible service whose first
-    /// mapping could not be read. Unsupported or owned hardware never retries.
+    /// Reopen a read-only client for hardware that is still becoming readable.
+    /// A known incompatible interface or an owned session never retries here.
     func retryStartupService() -> Bool {
         guard launchServiceMayBecomeReadable, saved == nil, lease == nil, !needsRecovery else { return false }
         probeStartupService()
@@ -41,9 +53,16 @@ final class LogoDevice {
     }
 
     private func probeStartupService() {
+        available = false
+        client = nil
         launchServiceMayBecomeReadable = false
+        explanation = "No compatible illuminated logo was detected."
         let node = IORegistryEntryFromPath(kIOMainPortDefault, Self.nodePath)
-        guard node != 0 else { return }
+        guard node != 0 else {
+            // The registry entry may be published after a login item starts.
+            launchServiceMayBecomeReadable = true
+            return
+        }
         IOObjectRelease(node)
         if NSClassFromString("BrightnessSystemClient") == nil {
             _ = dlopen("/System/Library/PrivateFrameworks/CoreBrightness.framework/CoreBrightness", RTLD_LAZY | RTLD_LOCAL)
@@ -64,7 +83,7 @@ final class LogoDevice {
             launchServiceMayBecomeReadable = true
             return
         }
-        guard let rows = mapping as? [[NSNumber]], Self.valid(rows.map { $0.map(\.doubleValue) }) else {
+        guard Self.validatedMapping(mapping) != nil else {
             client = nil
             return
         }
@@ -117,9 +136,13 @@ final class LogoDevice {
     }
 
     func mapping() -> [[Double]]? {
-        guard let rows = read(Self.mappingKey) as? [[NSNumber]] else { return nil }
+        Self.validatedMapping(read(Self.mappingKey))
+    }
+
+    private static func validatedMapping(_ value: Any?) -> [[Double]]? {
+        guard let rows = value as? [[NSNumber]] else { return nil }
         let result = rows.map { $0.map(\.doubleValue) }
-        return Self.valid(result) ? result : nil
+        return valid(result) ? result : nil
     }
 
     static func valid(_ rows: [[Double]]) -> Bool {
@@ -136,7 +159,17 @@ final class LogoDevice {
         if let app = competingApp { throw failure("Quit \(app) before giving Backlit the logo.") }
         let acquired = try FileLease(url:AgentBridge.directory.appendingPathComponent("logo.lock"))
         guard !needsRecovery else { throw failure("A previous session needs restoration. Choose Restore Logo Settings first.") }
-        guard let original = mapping() else { throw failure("Could not read the original logo configuration.") }
+        // A temporary readiness failure must leave ownership and the journal untouched.
+        guard RuntimeServices.physicalLidClosed != nil else { throw AcquisitionNotReady.lidStateUnavailable }
+        guard let mapping = read(Self.mappingKey) else {
+            client = nil
+            available = false
+            launchServiceMayBecomeReadable = true
+            throw AcquisitionNotReady.mappingUnavailable
+        }
+        guard let original = Self.validatedMapping(mapping) else {
+            throw failure("Could not read the original logo configuration.")
+        }
         // Keep the exact pre-session curve, including a pre-existing manual value.
         try FileManager.default.createDirectory(at: recovery.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(original).write(to: recovery, options: .atomic)

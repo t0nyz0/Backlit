@@ -1,12 +1,13 @@
 import Foundation
 
-/// Short login-only retry window for a detected service with an unreadable
-/// mapping. An unsafe tick cannot spend a probe or extend that window.
+/// Short retry window for discovering hardware and acquiring a clean session.
+/// An unsafe tick cannot spend a probe or extend the window.
 struct StartupLogoProbe {
     enum Admission: Equatable { case expired, wait, probe }
     private let expires: Double
     private var next: Double
     private var remaining = 8
+    var acquisitionFailure: String?
 
     init(at time: Double) {
         next = time + 1
