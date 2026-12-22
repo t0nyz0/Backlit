@@ -59,11 +59,12 @@ def observed_version(body):
     if root.tag != SVG + "svg":
         raise ValueError("Public banner is not an SVG.")
     labels = [item.text for item in root.iter(SVG + "text")]
-    if any(text in labels for text in ("source", "tests", "local build")):
-        raise ValueError("The banner still displays hardcoded validation badges.")
-    if labels.count("stable release") != 1:
-        raise ValueError("The banner has no unique stable release badge.")
-    index = labels.index("stable release") + 1
+    expected = ["source", "tests", "local build", "macOS", "Swift", "license"]
+    if any(labels.count(label) != 1 for label in expected):
+        raise ValueError("The banner is missing one of the six original pills.")
+    index = labels.index("source") + 1
+    if labels[index-1::2] != expected:
+        raise ValueError("The original pill order has changed.")
     actual = labels[index] if index < len(labels) else None
     if not isinstance(actual, str) or not STABLE.fullmatch("v" + actual):
         raise ValueError("The stable release badge is unavailable.")
