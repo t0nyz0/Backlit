@@ -1,11 +1,11 @@
 ## Backlit 0.2.16
 
-- Backlit retries once if the logo driver holds on to a lower brightness after a mode change.
-- The menu bar and brightness preview refresh when the light crosses zero. Small positive levels now show fractions of a percent.
-- Network uses a smaller brightness range for faint traffic to reduce flicker when the Mac is busy. The speed you choose for full brightness stays the same.
-- System Activity pauses sampling when the lid is closed unless closed-lid lighting is active. Network ignores stale readings when an adapter reconnects or changes.
-- Backlit checks whether a requested mode can run before saving remote changes. Home Assistant reports paused controls.
-- Closing a preview leaves the running app’s Control Center status intact.
+Backlit can now reconnect the logo automatically after a brief interruption during cleanup. It waits for a safe, stable reading and checks that the previous session finished before applying your latest brightness setting. Turning the light off cancels the retry. If cleanup can’t be verified, **Restore Light** stays available.
+
+- **Brightness.** Backlit retries once if the driver holds on to a lower level after a mode change. The menu bar and preview refresh when the light crosses zero and show fractions of a percent at low levels.
+- **System Activity.** Network uses a finer brightness range for faint traffic to reduce flicker under load. Your full-brightness speed stays the same. Backlit ignores stale readings after an adapter change and pauses sampling with the lid closed unless closed-lid lighting is active.
+- **Remote controls.** Backlit checks whether a mode can run before saving remote changes. Home Assistant reports paused controls.
+- **Control Center.** Closing a preview leaves the running app’s status intact.
 
 ## Backlit 0.2.15
 
