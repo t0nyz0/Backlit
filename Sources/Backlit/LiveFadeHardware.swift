@@ -5,6 +5,17 @@ import IOKit
 import IOKit.pwr_mgt
 import ObjectiveC
 
+/// A restore reached read-only verification. Write errors, rejected
+/// keyboard handback and unreliable clocks must remain hard failures.
+enum FadeTerminalObservationError: LocalizedError, Equatable {
+    case contextChanged
+    case factorUnavailable
+
+    var errorDescription: String? {
+        "Fade output or safety state is unknown. Recovery is retained."
+    }
+}
+
 /// Capability-checked hardware boundary. Creating this adapter only installs
 /// observers and reads state. The owner must obtain durable recovery permission
 /// before calling either write method. Tests use Interface, never makeLive().
@@ -38,6 +49,26 @@ final class LiveFadeHardware {
     init(interface: Interface) { io = interface }
 
     func currentContext() -> FadeSafetyContext? { io.context() }
+
+    /// Confirm the current open session without sending any fade, keyboard
+    /// or mapping commands. A safety notification invalidates the first read
+    /// even if the lid has already opened again by the second read.
+    func stableOpenEndpoint(original: [[Double]], eligible: () -> Bool) -> Bool {
+        guard eligible(), let context = currentContext(), context.permitsOpenKeyboardRestore,
+              let keys = keyboardStates(), let first = io.factor(), first == 0 || first == 1,
+              let enabled = io.logoEnabled(), enabled == (first == 1), let mapping = currentMapping(),
+              LogoDevice.equivalent(mapping, original), currentContext() == context else { return false }
+        let start = io.now()
+        guard start.isFinite, start >= 0 else { return false }
+        io.wait(0.06)
+        let end = io.now()
+        guard end.isFinite, (0.05...0.5).contains(end - start), eligible(),
+              currentContext() == context, keyboardStates() == keys,
+              io.factor() == first, io.logoEnabled() == enabled,
+              let fresh = currentMapping(), LogoDevice.equivalent(fresh, original),
+              eligible(), currentContext() == context else { return false }
+        return true
+    }
     func currentMapping() -> [[Double]]? { io.mapping() }
     func uptime() -> Double { io.now() }
     func installSource(_ source: IndependentLogoSource, plan: LogoSourceRecovery, context: FadeSafetyContext,
@@ -173,6 +204,20 @@ final class LiveFadeHardware {
         var candidate: Double?
         var candidateSince: Double?
         var previousTime: Double?
+        // CoreBrightness can briefly omit Factor on a power transition.
+        // Spend a single retry budget across the attempt, even if valid
+        // samples are interleaved. Never replay the restore commands here.
+        let factorDelays = [0.05, 0.1, 0.2]
+        var retries = 0
+        func checkedTime(since start: Double) throws -> Double {
+            let end = io.now()
+            guard end.isFinite, end >= start, end <= deadline else {
+                throw RuntimeServices.failure("Safety state changed while verifying fade output. Recovery is retained.")
+            }
+            guard currentContext() == context else { throw FadeTerminalObservationError.contextChanged }
+            return end
+        }
+
         // The deadline is fixed for the whole attempt, never extended by new
         // samples. The count also bounds a faulty injected/nonadvancing wait.
         for _ in 0..<128 {
@@ -181,21 +226,29 @@ final class LiveFadeHardware {
                   previousTime.map({ now > $0 }) ?? true else {
                 throw RuntimeServices.failure("The fade did not reach a verified endpoint in time. Recovery is retained.")
             }
-            guard currentContext() == context,
-                  let factor = io.factor(), factor.isFinite, (0...1).contains(factor) else {
-                throw RuntimeServices.failure("Fade output or safety state is unknown. Recovery is retained.")
+            guard currentContext() == context else { throw FadeTerminalObservationError.contextChanged }
+            let reading = io.factor()
+            var checkedAt = try checkedTime(since: now)
+            guard let factor = reading, factor.isFinite, (0...1).contains(factor) else {
+                candidate = nil
+                candidateSince = nil
+                guard retries < factorDelays.count, checkedAt < deadline else {
+                    throw FadeTerminalObservationError.factorUnavailable
+                }
+                previousTime = checkedAt
+                let delay = factorDelays[retries]
+                retries += 1
+                io.wait(min(delay, deadline - checkedAt))
+                continue
             }
             var terminal = factor == 0 || (context.permitsOpenKeyboardRestore && factor == 1)
             if !context.permitsOpenKeyboardRestore {
-                guard let enabled = io.logoEnabled() else {
+                let enabled = io.logoEnabled()
+                checkedAt = try checkedTime(since: checkedAt)
+                guard let enabled else {
                     throw RuntimeServices.failure("The logo's off state could not be verified. Fade recovery is retained.")
                 }
                 terminal = terminal && !enabled
-            }
-            let checkedAt = io.now()
-            guard currentContext() == context, checkedAt.isFinite,
-                  checkedAt >= now, checkedAt <= deadline else {
-                throw RuntimeServices.failure("Safety state changed while verifying fade output. Recovery is retained.")
             }
             // Two identical terminal samples distinguish an observed settled
             // endpoint from a single stale read during a native transition.

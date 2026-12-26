@@ -9,8 +9,8 @@ struct StartupLogoProbe {
     private var remaining = 8
     var acquisitionFailure: String?
 
-    init(at time: Double) {
-        next = time + 1
+    init(at time: Double, immediate: Bool = false) {
+        next = immediate ? time : time + 1
         expires = time + 12
     }
 

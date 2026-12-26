@@ -156,8 +156,71 @@ final class LogoDevice {
         }
     }
 
+    /// Continue only an interrupted open-lid owner. The ordinary restore
+    /// command can issue native writes, so retries never call that command.
+    func finishTerminalRecovery(token: UUID, eligible: () -> Bool) throws -> Bool {
+        let directory = recovery.deletingLastPathComponent()
+        guard available, client != nil, competingApp == nil, lease != nil,
+              let saved, closedEffect == nil, pendingWritten == nil, lastWritten == nil,
+              fadeSession.recoveryToken == token, fadeSession.ownsIndependentSource,
+              eligible(), let hardware = try? LiveFadeHardware.makeLive() else { return false }
+        let finished = try fadeSession.finishVerifiedRetirement(token: token) {
+            try Self.finishCompletedJournal(in: directory, token: token, original: saved,
+                hardware: hardware, eligible: {
+                    eligible() && self.competingApp == nil && self.lease != nil &&
+                        self.fadeSession.recoveryToken == token
+                })
+        }
+        guard finished else { return false }
+        self.saved = nil
+        lease = nil
+        return true
+    }
+
+    /// Requires the caller's still-held logo lease. The helper must have
+    /// completed the same token. Journal absence alone proves nothing.
+    static func finishCompletedJournal(in directory: URL, token: UUID, original: [[Double]],
+                                       hardware: LiveFadeHardware, eligible: () -> Bool) throws -> Bool {
+        let store = FadeRecoveryStore(directory: directory)
+        let journal = directory.appendingPathComponent("logo-recovery.json")
+        func verified() -> Bool {
+            guard store.completed(token: token, requireUsed: true),
+                !["fade-recovery.json", "lid-recovery.json", "automatic-recovery.json"]
+                .contains(where: { LidWatcherStopper.journalNeedsRecovery(directory.appendingPathComponent($0)) }),
+                let attributes = try? FileManager.default.attributesOfItem(atPath: journal.path),
+                attributes[.type] as? FileAttributeType == .typeRegular,
+                let size = attributes[.size] as? NSNumber, (1...65_536).contains(size.intValue),
+                let data = try? Data(contentsOf: journal),
+                let curve = try? JSONDecoder().decode([[Double]].self, from: data),
+                valid(curve), curve == original else { return false }
+            return true
+        }
+        return try ClosedEffectSession.locked(directory: directory, wait: false) {
+            guard verified(), hardware.stableOpenEndpoint(original: original, eligible: eligible),
+                  verified(), eligible() else { return false }
+            let sidecar = directory.appendingPathComponent("fade-lease-\(token.uuidString)")
+            if LidWatcherStopper.journalNeedsRecovery(sidecar) {
+                let info = try FileManager.default.attributesOfItem(atPath: sidecar.path)
+                guard info[.type] as? FileAttributeType == .typeRegular,
+                      (info[.size] as? NSNumber)?.intValue == 0 else { return false }
+                try FileManager.default.removeItem(at: sidecar)
+            }
+            try FileManager.default.removeItem(at: journal)
+            return true
+        } ?? false
+    }
+
     func read(_ key: String) -> Any? {
         client?.perform(reader, with: key)?.takeRetainedValue()
+    }
+
+    /// The cached client may predate a sleep or a service restart. Refresh
+    /// only after the previous owner and all its journals have retired.
+    func refreshOpenEndpoint() -> Bool {
+        guard lease == nil, saved == nil, !needsRecovery, competingApp == nil else { return false }
+        probeStartupService()
+        guard available, let factor = try? NativeLightSample.factor(read("LEPWMState")) else { return false }
+        return (factor == 0 || factor == 1) && Self.enabledState() == (factor == 1)
     }
 
     func mapping() -> [[Double]]? {

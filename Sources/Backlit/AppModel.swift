@@ -156,9 +156,10 @@ enum MusicCapturePolicy {
     @Published var enabled = true { didSet {
         guard !isLoading else{return}
         if enabled != oldValue { logoObservation.requirePostApplySample(); resetActivity() }
-        let withdrawsRecovery = !enabled && (automaticStartupPending || pendingLifecycleRecovery?.sessionToken != nil)
-        let withdrawsAcquisition = !enabled && startupLogoProbe != nil
-        if !enabled { startupLogoProbe = nil; cancelPendingAutomaticRecovery(); repairResumeAllowed = false; invalidateLightReadyNotice() }
+        let withdrawsRecovery = !enabled && (automaticStartupPending || pendingLifecycleRecovery?.sessionToken != nil || terminalRecovery != nil)
+        if !enabled { cancelTerminalRecovery() }
+        let withdrawsAcquisition = !enabled && (startupLogoProbe != nil || freshAdmission != nil)
+        if !enabled { freshAdmission = nil; startupLogoProbe = nil; cancelPendingAutomaticRecovery(); repairResumeAllowed = false; invalidateLightReadyNotice() }
         if withdrawsRecovery {
             pendingLifecycleRecovery = nil; reconnecting = false
             savedLidRecoveryAllowed = false; controlWanted = false
@@ -398,7 +399,9 @@ enum MusicCapturePolicy {
     }
     private var pendingLifecycleRecovery: PendingLifecycleRecovery?
     var recoveryClock: () -> Double = { ProcessInfo.processInfo.systemUptime }
-    var automaticRecoveryPending: Bool { pendingLifecycleRecovery != nil }
+    private var terminalRecovery: TerminalRecovery?
+    private var freshAdmission: StartupLogoProbe?
+    var automaticRecoveryPending: Bool { pendingLifecycleRecovery != nil || terminalRecovery != nil }
     private let readDisplayPause: () -> Bool?
     private let readLowPowerMode: () -> Bool
     private var nativeDisplayPaused = false
@@ -484,7 +487,10 @@ enum MusicCapturePolicy {
         Localization.format(l(template), arguments: arguments)
     }
     var status: String {
-        if automaticStartupPending { return "Verifying previous light cleanup before reconnecting" }
+        if automaticStartupPending || terminalRecovery != nil { return "Verifying previous light cleanup before reconnecting" }
+        if restorationUnconfirmed && hardwareFailure != nil && !unownedLidRecoveryRequired {
+            return "Restore your light to continue"
+        }
         if recoveryBlocksAdmission { return "Restore your light to finish the previous lid session" }
         if ownedLidAwaitingCleanup { return "Waiting for closed-lid cleanup" }
         if automaticRecoveryPending || reconnecting { return lifecycleInterrupted ? "Waiting to reconnect after wake" : "Reconnecting to your MacBook" }
@@ -497,7 +503,7 @@ enum MusicCapturePolicy {
             return cachedLid ? "Closed-lid lighting paused after an error" : pause.status
         }
         if demo && hardwareApply == nil { return "Preview · logo unchanged" }
-        if startupLogoProbe != nil { return "Connecting to your MacBook" }
+        if startupLogoProbe != nil || freshAdmission != nil { return "Connecting to your MacBook" }
         if !recoveryHardwareAvailable { return "Preview · compatible logo not found" }
         if !controlWanted && needsLightRecovery { return "Restore your light to continue" }
         if !enabled { return "Logo off" }
@@ -796,6 +802,12 @@ enum MusicCapturePolicy {
                 onControlCenterRefresh?(false)
             }
         }
+        if terminalRecovery != nil {
+            // An interrupted explicit Restore Light has its own admission
+            // latch. Only a same-owner terminal check may run ahead of it.
+            checkTerminalRecovery()
+            return
+        }
         if !recoverAutomaticStartupIfNeeded() { resetActivity(); return }
         // A stopped retained helper must enter its existing verified cleanup
         // path before the dead-owner admission guard can withhold frames.
@@ -894,9 +906,11 @@ enum MusicCapturePolicy {
                     try withHardwareApply {
                         try updateMusicHardwareReadiness {
                             if !controlling {
+                                guard canBeginAfterVerification() else { return .waiting }
                                 if let acquire = recoveryEnvironment?.acquireHardware { try acquire() }
                                 else if hardwareApply == nil { try device.begin() }
                                 controlling = true
+                                freshAdmission = nil
                                 startupLogoProbe = nil
                             }
                             if let hardwareApply { return try hardwareApply(output, keepClosed) }
@@ -913,6 +927,13 @@ enum MusicCapturePolicy {
                     output = 0
                     releaseHardware()
                 } catch let failure as LogoDevice.AcquisitionNotReady where !controlling && watcher == nil && !keepClosed && !cachedLid {
+                    if freshAdmission != nil {
+                        // A disappearing service must not fall through to a
+                        // normal startup probe that lacks the endpoint gate.
+                        freshAdmission?.acquisitionFailure = failure.localizedDescription
+                        setHardwareResult(.waiting)
+                        return
+                    }
                     if enabled, controlWanted, !isStopping, !controlOffPending {
                         // Keep the budget if detection succeeded but acquisition still could not start.
                         var probe = startupLogoProbe ?? StartupLogoProbe(at: startupProbeClock())
@@ -920,6 +941,13 @@ enum MusicCapturePolicy {
                         startupLogoProbe = probe
                     }
                     controlWanted = false
+                } catch let issue as FadeTerminalObservationError where lidIntentController.intent == nil {
+                    if !deferTerminalRecovery(issue) {
+                        hardwareFailure = issue.localizedDescription
+                        controlWanted = false
+                        presentFailure(issue)
+                    }
+                    return
                 } catch { hardwareFailure = error.localizedDescription; self.presentFailure(error); lidIntentController.block(); controlWanted = false; stopLid(); releaseHardware() }
             }
         }
@@ -982,6 +1010,29 @@ enum MusicCapturePolicy {
             liveHardware: !demo || hardwareApply != nil, mode: target, allowClosed: allowClosed,
             screenSleeping: screenSleeping || displayPaused, locked: cachedLocked, lowPower: lowPower)
             ?? (displayPaused ? "Paused with your display" : nil)
+    }
+
+    /// Retiring the old journal is not permission to write a new frame.
+    /// Keep a single budget even when acquisition loses the service again.
+    private func canBeginAfterVerification() -> Bool {
+        guard var probe = freshAdmission else { return true }
+        func safe() -> Bool {
+            enabled && controlWanted && !controlOffPending && !isStopping && !keepClosed &&
+                !cachedLid && !cachedLocked && !systemSleeping && !screenSleeping && consoleActive &&
+                readDisplayPause() == false && (demo || RuntimeServices.physicalLidClosed == false)
+        }
+        switch probe.admission(at: recoveryClock(), safe: safe()) {
+        case .expired:
+            freshAdmission = nil
+            controlWanted = false
+            notice = probe.acquisitionFailure ?? LogoDevice.AcquisitionNotReady.lidStateUnavailable.localizedDescription
+            return false
+        case .wait: return false
+        case .probe:
+            freshAdmission = probe
+            let ready = demo ? recoveryEnvironment?.openEndpointAvailable() == true : device.refreshOpenEndpoint()
+            return ready && freshAdmission != nil && safe() && canReconnectLight
+        }
     }
 
     private func retryStartupLogoIfNeeded() {
@@ -1093,8 +1144,8 @@ enum MusicCapturePolicy {
         DispatchQueue.main.async { [weak self] in self?.framePending=false;self?.tick() }
     }
     func configureTimer() {
-        guard lifecycleAllowsFrames else { timer?.invalidate(); return }
-        let animated = pausedReason == nil && (device.closedEffectNeedsAnimation || (enabled && (mode == .breathe || (mode == .music && (audioRunning || demo)) || (mode == .agents && agentState != .waiting) || (mode == .battery && batteryResponse.requiresAnimation))))
+        guard lifecycleAllowsFrames || (terminalRecovery != nil && !isStopping) else { timer?.invalidate(); return }
+        let animated = terminalRecovery == nil && pausedReason == nil && (device.closedEffectNeedsAnimation || (enabled && (mode == .breathe || (mode == .music && (audioRunning || demo)) || (mode == .agents && agentState != .waiting) || (mode == .battery && batteryResponse.requiresAnimation))))
         let interval = animated ? EffectCadence.animationInterval(for: mode, output: output) : 1.0
         guard timerInterval != interval || timer?.isValid != true else { return }
         timer?.invalidate(); timerInterval = interval
@@ -1341,7 +1392,7 @@ enum MusicCapturePolicy {
             }, agentScanLimited:agentMetadataLimited)
     }
     func repairAndResume() {
-        guard !hardwareOperationInProgress else { return }
+        guard !hardwareOperationInProgress, terminalRecovery == nil else { return }
         pendingLifecycleRecovery = nil
         let requestedLidID = lidIntentController.intent?.id
         repairResumeAllowed = true
@@ -1360,7 +1411,12 @@ enum MusicCapturePolicy {
         tick(); announceLightReadiness()
     }
     func setControl(_ wanted: Bool) {
+        if terminalRecovery != nil {
+            if !wanted { cancelTerminalRecovery() }
+            return
+        }
         if !wanted {
+            freshAdmission = nil
             startupLogoProbe = nil
             cancelPendingAutomaticRecovery()
             repairResumeAllowed = false
@@ -1405,12 +1461,19 @@ enum MusicCapturePolicy {
     }
     func releaseHardware() {
         resetActivity()
-        guard controlling, !hardwareOperationInProgress, !lidCleanupInProgress else { return }
+        guard controlling, terminalRecovery == nil, !restorationUnconfirmed,
+              !hardwareOperationInProgress, !lidCleanupInProgress else { return }
         // A failed sleep/lock cleanup keeps the owned session and journal. Do
         // not repeatedly touch hardware while macOS is still transitioning.
         if automaticRecoveryPending && !isStopping && controlWanted { return }
         let interruptedToken = ownedAutomaticRecoveryToken
         do { try restoreOwnedHardware(); pendingLifecycleRecovery = nil }
+        catch let issue as FadeTerminalObservationError where lidIntentController.intent == nil {
+            if !deferTerminalRecovery(issue) {
+                controlWanted = false
+                presentFailure(issue)
+            }
+        }
         catch {
             if !isStopping && controlWanted && lifecycleInterrupted {
                 deferLifecycleRecovery(error, token: interruptedToken)
@@ -1420,6 +1483,119 @@ enum MusicCapturePolicy {
             }
         }
     }
+    private var terminalOwner: UUID? {
+        demo ? recoveryEnvironment?.ownedTerminalToken() : device.ownedFadeRecoveryToken
+    }
+
+    private var terminalIntentActive: Bool {
+        enabled && controlling && !isStopping && !controlOffPending && !ambientChangeInProgress &&
+            !keepClosed && lidIntentController.intent == nil && watcher == nil &&
+            !lidCleanupInProgress && !lidStopPending && !lidStopFailed &&
+            !lidStopper.hasOutstandingFilesystemWork && !lidNeedsRecovery
+    }
+
+    private func deferTerminalRecovery(_ issue: FadeTerminalObservationError) -> Bool {
+        guard (controlWanted || repairResumeAllowed), terminalIntentActive,
+              !automaticRecoveryPending, !automaticStartupPending, hardwareFailure == nil,
+              let token = terminalOwner,
+              let retry = TerminalRecovery(token: token, failure: issue, now: recoveryClock()) else { return false }
+        terminalRecovery = retry
+        restorationUnconfirmed = true
+        controlWanted = false
+        reconnecting = true
+        resetActivity()
+        setHardwareResult(nil)
+        logoObservation.invalidate()
+        musicHardwareReady = false
+        if audioRunning || audioStarting { stopAudio() }
+        synchronizeTouch()
+        synchronizeTyping()
+        recoveryLogger.notice("Terminal observation pending. Reason \(String(describing: issue), privacy: .public), budget \(retry.remaining).")
+        configureTimer()
+        return true
+    }
+
+    private func cancelTerminalRecovery() {
+        guard terminalRecovery != nil else { return }
+        terminalRecovery = nil
+        reconnecting = false
+        controlWanted = false
+        // Leave the failed-restore latch and journal intact for explicit repair.
+    }
+
+    private func checkTerminalRecovery() {
+        guard var retry = terminalRecovery, !hardwareOperationInProgress else { return }
+        func stop(_ failure: Error) {
+            cancelTerminalRecovery()
+            hardwareFailure = failure.localizedDescription
+            recoveryLogger.error("Terminal verification stopped with \(retry.remaining) checks left. Manual recovery is required.")
+        }
+        guard terminalIntentActive, terminalOwner == retry.token else {
+            stop(retry.failure)
+            return
+        }
+        let lidOpen = demo ? !cachedLid : RuntimeServices.physicalLidClosed == false
+        if !demo {
+            // The ordinary sampler runs only after this recovery gate.
+            // Never carry a cached pre-sleep lock into an unlocked session.
+            cachedLocked = !LidResumeSafety.sessionUnlocked()
+            competingController = device.competingApp
+        }
+        let display = readDisplayPause()
+        let paused = systemSleeping || screenSleeping || !consoleActive || display != false || !lidOpen || cachedLocked
+        switch retry.decision(at: recoveryClock(), paused: paused) {
+        case .expired: stop(retry.failure); return
+        case .wait: terminalRecovery = retry; return
+        case .check: terminalRecovery = retry
+        }
+        func eligible() -> Bool {
+            terminalRecovery?.token == retry.token && terminalOwner == retry.token && terminalIntentActive &&
+                recoveryHardwareAvailable && !systemSleeping && !screenSleeping && consoleActive &&
+                readDisplayPause() == false && (demo ? !cachedLid && !cachedLocked : RuntimeServices.physicalLidClosed == false) &&
+                framePause(for: mode, allowClosed: false, displayPaused: false) == nil
+        }
+        var finished = false
+        do {
+            if eligible() {
+                try withHardwareRecovery {
+                    if demo {
+                        finished = try recoveryEnvironment?.finishTerminalRecovery?(retry.token, eligible) ?? false
+                    } else {
+                        finished = try device.finishTerminalRecovery(token: retry.token, eligible: eligible)
+                    }
+                }
+            }
+        } catch {
+            if terminalRecovery != nil { stop(error) }
+            return
+        }
+        guard terminalRecovery != nil else { return } // Off or quit during observation.
+        guard finished else {
+            if retry.remaining == 0 { stop(retry.failure) }
+            return
+        }
+        controlling = false
+        guard !logoNeedsRecovery, finishPowerRecovery({}), !lidNeedsRecovery else {
+            stop(retry.failure)
+            return
+        }
+        terminalRecovery = nil
+        restorationUnconfirmed = false
+        reconnecting = false
+        hardwareFailure = nil
+        if error == retry.failure.localizedDescription { error = nil }
+        guard enabled, !isStopping, !controlOffPending, canReconnectLight else { return }
+        savedLidRecoveryAllowed = true
+        freshAdmission = StartupLogoProbe(at: recoveryClock(), immediate: true)
+        controlWanted = true
+        lastSourceSample = -Double.infinity
+        logoObservation.invalidate()
+        recoveryLogger.notice("Terminal verification succeeded with \(retry.remaining) checks left. Rechecking the current request.")
+        // A new ordinary tick must re-evaluate all policy and the latest
+        // mode/brightness. Never reuse an output captured before the wait.
+        requestFrame()
+    }
+
     private var ownedAutomaticRecoveryToken: UUID? {
         automaticRecoveryStartupEnvironment?.ownedToken() ?? (demo ? nil : device.ownedFadeRecoveryToken)
     }
@@ -1565,7 +1741,8 @@ enum MusicCapturePolicy {
     @discardableResult func restore() -> Bool {
         // A preview must supply every native action before testing this path.
         let isolated = demo && recoveryEnvironment != nil && hardwareRestore != nil && hardwareApply != nil
-        guard (!demo || isolated), !hardwareOperationInProgress else { return false }
+        guard (!demo || isolated), !hardwareOperationInProgress, terminalRecovery == nil else { return false }
+        freshAdmission = nil
         pendingLifecycleRecovery = nil
         savedLidRecoveryAllowed = false
         reconnecting = false
@@ -1602,6 +1779,9 @@ enum MusicCapturePolicy {
                 notice = "The saved logo and lid settings were restored."
                 restored = true
             }
+        }
+        catch let issue as FadeTerminalObservationError where repairResumeAllowed && lidIntentController.intent == nil {
+            if !deferTerminalRecovery(issue) { presentFailure(issue) }
         }
         catch { self.presentFailure(error); controlWanted = false }
         return restored && !recoveryBlocksAdmission && !lidStopPending && !lidStopper.hasOutstandingFilesystemWork
@@ -2213,6 +2393,8 @@ enum MusicCapturePolicy {
         quitRunLoop.request { NSApp.terminate(nil) }
     }
     func prepareQuit(reason: QuitReason = .userInitiated, confirmOff: (() -> NSApplication.ModalResponse)? = nil) -> Bool {
+        cancelTerminalRecovery()
+        freshAdmission = nil
         startupLogoProbe = nil
         cancelPendingAutomaticRecovery()
         repairResumeAllowed = false

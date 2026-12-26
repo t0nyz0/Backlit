@@ -17,4 +17,7 @@ enum LightRecoveryAdmission {
     var lidNeedsRecovery: () -> Bool
     var repairLid: (Bool) throws -> Void
     var acquireHardware: (() throws -> Void)? = nil
+    var openEndpointAvailable: () -> Bool = { true }
+    var ownedTerminalToken: () -> UUID? = { nil }
+    var finishTerminalRecovery: ((UUID, () -> Bool) throws -> Bool)? = nil
 }

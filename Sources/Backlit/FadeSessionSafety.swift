@@ -87,9 +87,14 @@ final class FadeRecoveryStore {
          journalRemover: @escaping (URL)throws->Void = {try FileManager.default.removeItem(at:$0)}) {
         self.directory=directory;self.receiptWriter=receiptWriter;self.journalRemover=journalRemover
     }
-    func completed(token: UUID) -> Bool {
+    func completed(token: UUID, requireUsed: Bool = false) -> Bool {
+        if requireUsed {
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: completionURL.path),
+                  attributes[.type] as? FileAttributeType == .typeRegular,
+                  let size = attributes[.size] as? NSNumber, (1...4096).contains(size.intValue) else { return false }
+        }
         guard let data=try? Data(contentsOf:completionURL),let receipt=try? JSONDecoder().decode(Completion.self,from:data) else {return false}
-        return receipt.token==token
+        return receipt.token == token && (!requireUsed || !receipt.unusedSession)
     }
     /// Exact-token completion plus retired journal, checked under the same
     /// lock as writes/recovery. Absence alone is never retirement evidence.

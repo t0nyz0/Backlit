@@ -177,7 +177,7 @@ final class LiveFadeHardwareTests: XCTestCase {
         f.onWrite = { event in
             if event == "global:1" { f.context = .init(lidClosed: true, sleeping: false, locked: false, generation: 2) }
         }
-        XCTAssertThrowsError(try a.restore(f.record()))
+        XCTAssertThrowsError(try a.restore(f.record())) { XCTAssertFalse($0 is FadeTerminalObservationError) }
         XCTAssertFalse(f.events.contains("global:2"))
         XCTAssertEqual(Array(f.events.suffix(2)), ["closed:13", "closed:42"])
     }
@@ -193,7 +193,8 @@ final class LiveFadeHardwareTests: XCTestCase {
 
     func testRecoveryRejectedGlobalWriteStillAttemptsAllKeyboards() {
         let f = Fixture(), a = f.adapter(); f.rejected = "global:1"
-        XCTAssertThrowsError(try a.restore(f.record()))
+        XCTAssertThrowsError(try a.restore(f.record())) { XCTAssertFalse($0 is FadeTerminalObservationError) }
+        XCTAssertTrue(f.waits.isEmpty)
         XCTAssertEqual(Array(f.events.suffix(2)), ["key:13:1", "key:42:4"])
     }
 
@@ -253,9 +254,88 @@ final class LiveFadeHardwareTests: XCTestCase {
     func testMissingAndInvalidFactorNeverConfirmsRecovery() {
         for factor: Double? in [nil, -0.1, 1.1, .nan, .infinity] {
             let f = Fixture(), a = f.adapter(); f.factor = factor
-            XCTAssertThrowsError(try a.restore(f.record()))
-            XCTAssertTrue(f.waits.isEmpty)
-            XCTAssertEqual(Array(f.events.suffix(2)), ["key:13:1", "key:42:4"])
+            XCTAssertThrowsError(try a.restore(f.record())) {
+                XCTAssertEqual($0 as? FadeTerminalObservationError, .factorUnavailable)
+                XCTAssertEqual($0.localizedDescription, "Fade output or safety state is unknown. Recovery is retained.")
+            }
+            XCTAssertEqual(f.waits, [0.05, 0.1, 0.2])
+            XCTAssertEqual(f.events, ["duration:5.0", "global:1", "duration:0.0", "global:2", "key:13:1", "key:42:4"])
+        }
+    }
+
+    func testTransientInvalidFactorRequiresTwoFreshEndpointsAndNoNewWrites() throws {
+        let f = Fixture(), a = f.adapter()
+        var readings: [Double?] = [1, nil, .nan, 1.01, 1, 1]
+        f.onFactorRead = { f.factor = readings.isEmpty ? nil : readings.removeFirst() }
+        try a.restore(f.record())
+        XCTAssertTrue(readings.isEmpty)
+        XCTAssertEqual(f.waits, [0.05, 0.05, 0.1, 0.2, 0.05])
+        XCTAssertEqual(f.events, ["duration:5.0", "global:1", "duration:0.0", "global:2", "key:13:1", "key:42:4"])
+    }
+
+    func testValidSamplesDoNotReplenishTheInvalidFactorBudget() {
+        let f = Fixture(), a = f.adapter()
+        var reads = 0
+        f.onFactorRead = {
+            reads += 1
+            f.factor = reads.isMultiple(of: 2) ? 1 : nil
+        }
+        XCTAssertThrowsError(try a.confirmTerminal()) {
+            XCTAssertEqual($0 as? FadeTerminalObservationError, .factorUnavailable)
+        }
+        XCTAssertEqual(reads, 7)
+        XCTAssertEqual(f.waits, [0.05, 0.05, 0.1, 0.05, 0.2, 0.05])
+        XCTAssertTrue(f.events.isEmpty)
+    }
+
+    func testFactorRetryAbortsOnAChangedOrUnknownGenerationBeforeRereading() {
+        for next: FadeSafetyContext? in [nil, .init(lidClosed: false, sleeping: false, locked: false, generation: 3)] {
+            let f = Fixture(), a = f.adapter()
+            var reads = 0
+            f.factor = nil
+            f.onFactorRead = { reads += 1 }
+            f.onWait = { f.context = next; f.factor = 1 }
+            XCTAssertThrowsError(try a.confirmTerminal()) {
+                XCTAssertEqual($0 as? FadeTerminalObservationError, .contextChanged)
+            }
+            XCTAssertEqual(reads, 1)
+            XCTAssertEqual(f.waits, [0.05])
+            XCTAssertTrue(f.events.isEmpty)
+        }
+    }
+
+    func testInvalidFactorCannotMaskASafetyChangeDuringRead() {
+        let f = Fixture(), a = f.adapter()
+        f.factor = nil
+        f.onFactorRead = { f.context = nil }
+        XCTAssertThrowsError(try a.confirmTerminal()) {
+            XCTAssertEqual($0 as? FadeTerminalObservationError, .contextChanged)
+        }
+        XCTAssertTrue(f.waits.isEmpty)
+        XCTAssertTrue(f.events.isEmpty)
+    }
+
+    func testFactorRetryUsesRemainingOriginalDeadline() {
+        let f = Fixture(), a = f.adapter()
+        f.factor = nil
+        f.onFactorRead = { f.now = 5.99 }
+        f.onWait = { f.onFactorRead = nil; f.factor = 1 }
+        XCTAssertThrowsError(try a.confirmTerminal()) { XCTAssertFalse($0 is FadeTerminalObservationError) }
+        XCTAssertEqual(f.waits.count, 1)
+        XCTAssertEqual(f.waits.first ?? 0, 0.01, accuracy: 0.000001)
+        XCTAssertEqual(f.now, 6, accuracy: 0.000001)
+        XCTAssertTrue(f.events.isEmpty)
+    }
+
+    func testFactorRetryRejectsRegressingAndStoppedClocks() {
+        for time in [0.0, 1.0, Double.nan] {
+            let f = Fixture(), a = f.adapter()
+            f.now = 1
+            f.factor = nil
+            f.onWait = { f.now = time; f.factor = 1 }
+            XCTAssertThrowsError(try a.confirmTerminal()) { XCTAssertFalse($0 is FadeTerminalObservationError) }
+            XCTAssertEqual(f.waits, [0.05])
+            XCTAssertTrue(f.events.isEmpty)
         }
     }
 

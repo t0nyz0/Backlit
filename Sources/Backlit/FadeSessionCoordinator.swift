@@ -48,6 +48,7 @@ final class FadeSessionCoordinator {
     private var pendingDurableCleanup: (token: UUID, reason: AutomaticRecoveryStore.Reason)?
     private var session: (any FadeEffectSession)?
     private var recoveryRequired = false
+    private var terminalObservationFailed = false
     private let now: () -> Double
     private var retries = 0
     private var retryAfter: Double?
@@ -210,11 +211,35 @@ final class FadeSessionCoordinator {
         recoveryLogger.notice("Lid position changed; replacing the light session after verified retirement.")
         return .waiting
     }
+    /// The watchdog has already performed restoration. Drop only the
+    /// matching spent session after the owner has verified the receipt,
+    /// original curve and outer journal under the cross-process lock.
+    func finishVerifiedRetirement(token: UUID, verify: () throws -> Bool) rethrows -> Bool {
+        guard session?.recoveryToken == token, ownsIndependentSource, recoveryRequired, terminalObservationFailed,
+              terminalFailure == nil, pendingDurableCleanup == nil, !swapPending,
+              retries < 3, try verify() else { return false }
+        // An interrupted retirement exits apply before its normal retry
+        // charge. A new token must not buy a new budget on each failure.
+        retries += 1
+        session = nil
+        recoveryRequired = false
+        terminalObservationFailed = false
+        retryAfter = nil
+        healthySince = nil
+        automaticRecoveryPending = false
+        return true
+    }
+
     private func retire() throws {
         healthySince = nil
         guard let session else { return }
         recoveryRequired = true
-        try session.restore()
+        terminalObservationFailed = false
+        do { try session.restore() }
+        catch let failure as FadeTerminalObservationError {
+            terminalObservationFailed = true
+            throw failure
+        }
         self.session = nil
         recoveryRequired = false
     }
