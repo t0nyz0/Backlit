@@ -425,7 +425,9 @@ enum MusicCapturePolicy {
     var logoStatus: LogoStatus {
         let hardwareEnabled = controlWanted ? logoObservation.confirmedEnabled : logoObservation.enabled
         return LogoStatus(requested: output, hardwareEnabled: hardwareEnabled,
-                          controlling: logoConnectionConfirmed, lidClosed: cachedLid, preview: demo && hardwareApply == nil, locale: formattingLocale)
+                          controlling: logoConnectionConfirmed, lidClosed: cachedLid, preview: demo && hardwareApply == nil,
+                          paused: controlWanted && controlling && hardwareFailure == nil && lastHardwareResult == .paused,
+                          locale: formattingLocale)
     }
     private var cachedLid = false
     private var cachedLocked = false

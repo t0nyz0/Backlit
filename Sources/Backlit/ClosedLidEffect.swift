@@ -104,16 +104,35 @@ final class ClosedLidEffect {
         other.confirmedHold = confirmedHold
     }
 
+    // Only a validated zero baseline or an explicitly absent native source
+    // qualifies. FinalNits == 0 alone can be the result of our own fade.
+    func sourceAvailable() throws -> Bool {
+        let sample = io.sample()
+        if sample == nil, Self.missingSource(io.sampleFailure()) { return false }
+        guard let sample, NativeLightSample.validationFailure(sample) == nil else {
+            throw RuntimeServices.failure("Closed-lid light output is unavailable.")
+        }
+        if case .baseline = sample.source { return sample.positiveSourceObserved }
+        guard sample.positiveSourceObserved else {
+            throw RuntimeServices.failure("Closed-lid light output is unavailable.")
+        }
+        return true
+    }
+
+    private static func missingSource(_ failure: NativeLightSample.Failure?) -> Bool {
+        guard let failure, failure.reason == .missing else { return false }
+        return failure.field == .appliedNits || failure.field == .multiplier
+    }
+
     @discardableResult func apply(_ level: Double) throws -> FadeApplyResult {
         revision &+= 1
         guard level.isFinite else { throw RuntimeServices.failure("Closed-lid light output is unavailable.") }
         let observed = io.sample()
-        if observed == nil, let failure = io.sampleFailure(), failure.reason == .missing,
-           failure.field == .appliedNits || failure.field == .multiplier {
+        if observed == nil, Self.missingSource(io.sampleFailure()) {
             // Clamshell permission does not prove native source availability.
             // Missing is not zero and is not readiness:
             // wait without writes, then use the bounded interruption recovery.
-            return try waitForNativeSource()
+            return try waitForNativeSource(gated: level > 0)
         }
         guard let sample = observed, NativeLightSample.validationFailure(sample) == nil else {
             throw RuntimeServices.failure("Closed-lid light output is unavailable.")
@@ -122,6 +141,9 @@ final class ClosedLidEffect {
         // Off must still select logical Blank while the native source is
         // gated, so a later source recovery cannot relight an Unblank state.
         let sourceAvailableForTarget = target == 0 || sample.positiveSourceObserved
+        let gated: Bool
+        if case .baseline = sample.source { gated = !sourceAvailableForTarget }
+        else { gated = false }
         if pendingEndpoint?.target != target { pendingEndpoint = nil }
         // A delayed callback is not a failed fade if the endpoint is now
         // observed. Check its result before interpreting the elapsed deadline.
@@ -136,14 +158,15 @@ final class ClosedLidEffect {
                 throw RuntimeServices.failure("The logo endpoint deadline is unavailable.")
             }
             guard now - pending.startedAt < 3 else {
-                throw FadeSessionInterruption.outputTimeout("The requested logo endpoint was not confirmed. Logo control was stopped.")
+                throw FadeSessionInterruption.outputTimeout("The requested logo endpoint was not confirmed. Logo control was stopped.",
+                                                            cause: gated ? .sourceUnavailable : .unconfirmed)
             }
         }
         // Effects are normalized brightness, not an absolute photometric promise.
         // Retain macOS ambient limits; never divide by a low/zero baseline.
         // A temporarily gated output is valid: wait for the watchdog/hardware.
         guard sourceAvailableForTarget || sample.canAttemptFirstRise else {
-            return try waitForNativeSource()
+            return try waitForNativeSource(gated: gated)
         }
         zeroBaselineStartedAt=nil
         let difference = target - sample.factor
@@ -240,7 +263,7 @@ final class ClosedLidEffect {
         }
         return sample.factor == 0 ? .waiting : .applied
     }
-    private func waitForNativeSource() throws -> FadeApplyResult {
+    private func waitForNativeSource(gated: Bool) throws -> FadeApplyResult {
         moving = false
         let time = io.now()
         guard time.isFinite, time >= 0, zeroBaselineStartedAt.map({ time >= $0 }) ?? true else {
@@ -248,7 +271,8 @@ final class ClosedLidEffect {
         }
         if zeroBaselineStartedAt == nil { zeroBaselineStartedAt = time }
         guard time - zeroBaselineStartedAt! < 3 else {
-            throw FadeSessionInterruption.outputTimeout("The native logo brightness source is still unavailable. Logo control was stopped.")
+            throw FadeSessionInterruption.outputTimeout("The native logo brightness source is still unavailable. Logo control was stopped.",
+                                                        cause: gated ? .sourceUnavailable : .unconfirmed)
         }
         return .waiting
     }

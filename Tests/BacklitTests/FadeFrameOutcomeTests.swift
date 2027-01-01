@@ -28,6 +28,12 @@ final class FadeFrameOutcomeTests: XCTestCase {
             },
             keepKeyboardDark: { true }, now: { self.now }))
         var needsAnimation: Bool { effect.needsAnimation }
+        var recoveryToken: UUID? { token }
+        func verifiedSourceGate() throws -> ClosedSourceProbe? {
+            guard !hadWriteFailure else { return nil }
+            return try FadeRuntime.sourceGate(hardware: hardware, effect: effect, store: store,
+                token: token, watchdogPID: 456, watchdogAlive: { true }, permitted: { self.permission })
+        }
         init() throws {
             directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

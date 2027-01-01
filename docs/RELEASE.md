@@ -1,3 +1,11 @@
+## Backlit 0.2.17
+
+Closing your MacBook while using an external display could trigger a “Logo control was stopped” alert. Backlit now shows a normal pause when macOS temporarily makes the logo light unavailable.
+
+- Backlit keeps your selected effect and brightness. It resumes when you reopen the lid or when closed-lid lighting is still enabled and the light source is stable again.
+- Turning the light off during a pause cancels automatic resume. Backlit still reports hardware failures and asks for recovery when it can’t verify cleanup.
+- The optional Stream Deck plug-in updates its WebSocket library to fix two security issues.
+
 ## Backlit 0.2.16
 
 Backlit can now reconnect the logo automatically after a brief interruption during cleanup. It waits for a safe, stable reading and checks that the previous session finished before applying your latest brightness setting. Turning the light off cancels the retry. If cleanup can’t be verified, **Restore Light** stays available.

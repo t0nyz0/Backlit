@@ -23,7 +23,7 @@ struct LogoStatus: Equatable {
     let statusLabel: String?
     let isUnavailable: Bool
 
-    init(requested: Double, hardwareEnabled: Bool?, controlling: Bool, lidClosed: Bool, preview: Bool,
+    init(requested: Double, hardwareEnabled: Bool?, controlling: Bool, lidClosed: Bool, preview: Bool, paused: Bool = false,
          locale: Locale = .autoupdatingCurrent) {
         func percent(_ value: Double) -> String {
             if value > 0 && value < 0.01 { return LogoPercentage.format(value, locale: locale) }
@@ -34,6 +34,11 @@ struct LogoStatus: Equatable {
             statusLabel = "Preview only"
             level = Effects.clamp(requested)
             detail = "Preview · \(percent(level))% requested"
+        } else if paused {
+            // A retired session confirms neither the requested output nor Off.
+            statusLabel = "Light output paused"
+            detail = "Light output paused"
+            level = 0
         } else if hardwareEnabled == false {
             statusLabel = lidClosed ? "Off · lid closed" : "Off"
             level = 0

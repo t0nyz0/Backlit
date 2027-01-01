@@ -6,7 +6,8 @@ enum FadeApplyResult: Equatable { case applied, waiting, paused }
 /// Only known lifecycle/output interruptions qualify for automatic retirement.
 /// Ownership, journal integrity and generic hardware failures remain errors.
 enum FadeSessionInterruption: LocalizedError {
-    case lifecycle, outputTimeout(String)
+    enum TimeoutCause { case unconfirmed, sourceUnavailable }
+    case lifecycle, outputTimeout(String, cause: TimeoutCause = .unconfirmed)
     /// The lid opened or closed, so the session must be replaced by one of the
     /// other kind. This is expected behavior, not a fault.
     case sourceMode
@@ -14,7 +15,7 @@ enum FadeSessionInterruption: LocalizedError {
         switch self {
         case .lifecycle: return "Logo control is recovering after a system transition."
         case .sourceMode: return "Logo control is switching between open-lid and closed-lid lighting."
-        case .outputTimeout(let message): return message
+        case .outputTimeout(let message, _): return message
         }
     }
 }
@@ -23,7 +24,14 @@ enum FadeSessionInterruption: LocalizedError {
 /// with the model's bounded lifecycle cleanup instead of treating it as a failed frame.
 struct NativeDisplayPause: Error {}
 
+/// A read-only probe may outlive the retired session. It cannot write,
+/// renew a timer or grant permission to animate.
+struct ClosedSourceProbe {
+    let available: () throws -> Bool
+}
+
 protocol FadeEffectSession: AnyObject {
+    func verifiedSourceGate() throws -> ClosedSourceProbe?
     var verifiedDisplayPause: Bool { get }
     var needsAnimation: Bool { get }
     var ownsIndependentSource: Bool { get }
@@ -33,6 +41,7 @@ protocol FadeEffectSession: AnyObject {
 }
 
 extension FadeEffectSession {
+    func verifiedSourceGate() throws -> ClosedSourceProbe? { nil }
     var verifiedDisplayPause: Bool { false }
     var ownsIndependentSource: Bool { false }
     var recoveryToken: UUID? { nil }
@@ -54,6 +63,8 @@ final class FadeSessionCoordinator {
     private var retryAfter: Double?
     private var healthySince: Double?
     private var terminalFailure: Error?
+    private var sourcePause: (intent: UUID, probe: ClosedSourceProbe, checkAfter: Double, positive: Bool)?
+    private var sessionIntent: UUID?
     private(set) var automaticRecoveryPending = false
     /// A lid transition retires the session while the lid, display and
     /// keyboard are still settling, so its verified cleanup can fail for a
@@ -86,15 +97,31 @@ final class FadeSessionCoordinator {
         if swapPending { return try retireForSwap() }
         if recoveryRequired {try retire()}
         guard let lid = physicalLid() else { throw RuntimeServices.failure("Physical lid state is unavailable.") }
-        if lid && !closedLidRequested { try retire(); return .paused }
+        if lid && !closedLidRequested { return try pauseForLid() }
+        if !lid { sourcePause = nil }
+        if let pause = sourcePause {
+            guard brightness > 0, durableRecovery?.activeIntentID == pause.intent else {
+                sourcePause?.positive = false
+                return .paused
+            }
+            let time = try checkedTime()
+            guard time >= pause.checkAfter else { return .paused }
+            let ready = try pause.probe.available()
+            guard ready, pause.positive, physicalLid() == true,
+                  durableRecovery?.activeIntentID == pause.intent else {
+                sourcePause = (pause.intent, pause.probe, time + 1, ready)
+                return .paused
+            }
+            sourcePause = nil
+        }
         if let deadline = retryAfter {
-            let time = now()
-            guard time.isFinite, time >= 0 else { throw RuntimeServices.failure("Logo recovery clock is unavailable.") }
+            let time = try checkedTime()
             if time < deadline { return .waiting }
             retryAfter = nil
         }
         if session == nil {
             if let durableRecovery, try !durableRecovery.admit(allowWithdrawnIntent: !closedLidRequested) { return .waiting }
+            sessionIntent = closedLidRequested ? durableRecovery?.activeIntentID : nil
             session = try makeSession(closedLidRequested)
         }
         guard let session else { throw RuntimeServices.failure("Logo animation session is unavailable.") }
@@ -105,7 +132,10 @@ final class FadeSessionCoordinator {
         } catch {
             // A close can race the initial policy read or helper shutdown.
             // Only successful token-verified cleanup converts it into a pause.
-            if physicalLid() == true && !closedLidRequested { try retire(); return .paused }
+            if !closedLidRequested, physicalLid() == true,
+               error is FadeSessionInterruption || session.recoveryToken == nil {
+                return try pauseForLid()
+            }
             guard let interruption = error as? FadeSessionInterruption else { throw error }
             healthySince = nil
             if case .lifecycle = interruption, !closedLidRequested, session.verifiedDisplayPause {
@@ -117,6 +147,21 @@ final class FadeSessionCoordinator {
                 // one second as a first retry, but never spend the bounded
                 // failure budget on it.
                 return try retireForSwap()
+            }
+            if case .outputTimeout(_, .sourceUnavailable) = interruption,
+               closedLidRequested, brightness > 0, !session.ownsIndependentSource,
+               let intent = sessionIntent, durableRecovery?.activeIntentID == intent,
+               session.recoveryToken != nil, physicalLid() == true,
+               let probe = try session.verifiedSourceGate() {
+                try retire()
+                // Restore can pump Off or a lid change. Never replace a
+                // session in the frame that released its ownership.
+                automaticRecoveryPending = false
+                retryAfter = nil
+                if physicalLid() == true, durableRecovery?.activeIntentID == intent {
+                    sourcePause = (intent, probe, try checkedTime() + 1, false)
+                }
+                return .paused
             }
             if closedLidRequested, let durableRecovery, let token = session.recoveryToken {
                 let reason: AutomaticRecoveryStore.Reason
@@ -135,13 +180,15 @@ final class FadeSessionCoordinator {
             // Restoration must succeed before a replacement can be considered.
             // A failed restore retains the old session and its recovery gate.
             try retire()
+            // Retirement may service run-loop callbacks for a lid close.
+            // Re-sample after verified cleanup, before latching a failure.
+            if !closedLidRequested, physicalLid() == true { return try pauseForLid() }
             guard retries < 3 else {
                 terminalFailure = error
                 recoveryLogger.error("Automatic fade recovery exhausted its retry budget; light control stopped.")
                 throw error
             }
-            let time = now()
-            guard time.isFinite, time >= 0 else { throw RuntimeServices.failure("Logo recovery clock is unavailable.") }
+            let time = try checkedTime()
             retryAfter = time + pow(2, Double(retries))
             retries += 1
             recoveryLogger.notice("Verified fade retirement; scheduling recovery attempt \(self.retries).")
@@ -161,6 +208,20 @@ final class FadeSessionCoordinator {
         }
         return result
     }
+    private func checkedTime() throws -> Double {
+        let time = now()
+        guard time.isFinite, time >= 0 else { throw RuntimeServices.failure("Logo recovery clock is unavailable.") }
+        return time
+    }
+
+    private func pauseForLid() throws -> FadeApplyResult {
+        try retire()
+        sourcePause = nil
+        retryAfter = nil
+        automaticRecoveryPending = false
+        return .paused
+    }
+
     private func finishDurableCleanup(token: UUID) throws -> FadeApplyResult {
         // A known transient interruption permits bounded cleanup retries, not
         // replacement while an old owner or write may still be outstanding.
@@ -181,6 +242,7 @@ final class FadeSessionCoordinator {
     }
     func restore() throws {
         try retire()
+        sourcePause = nil
         retries = 0; retryAfter = nil; healthySince = nil; terminalFailure = nil; automaticRecoveryPending = false
         pendingDurableCleanup = nil
         swapPending = false; swapAttempts = 0; swapRetryAfter = nil
@@ -190,8 +252,7 @@ final class FadeSessionCoordinator {
     /// retirement, until the replacement session may start. Nothing is
     /// replaced, and no effect runs, until the old cleanup is verified.
     private func retireForSwap() throws -> FadeApplyResult {
-        let time = now()
-        guard time.isFinite, time >= 0 else { throw RuntimeServices.failure("Logo recovery clock is unavailable.") }
+        let time = try checkedTime()
         if let deadline = swapRetryAfter, time < deadline { return .waiting }
         do { try retire() }
         catch {
@@ -241,6 +302,7 @@ final class FadeSessionCoordinator {
             throw failure
         }
         self.session = nil
+        sessionIntent = nil
         recoveryRequired = false
     }
 }

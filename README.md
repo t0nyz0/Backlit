@@ -1,6 +1,6 @@
-<p align="center"><a href="https://t0nyz.com/counter/backlit/hero.svg?v=4"><img src="https://t0nyz.com/counter/backlit/hero.svg?v=4" width="1200" alt="Backlit — MacBook PROLED logo light control for macOS. Live app download total, actual last successful update time, and source/build metadata."></a></p>
+<p align="center"><a href="https://t0nyz.com/counter/backlit/hero.svg?v=5"><img src="https://t0nyz.com/counter/backlit/hero.svg?v=5" width="1200" alt="Backlit — MacBook PROLED logo light control for macOS. Live app download total, actual last successful update time, and source/build metadata."></a></p>
 
-Backlit 0.2.16 · Apple silicon
+Backlit 0.2.17 · Apple silicon
 
 <div align="center">
 

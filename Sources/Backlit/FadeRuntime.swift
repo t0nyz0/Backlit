@@ -132,6 +132,7 @@ final class FadeRuntime: FadeEffectSession {
             throw FadeSessionInterruption.sourceMode
         }
         catch {
+            if hadWriteFailure { throw error }
             let record = try? store.read()
             // The keyboard guard can detect a completed power/session change
             // before the watchdog has revoked the still-owned journal.
@@ -269,6 +270,39 @@ final class FadeRuntime: FadeEffectSession {
             } catch {markWriteFailure();throw error}
         }
         return result
+    }
+
+    func verifiedSourceGate() throws -> ClosedSourceProbe? {
+        guard requestedClosed, independentSource == nil, !hadWriteFailure else { return nil }
+        return try Self.sourceGate(hardware: hardware, effect: effect, store: store, token: token,
+                                   watchdogPID: childIdentity.pid, watchdogAlive: { self.childIdentity.isAlive },
+                                   permitted: { ClosedEffectSession.permitted() })
+    }
+
+    static func sourceGate(hardware: LiveFadeHardware, effect: ClosedLidEffect, store: FadeRecoveryStore,
+                           token: UUID, watchdogPID: Int32, watchdogAlive: () -> Bool,
+                           permitted: @escaping () -> Bool) throws -> ClosedSourceProbe? {
+        let probe = ClosedSourceProbe {
+            guard try store.verifiedRetirement(token: token) else {
+                throw RuntimeServices.failure("Fade recovery completion could not be verified. Recovery is still required.")
+            }
+            guard let before = hardware.currentContext(), before.lidClosed,
+                  !before.locked, !before.sleeping, permitted() else { return false }
+            let ready = try effect.sourceAvailable()
+            return ready && hardware.currentContext() == before && permitted()
+        }
+        let verified = try ClosedEffectSession.locked(directory: store.directory, wait: true) {
+            let record = try store.read()
+            guard record.token == token, record.effectsAllowed, record.watchdogPID == watchdogPID,
+                  watchdogAlive(), record.closedLidRequested == true, record.logoSource == nil else {
+                throw RuntimeServices.failure("Logo fade ownership changed.")
+            }
+            guard let before = hardware.currentContext(), before.lidClosed,
+                  !before.locked, !before.sleeping, permitted() else { return false }
+            let available = try effect.sourceAvailable()
+            return !available && hardware.currentContext() == before && permitted()
+        }
+        return verified == true ? probe : nil
     }
 
     func restore() throws {

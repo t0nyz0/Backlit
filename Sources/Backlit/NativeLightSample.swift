@@ -67,6 +67,11 @@ enum NativeLightSample {
             value = Sample(factor: factor, finalNits: try number(.finalNits, in: state))
         } else {
             // Never hide a partial or malformed baseline behind another field.
+            // A missing first field must not hide a malformed second field
+            // when distinguishing a gated source from corrupt telemetry.
+            if state["AppliedNits"] == nil, state["NitsMultiplier"] != nil {
+                _ = try number(.multiplier, in: state)
+            }
             value = Sample(factor: factor, appliedNits: try number(.appliedNits, in: state),
                            multiplier: try number(.multiplier, in: state))
         }

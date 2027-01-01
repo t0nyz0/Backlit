@@ -23,6 +23,10 @@ final class AutomaticFadeRecovery {
         let (intent, clock) = try context()
         try store.beginAttempt(intentID: intent.id, sessionToken: token, reason: reason, clock: clock)
     }
+    var activeIntentID: UUID? {
+        guard let value = intent(), value.valid, !value.blocked else { return nil }
+        return value.id
+    }
     var intentWasWithdrawn: Bool { intent() == nil }
     func cleanupReady() throws -> Bool {
         let (intent, clock) = try context()
